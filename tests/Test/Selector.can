@@ -1,0 +1,69 @@
+module Test.Selector exposing (main)
+
+import Basics exposing (..)
+import Css.Selector exposing (..)
+import Test exposing (Test, describe, test)
+import Expect
+
+
+main : Test
+main =
+    describe "Css.Selector"
+        [ basicSelectorTests
+        , combinatorTests
+        , attributeTests
+        ]
+
+
+basicSelectorTests : Test
+basicSelectorTests =
+    describe "Basic selectors"
+        [ test "class selector" <| \_ ->
+            Expect.equal (selectorToString (class "btn")) ".btn"
+        , test "id selector" <| \_ ->
+            Expect.equal (selectorToString (id "main")) "#main"
+        , test "element selector" <| \_ ->
+            Expect.equal (selectorToString (element "div")) "div"
+        , test "universal selector" <| \_ ->
+            Expect.equal (selectorToString everything) "*"
+        ]
+
+
+combinatorTests : Test
+combinatorTests =
+    describe "Combinators"
+        [ test "descendant" <| \_ ->
+            Expect.equal
+                (selectorToString (descendant (element "div") (class "item")))
+                "div .item"
+        , test "child" <| \_ ->
+            Expect.equal
+                (selectorToString (child (element "ul") (element "li")))
+                "ul > li"
+        , test "adjacent sibling" <| \_ ->
+            Expect.equal
+                (selectorToString (adjacentSibling (element "h1") (element "p")))
+                "h1 + p"
+        , test "general sibling" <| \_ ->
+            Expect.equal
+                (selectorToString (generalSibling (element "h1") (element "p")))
+                "h1 ~ p"
+        , test "and combinator" <| \_ ->
+            Expect.equal
+                (selectorToString (and (element "div") (class "active")))
+                "div.active"
+        , test "nested combinators" <| \_ ->
+            Expect.equal
+                (selectorToString (child (element "nav") (descendant (element "ul") (element "li"))))
+                "nav > ul li"
+        ]
+
+
+attributeTests : Test
+attributeTests =
+    describe "Attribute selectors"
+        [ test "attribute presence" <| \_ ->
+            Expect.equal (selectorToString (withAttribute "disabled")) "[disabled]"
+        , test "attribute value" <| \_ ->
+            Expect.equal (selectorToString (withAttributeValue "type" "text")) "[type=\"text\"]"
+        ]

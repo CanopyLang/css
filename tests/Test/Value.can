@@ -1,0 +1,622 @@
+module Test.Value exposing (main)
+
+import Basics exposing (..)
+import Css.Value as Value exposing (..)
+import Maybe exposing (Maybe(..))
+import Test exposing (Test, describe, test)
+import Expect
+
+
+main : Test
+main =
+    describe "Css.Value"
+        [ lengthTests
+        , colorTests
+        , angleTests
+        , timeTests
+        , numberTests
+        , displayTests
+        , positionTests
+        , overflowTests
+        , textAlignTests
+        , fontWeightTests
+        , fontStyleTests
+        , textDecorationTests
+        , textTransformTests
+        , cursorTests
+        , flexDirectionTests
+        , flexWrapTests
+        , alignmentTests
+        , borderStyleTests
+        , backgroundSizeTests
+        , backgroundRepeatTests
+        , transformTests
+        , timingFunctionTests
+        , shadowTests
+        , gradientTests
+        , calcTests
+        , variableTests
+        ]
+
+
+lengthTests : Test
+lengthTests =
+    describe "Length"
+        [ test "px renders correctly" <| \_ ->
+            Expect.equal (lengthToString (px 16)) "16px"
+        , test "em renders correctly" <| \_ ->
+            Expect.equal (lengthToString (em 1.5)) "1.5em"
+        , test "rem renders correctly" <| \_ ->
+            Expect.equal (lengthToString (rem 2)) "2rem"
+        , test "pct renders correctly" <| \_ ->
+            Expect.equal (lengthToString (pct 50)) "50%"
+        , test "vh renders correctly" <| \_ ->
+            Expect.equal (lengthToString (vh 100)) "100vh"
+        , test "vw renders correctly" <| \_ ->
+            Expect.equal (lengthToString (vw 50)) "50vw"
+        , test "vmin renders correctly" <| \_ ->
+            Expect.equal (lengthToString (vmin 10)) "10vmin"
+        , test "vmax renders correctly" <| \_ ->
+            Expect.equal (lengthToString (vmax 20)) "20vmax"
+        , test "ch renders correctly" <| \_ ->
+            Expect.equal (lengthToString (ch 40)) "40ch"
+        , test "ex renders correctly" <| \_ ->
+            Expect.equal (lengthToString (ex 2)) "2ex"
+        , test "pt renders correctly" <| \_ ->
+            Expect.equal (lengthToString (pt 12)) "12pt"
+        , test "cm renders correctly" <| \_ ->
+            Expect.equal (lengthToString (cm 5)) "5cm"
+        , test "mm renders correctly" <| \_ ->
+            Expect.equal (lengthToString (mm 10)) "10mm"
+        , test "zero renders as 0" <| \_ ->
+            Expect.equal (lengthToString zero) "0"
+        , test "auto renders correctly" <| \_ ->
+            Expect.equal (lengthToString auto) "auto"
+        , test "inherit renders correctly" <| \_ ->
+            Expect.equal (lengthToString inherit) "inherit"
+        , test "initial renders correctly" <| \_ ->
+            Expect.equal (lengthToString initial) "initial"
+        , test "unset renders correctly" <| \_ ->
+            Expect.equal (lengthToString unset) "unset"
+        ]
+
+
+colorTests : Test
+colorTests =
+    describe "Color"
+        [ test "rgb renders correctly" <| \_ ->
+            Expect.equal (colorToString (rgb 255 0 128)) "rgb(255, 0, 128)"
+        , test "rgba renders correctly" <| \_ ->
+            Expect.equal (colorToString (rgba 255 0 128 0.5)) "rgba(255, 0, 128, 0.5)"
+        , test "rgba with full alpha renders as rgb" <| \_ ->
+            Expect.equal (colorToString (rgba 10 20 30 1)) "rgb(10, 20, 30)"
+        , test "hsl renders correctly" <| \_ ->
+            Expect.equal (colorToString (hsl 180 0.5 0.5)) "hsl(180, 50%, 50%)"
+        , test "hsla renders correctly" <| \_ ->
+            Expect.equal (colorToString (hsla 180 0.5 0.5 0.8)) "hsla(180, 50%, 50%, 0.8)"
+        , test "hex with valid 6-char string" <| \_ ->
+            Expect.equal (Maybe.map colorToString (hex "ff0080")) (Just "#ff0080")
+        , test "hex with hash prefix" <| \_ ->
+            Expect.equal (Maybe.map colorToString (hex "#abc")) (Just "#abc")
+        , test "hex with invalid string" <| \_ ->
+            Expect.equal (hex "xyz") Nothing
+        , test "hex with wrong length" <| \_ ->
+            Expect.equal (hex "abcde") Nothing
+        , test "currentColor renders correctly" <| \_ ->
+            Expect.equal (colorToString currentColor) "currentColor"
+        , test "transparent renders correctly" <| \_ ->
+            Expect.equal (colorToString transparent) "transparent"
+        , test "ColorInherit renders correctly" <| \_ ->
+            Expect.equal (colorToString ColorInherit) "inherit"
+        , test "ColorInitial renders correctly" <| \_ ->
+            Expect.equal (colorToString ColorInitial) "initial"
+        , test "ColorUnset renders correctly" <| \_ ->
+            Expect.equal (colorToString ColorUnset) "unset"
+        ]
+
+
+angleTests : Test
+angleTests =
+    describe "Angle"
+        [ test "deg renders correctly" <| \_ ->
+            Expect.equal (angleToString (deg 45)) "45deg"
+        , test "rad renders correctly" <| \_ ->
+            Expect.equal (angleToString (rad 3.14)) "3.14rad"
+        , test "grad renders correctly" <| \_ ->
+            Expect.equal (angleToString (grad 200)) "200grad"
+        , test "turn renders correctly" <| \_ ->
+            Expect.equal (angleToString (turn 0.5)) "0.5turn"
+        ]
+
+
+timeTests : Test
+timeTests =
+    describe "Time"
+        [ test "sec renders correctly" <| \_ ->
+            Expect.equal (timeToString (sec 1.5)) "1.5s"
+        , test "ms renders correctly" <| \_ ->
+            Expect.equal (timeToString (ms 300)) "300ms"
+        ]
+
+
+numberTests : Test
+numberTests =
+    describe "Number"
+        [ test "Num renders correctly" <| \_ ->
+            Expect.equal (numberToString (Num 1.5)) "1.5"
+        , test "NumInherit renders correctly" <| \_ ->
+            Expect.equal (numberToString NumInherit) "inherit"
+        , test "NumInitial renders correctly" <| \_ ->
+            Expect.equal (numberToString NumInitial) "initial"
+        , test "NumUnset renders correctly" <| \_ ->
+            Expect.equal (numberToString NumUnset) "unset"
+        ]
+
+
+displayTests : Test
+displayTests =
+    describe "Display"
+        [ test "Block" <| \_ ->
+            Expect.equal (displayToString Block) "block"
+        , test "Inline" <| \_ ->
+            Expect.equal (displayToString Inline) "inline"
+        , test "InlineBlock" <| \_ ->
+            Expect.equal (displayToString InlineBlock) "inline-block"
+        , test "Flex" <| \_ ->
+            Expect.equal (displayToString Flex) "flex"
+        , test "InlineFlex" <| \_ ->
+            Expect.equal (displayToString InlineFlex) "inline-flex"
+        , test "Grid" <| \_ ->
+            Expect.equal (displayToString Grid) "grid"
+        , test "InlineGrid" <| \_ ->
+            Expect.equal (displayToString InlineGrid) "inline-grid"
+        , test "Table" <| \_ ->
+            Expect.equal (displayToString Table) "table"
+        , test "TableRow" <| \_ ->
+            Expect.equal (displayToString TableRow) "table-row"
+        , test "TableCell" <| \_ ->
+            Expect.equal (displayToString TableCell) "table-cell"
+        , test "DisplayNone" <| \_ ->
+            Expect.equal (displayToString DisplayNone) "none"
+        , test "Contents" <| \_ ->
+            Expect.equal (displayToString Contents) "contents"
+        , test "DisplayInherit" <| \_ ->
+            Expect.equal (displayToString DisplayInherit) "inherit"
+        , test "DisplayInitial" <| \_ ->
+            Expect.equal (displayToString DisplayInitial) "initial"
+        , test "DisplayUnset" <| \_ ->
+            Expect.equal (displayToString DisplayUnset) "unset"
+        ]
+
+
+positionTests : Test
+positionTests =
+    describe "Position"
+        [ test "Static" <| \_ ->
+            Expect.equal (positionToString Static) "static"
+        , test "Relative" <| \_ ->
+            Expect.equal (positionToString Relative) "relative"
+        , test "Absolute" <| \_ ->
+            Expect.equal (positionToString Absolute) "absolute"
+        , test "Fixed" <| \_ ->
+            Expect.equal (positionToString Fixed) "fixed"
+        , test "Sticky" <| \_ ->
+            Expect.equal (positionToString Sticky) "sticky"
+        , test "PositionInherit" <| \_ ->
+            Expect.equal (positionToString PositionInherit) "inherit"
+        , test "PositionInitial" <| \_ ->
+            Expect.equal (positionToString PositionInitial) "initial"
+        , test "PositionUnset" <| \_ ->
+            Expect.equal (positionToString PositionUnset) "unset"
+        ]
+
+
+overflowTests : Test
+overflowTests =
+    describe "Overflow"
+        [ test "Visible" <| \_ ->
+            Expect.equal (overflowToString Visible) "visible"
+        , test "Hidden" <| \_ ->
+            Expect.equal (overflowToString Hidden) "hidden"
+        , test "Scroll" <| \_ ->
+            Expect.equal (overflowToString Scroll) "scroll"
+        , test "OverflowAuto" <| \_ ->
+            Expect.equal (overflowToString OverflowAuto) "auto"
+        , test "OverflowInherit" <| \_ ->
+            Expect.equal (overflowToString OverflowInherit) "inherit"
+        , test "OverflowInitial" <| \_ ->
+            Expect.equal (overflowToString OverflowInitial) "initial"
+        , test "OverflowUnset" <| \_ ->
+            Expect.equal (overflowToString OverflowUnset) "unset"
+        ]
+
+
+textAlignTests : Test
+textAlignTests =
+    describe "TextAlign"
+        [ test "Left" <| \_ ->
+            Expect.equal (textAlignToString Left) "left"
+        , test "Right" <| \_ ->
+            Expect.equal (textAlignToString Right) "right"
+        , test "Center" <| \_ ->
+            Expect.equal (textAlignToString Center) "center"
+        , test "Justify" <| \_ ->
+            Expect.equal (textAlignToString Justify) "justify"
+        , test "TextAlignInherit" <| \_ ->
+            Expect.equal (textAlignToString TextAlignInherit) "inherit"
+        , test "TextAlignInitial" <| \_ ->
+            Expect.equal (textAlignToString TextAlignInitial) "initial"
+        , test "TextAlignUnset" <| \_ ->
+            Expect.equal (textAlignToString TextAlignUnset) "unset"
+        ]
+
+
+fontWeightTests : Test
+fontWeightTests =
+    describe "FontWeight"
+        [ test "Bold" <| \_ ->
+            Expect.equal (fontWeightToString Bold) "bold"
+        , test "Bolder" <| \_ ->
+            Expect.equal (fontWeightToString Bolder) "bolder"
+        , test "Lighter" <| \_ ->
+            Expect.equal (fontWeightToString Lighter) "lighter"
+        , test "FontWeightNum 600" <| \_ ->
+            Expect.equal (fontWeightToString (FontWeightNum 600)) "600"
+        , test "FontWeightNormal" <| \_ ->
+            Expect.equal (fontWeightToString FontWeightNormal) "normal"
+        , test "FontWeightInherit" <| \_ ->
+            Expect.equal (fontWeightToString FontWeightInherit) "inherit"
+        , test "FontWeightInitial" <| \_ ->
+            Expect.equal (fontWeightToString FontWeightInitial) "initial"
+        , test "FontWeightUnset" <| \_ ->
+            Expect.equal (fontWeightToString FontWeightUnset) "unset"
+        ]
+
+
+fontStyleTests : Test
+fontStyleTests =
+    describe "FontStyle"
+        [ test "Italic" <| \_ ->
+            Expect.equal (fontStyleToString Italic) "italic"
+        , test "Oblique" <| \_ ->
+            Expect.equal (fontStyleToString Oblique) "oblique"
+        , test "FontStyleNormal" <| \_ ->
+            Expect.equal (fontStyleToString FontStyleNormal) "normal"
+        , test "FontStyleInherit" <| \_ ->
+            Expect.equal (fontStyleToString FontStyleInherit) "inherit"
+        , test "FontStyleInitial" <| \_ ->
+            Expect.equal (fontStyleToString FontStyleInitial) "initial"
+        , test "FontStyleUnset" <| \_ ->
+            Expect.equal (fontStyleToString FontStyleUnset) "unset"
+        ]
+
+
+textDecorationTests : Test
+textDecorationTests =
+    describe "TextDecoration"
+        [ test "Underline" <| \_ ->
+            Expect.equal (textDecorationToString Underline) "underline"
+        , test "Overline" <| \_ ->
+            Expect.equal (textDecorationToString Overline) "overline"
+        , test "LineThrough" <| \_ ->
+            Expect.equal (textDecorationToString LineThrough) "line-through"
+        , test "TextDecorationNone" <| \_ ->
+            Expect.equal (textDecorationToString TextDecorationNone) "none"
+        , test "TextDecorationInherit" <| \_ ->
+            Expect.equal (textDecorationToString TextDecorationInherit) "inherit"
+        , test "TextDecorationInitial" <| \_ ->
+            Expect.equal (textDecorationToString TextDecorationInitial) "initial"
+        , test "TextDecorationUnset" <| \_ ->
+            Expect.equal (textDecorationToString TextDecorationUnset) "unset"
+        ]
+
+
+textTransformTests : Test
+textTransformTests =
+    describe "TextTransform"
+        [ test "Uppercase" <| \_ ->
+            Expect.equal (textTransformToString Uppercase) "uppercase"
+        , test "Lowercase" <| \_ ->
+            Expect.equal (textTransformToString Lowercase) "lowercase"
+        , test "Capitalize" <| \_ ->
+            Expect.equal (textTransformToString Capitalize) "capitalize"
+        , test "TextTransformNone" <| \_ ->
+            Expect.equal (textTransformToString TextTransformNone) "none"
+        , test "TextTransformInherit" <| \_ ->
+            Expect.equal (textTransformToString TextTransformInherit) "inherit"
+        , test "TextTransformInitial" <| \_ ->
+            Expect.equal (textTransformToString TextTransformInitial) "initial"
+        , test "TextTransformUnset" <| \_ ->
+            Expect.equal (textTransformToString TextTransformUnset) "unset"
+        ]
+
+
+cursorTests : Test
+cursorTests =
+    describe "Cursor"
+        [ test "CursorPointer" <| \_ ->
+            Expect.equal (cursorToString CursorPointer) "pointer"
+        , test "CursorDefault" <| \_ ->
+            Expect.equal (cursorToString CursorDefault) "default"
+        , test "CursorText" <| \_ ->
+            Expect.equal (cursorToString CursorText) "text"
+        , test "CursorMove" <| \_ ->
+            Expect.equal (cursorToString CursorMove) "move"
+        , test "CursorNotAllowed" <| \_ ->
+            Expect.equal (cursorToString CursorNotAllowed) "not-allowed"
+        , test "CursorCrosshair" <| \_ ->
+            Expect.equal (cursorToString CursorCrosshair) "crosshair"
+        , test "CursorGrab" <| \_ ->
+            Expect.equal (cursorToString CursorGrab) "grab"
+        , test "CursorGrabbing" <| \_ ->
+            Expect.equal (cursorToString CursorGrabbing) "grabbing"
+        , test "CursorWait" <| \_ ->
+            Expect.equal (cursorToString CursorWait) "wait"
+        , test "CursorHelp" <| \_ ->
+            Expect.equal (cursorToString CursorHelp) "help"
+        , test "CursorNone" <| \_ ->
+            Expect.equal (cursorToString CursorNone) "none"
+        , test "CursorInherit" <| \_ ->
+            Expect.equal (cursorToString CursorInherit) "inherit"
+        , test "CursorInitial" <| \_ ->
+            Expect.equal (cursorToString CursorInitial) "initial"
+        , test "CursorUnset" <| \_ ->
+            Expect.equal (cursorToString CursorUnset) "unset"
+        ]
+
+
+flexDirectionTests : Test
+flexDirectionTests =
+    describe "FlexDirection"
+        [ test "Row" <| \_ ->
+            Expect.equal (flexDirectionToString Row) "row"
+        , test "RowReverse" <| \_ ->
+            Expect.equal (flexDirectionToString RowReverse) "row-reverse"
+        , test "Column" <| \_ ->
+            Expect.equal (flexDirectionToString Column) "column"
+        , test "ColumnReverse" <| \_ ->
+            Expect.equal (flexDirectionToString ColumnReverse) "column-reverse"
+        , test "FlexDirectionInherit" <| \_ ->
+            Expect.equal (flexDirectionToString FlexDirectionInherit) "inherit"
+        , test "FlexDirectionInitial" <| \_ ->
+            Expect.equal (flexDirectionToString FlexDirectionInitial) "initial"
+        , test "FlexDirectionUnset" <| \_ ->
+            Expect.equal (flexDirectionToString FlexDirectionUnset) "unset"
+        ]
+
+
+flexWrapTests : Test
+flexWrapTests =
+    describe "FlexWrap"
+        [ test "Wrap" <| \_ ->
+            Expect.equal (flexWrapToString Wrap) "wrap"
+        , test "Nowrap" <| \_ ->
+            Expect.equal (flexWrapToString Nowrap) "nowrap"
+        , test "WrapReverse" <| \_ ->
+            Expect.equal (flexWrapToString WrapReverse) "wrap-reverse"
+        , test "FlexWrapInherit" <| \_ ->
+            Expect.equal (flexWrapToString FlexWrapInherit) "inherit"
+        , test "FlexWrapInitial" <| \_ ->
+            Expect.equal (flexWrapToString FlexWrapInitial) "initial"
+        , test "FlexWrapUnset" <| \_ ->
+            Expect.equal (flexWrapToString FlexWrapUnset) "unset"
+        ]
+
+
+alignmentTests : Test
+alignmentTests =
+    describe "Alignment"
+        [ test "FlexStart" <| \_ ->
+            Expect.equal (alignmentToString FlexStart) "flex-start"
+        , test "FlexEnd" <| \_ ->
+            Expect.equal (alignmentToString FlexEnd) "flex-end"
+        , test "AlignCenter" <| \_ ->
+            Expect.equal (alignmentToString AlignCenter) "center"
+        , test "SpaceBetween" <| \_ ->
+            Expect.equal (alignmentToString SpaceBetween) "space-between"
+        , test "SpaceAround" <| \_ ->
+            Expect.equal (alignmentToString SpaceAround) "space-around"
+        , test "SpaceEvenly" <| \_ ->
+            Expect.equal (alignmentToString SpaceEvenly) "space-evenly"
+        , test "Stretch" <| \_ ->
+            Expect.equal (alignmentToString Stretch) "stretch"
+        , test "Baseline" <| \_ ->
+            Expect.equal (alignmentToString Baseline) "baseline"
+        , test "AlignmentInherit" <| \_ ->
+            Expect.equal (alignmentToString AlignmentInherit) "inherit"
+        , test "AlignmentInitial" <| \_ ->
+            Expect.equal (alignmentToString AlignmentInitial) "initial"
+        , test "AlignmentUnset" <| \_ ->
+            Expect.equal (alignmentToString AlignmentUnset) "unset"
+        ]
+
+
+borderStyleTests : Test
+borderStyleTests =
+    describe "BorderStyle"
+        [ test "Solid" <| \_ ->
+            Expect.equal (borderStyleToString Solid) "solid"
+        , test "Dashed" <| \_ ->
+            Expect.equal (borderStyleToString Dashed) "dashed"
+        , test "Dotted" <| \_ ->
+            Expect.equal (borderStyleToString Dotted) "dotted"
+        , test "Double" <| \_ ->
+            Expect.equal (borderStyleToString Double) "double"
+        , test "Groove" <| \_ ->
+            Expect.equal (borderStyleToString Groove) "groove"
+        , test "Ridge" <| \_ ->
+            Expect.equal (borderStyleToString Ridge) "ridge"
+        , test "Inset" <| \_ ->
+            Expect.equal (borderStyleToString Inset) "inset"
+        , test "Outset" <| \_ ->
+            Expect.equal (borderStyleToString Outset) "outset"
+        , test "BorderStyleNone" <| \_ ->
+            Expect.equal (borderStyleToString BorderStyleNone) "none"
+        , test "BorderStyleHidden" <| \_ ->
+            Expect.equal (borderStyleToString BorderStyleHidden) "hidden"
+        , test "BorderStyleInherit" <| \_ ->
+            Expect.equal (borderStyleToString BorderStyleInherit) "inherit"
+        , test "BorderStyleInitial" <| \_ ->
+            Expect.equal (borderStyleToString BorderStyleInitial) "initial"
+        , test "BorderStyleUnset" <| \_ ->
+            Expect.equal (borderStyleToString BorderStyleUnset) "unset"
+        ]
+
+
+backgroundSizeTests : Test
+backgroundSizeTests =
+    describe "BackgroundSize"
+        [ test "Cover" <| \_ ->
+            Expect.equal (backgroundSizeToString Cover) "cover"
+        , test "Contain" <| \_ ->
+            Expect.equal (backgroundSizeToString Contain) "contain"
+        , test "BackgroundSizeLength" <| \_ ->
+            Expect.equal (backgroundSizeToString (BackgroundSizeLength (px 100) (px 50))) "100px 50px"
+        , test "BackgroundSizeAuto" <| \_ ->
+            Expect.equal (backgroundSizeToString BackgroundSizeAuto) "auto"
+        , test "BackgroundSizeInherit" <| \_ ->
+            Expect.equal (backgroundSizeToString BackgroundSizeInherit) "inherit"
+        , test "BackgroundSizeInitial" <| \_ ->
+            Expect.equal (backgroundSizeToString BackgroundSizeInitial) "initial"
+        , test "BackgroundSizeUnset" <| \_ ->
+            Expect.equal (backgroundSizeToString BackgroundSizeUnset) "unset"
+        ]
+
+
+backgroundRepeatTests : Test
+backgroundRepeatTests =
+    describe "BackgroundRepeat"
+        [ test "Repeat" <| \_ ->
+            Expect.equal (backgroundRepeatToString Repeat) "repeat"
+        , test "RepeatX" <| \_ ->
+            Expect.equal (backgroundRepeatToString RepeatX) "repeat-x"
+        , test "RepeatY" <| \_ ->
+            Expect.equal (backgroundRepeatToString RepeatY) "repeat-y"
+        , test "NoRepeat" <| \_ ->
+            Expect.equal (backgroundRepeatToString NoRepeat) "no-repeat"
+        , test "BackgroundRepeatInherit" <| \_ ->
+            Expect.equal (backgroundRepeatToString BackgroundRepeatInherit) "inherit"
+        , test "BackgroundRepeatInitial" <| \_ ->
+            Expect.equal (backgroundRepeatToString BackgroundRepeatInitial) "initial"
+        , test "BackgroundRepeatUnset" <| \_ ->
+            Expect.equal (backgroundRepeatToString BackgroundRepeatUnset) "unset"
+        ]
+
+
+transformTests : Test
+transformTests =
+    describe "Transform"
+        [ test "translate" <| \_ ->
+            Expect.equal (transformToString (translate (px 10) (px 20))) "translate(10px, 20px)"
+        , test "translate3d" <| \_ ->
+            Expect.equal (transformToString (translate3d (px 10) (px 20) (px 30))) "translate3d(10px, 20px, 30px)"
+        , test "scale" <| \_ ->
+            Expect.equal (transformToString (scale 1.5 2)) "scale(1.5, 2)"
+        , test "scale3d" <| \_ ->
+            Expect.equal (transformToString (scale3d 1 1.5 2)) "scale3d(1, 1.5, 2)"
+        , test "rotate" <| \_ ->
+            Expect.equal (transformToString (rotate (deg 45))) "rotate(45deg)"
+        , test "rotate3d" <| \_ ->
+            Expect.equal (transformToString (rotate3d 1 0 0 (deg 45))) "rotate3d(1, 0, 0, 45deg)"
+        , test "skewX" <| \_ ->
+            Expect.equal (transformToString (skewX (deg 30))) "skewX(30deg)"
+        , test "skewY" <| \_ ->
+            Expect.equal (transformToString (skewY (deg 20))) "skewY(20deg)"
+        , test "perspective" <| \_ ->
+            Expect.equal (transformToString (perspective (px 500))) "perspective(500px)"
+        ]
+
+
+timingFunctionTests : Test
+timingFunctionTests =
+    describe "TimingFunction"
+        [ test "Ease" <| \_ ->
+            Expect.equal (timingFunctionToString Ease) "ease"
+        , test "Linear" <| \_ ->
+            Expect.equal (timingFunctionToString Linear) "linear"
+        , test "EaseIn" <| \_ ->
+            Expect.equal (timingFunctionToString EaseIn) "ease-in"
+        , test "EaseOut" <| \_ ->
+            Expect.equal (timingFunctionToString EaseOut) "ease-out"
+        , test "EaseInOut" <| \_ ->
+            Expect.equal (timingFunctionToString EaseInOut) "ease-in-out"
+        , test "CubicBezier" <| \_ ->
+            Expect.equal (timingFunctionToString (CubicBezier 0.25 0.1 0.25 1)) "cubic-bezier(0.25, 0.1, 0.25, 1)"
+        , test "StepStart" <| \_ ->
+            Expect.equal (timingFunctionToString StepStart) "step-start"
+        , test "StepEnd" <| \_ ->
+            Expect.equal (timingFunctionToString StepEnd) "step-end"
+        , test "Steps" <| \_ ->
+            Expect.equal (timingFunctionToString (Steps 4)) "steps(4)"
+        ]
+
+
+shadowTests : Test
+shadowTests =
+    describe "Shadow"
+        [ test "simpleShadow renders correctly" <| \_ ->
+            let
+                s =
+                    simpleShadow (px 2) (px 4) (px 8) (rgb 0 0 0)
+            in
+            Expect.equal (shadowToString s) "2px 4px 8px 0 rgb(0, 0, 0)"
+        , test "inset shadow renders correctly" <| \_ ->
+            let
+                s =
+                    shadow
+                        { offsetX = px 0
+                        , offsetY = px 2
+                        , blur = px 4
+                        , spread = px 0
+                        , color = rgba 0 0 0 0.5
+                        , inset = True
+                        }
+            in
+            Expect.equal (shadowToString s) "inset 0px 2px 4px 0px rgba(0, 0, 0, 0.5)"
+        ]
+
+
+gradientTests : Test
+gradientTests =
+    describe "Gradient"
+        [ test "linearGradient renders correctly" <| \_ ->
+            let
+                g =
+                    linearGradient (deg 90)
+                        [ stop (rgb 255 0 0)
+                        , stopAt (rgb 0 0 255) (pct 100)
+                        ]
+            in
+            Expect.equal (gradientToString g) "linear-gradient(90deg, rgb(255, 0, 0), rgb(0, 0, 255) 100%)"
+        , test "radialGradient renders correctly" <| \_ ->
+            let
+                g =
+                    radialGradient
+                        [ stop (rgb 255 255 255)
+                        , stop (rgb 0 0 0)
+                        ]
+            in
+            Expect.equal (gradientToString g) "radial-gradient(rgb(255, 255, 255), rgb(0, 0, 0))"
+        ]
+
+
+calcTests : Test
+calcTests =
+    describe "Calc"
+        [ test "calcAdd renders correctly" <| \_ ->
+            Expect.equal (lengthToString (calcAdd (pct 100) (px 20))) "calc(100% + 20px)"
+        , test "calcSub renders correctly" <| \_ ->
+            Expect.equal (lengthToString (calcSub (vh 100) (px 64))) "calc(100vh - 64px)"
+        , test "calcMul renders correctly" <| \_ ->
+            Expect.equal (lengthToString (calcMul (rem 1) 2)) "calc(1rem * 2)"
+        , test "calcDiv renders correctly" <| \_ ->
+            Expect.equal (lengthToString (calcDiv (pct 100) 3)) "calc(100% / 3)"
+        ]
+
+
+variableTests : Test
+variableTests =
+    describe "CssVariable"
+        [ test "varWithDefault renders correctly" <| \_ ->
+            Expect.equal (varWithDefault "primary" "#333") "var(--primary, #333)"
+        ]

@@ -1,0 +1,150 @@
+module Css.Selector exposing
+    ( Selector(..)
+    , class, id, element, everything
+    , withAttribute, withAttributeValue
+    , descendant, child, adjacentSibling, generalSibling
+    , and
+    , selectorToString
+    )
+
+{-| CSS selector construction and rendering.
+
+# Selectors
+@docs Selector, class, id, element, everything
+@docs withAttribute, withAttributeValue
+
+# Combinators
+@docs descendant, child, adjacentSibling, generalSibling, and
+
+# Rendering
+@docs selectorToString
+-}
+
+import Basics exposing (..)
+import String
+
+
+{-| A CSS selector for use in global stylesheets. -}
+type Selector
+    = ClassSelector String
+    | IdSelector String
+    | ElementSelector String
+    | UniversalSelector
+    | AttributeSelector String String
+    | Descendant Selector Selector
+    | Child Selector Selector
+    | AdjacentSibling Selector Selector
+    | GeneralSibling Selector Selector
+    | PseudoClassSelector String Selector
+    | PseudoElementSelector String Selector
+    | And Selector Selector
+
+
+{-| Select by class name. -}
+class : String -> Selector
+class name =
+    ClassSelector name
+
+
+{-| Select by id. -}
+id : String -> Selector
+id name =
+    IdSelector name
+
+
+{-| Select by element tag name. -}
+element : String -> Selector
+element tag =
+    ElementSelector tag
+
+
+{-| Universal selector (*). -}
+everything : Selector
+everything =
+    UniversalSelector
+
+
+{-| Select by attribute presence. -}
+withAttribute : String -> Selector
+withAttribute attr =
+    AttributeSelector attr ""
+
+
+{-| Select by attribute value. -}
+withAttributeValue : String -> String -> Selector
+withAttributeValue attr val =
+    AttributeSelector attr val
+
+
+{-| Descendant combinator (space). -}
+descendant : Selector -> Selector -> Selector
+descendant parent desc =
+    Descendant parent desc
+
+
+{-| Child combinator (>). -}
+child : Selector -> Selector -> Selector
+child parent ch =
+    Child parent ch
+
+
+{-| Adjacent sibling combinator (+). -}
+adjacentSibling : Selector -> Selector -> Selector
+adjacentSibling a b =
+    AdjacentSibling a b
+
+
+{-| General sibling combinator (~). -}
+generalSibling : Selector -> Selector -> Selector
+generalSibling a b =
+    GeneralSibling a b
+
+
+{-| Combine two selectors (AND). -}
+and : Selector -> Selector -> Selector
+and a b =
+    And a b
+
+
+{-| Render a Selector to its CSS string. -}
+selectorToString : Selector -> String
+selectorToString sel =
+    case sel of
+        ClassSelector name ->
+            "." ++ name
+
+        IdSelector name ->
+            "#" ++ name
+
+        ElementSelector tag ->
+            tag
+
+        UniversalSelector ->
+            "*"
+
+        AttributeSelector attr val ->
+            if val == "" then
+                "[" ++ attr ++ "]"
+            else
+                "[" ++ attr ++ "=\"" ++ val ++ "\"]"
+
+        Descendant parent desc ->
+            selectorToString parent ++ " " ++ selectorToString desc
+
+        Child parent ch ->
+            selectorToString parent ++ " > " ++ selectorToString ch
+
+        AdjacentSibling a b ->
+            selectorToString a ++ " + " ++ selectorToString b
+
+        GeneralSibling a b ->
+            selectorToString a ++ " ~ " ++ selectorToString b
+
+        PseudoClassSelector name base ->
+            selectorToString base ++ ":" ++ name
+
+        PseudoElementSelector name base ->
+            selectorToString base ++ "::" ++ name
+
+        And a b ->
+            selectorToString a ++ selectorToString b

@@ -1,0 +1,77 @@
+module Test.Global exposing (main)
+
+import Basics exposing (..)
+import Css exposing (Style(..), Stylesheet(..), toStylesheet)
+import Css.Value as Value exposing (px, rem)
+import Css.Selector as Selector
+import Css.Global exposing (..)
+import Test exposing (Test, describe, test)
+import Expect
+import String
+
+
+main : Test
+main =
+    describe "Css.Global"
+        [ test "global creates stylesheet from selector-style pairs" <| \_ ->
+            let
+                sheet =
+                    global
+                        [ ( Selector.element "body"
+                          , [ Css.margin Value.zero, Css.padding Value.zero ]
+                          )
+                        ]
+
+                result =
+                    toStylesheet sheet
+            in
+            Expect.true "contains body selector" (String.contains "body {" result)
+        , test "each combines multiple element selectors" <| \_ ->
+            let
+                pair =
+                    each [ "h1", "h2", "h3" ] [ Css.margin Value.zero ]
+
+                sheet =
+                    global [ pair ]
+
+                result =
+                    toStylesheet sheet
+            in
+            Expect.true "contains combined selector" (String.contains "h1, h2, h3" result)
+        , test "body convenience function" <| \_ ->
+            let
+                pair =
+                    body [ Css.fontFamily [ "sans-serif" ] ]
+
+                sheet =
+                    global [ pair ]
+
+                result =
+                    toStylesheet sheet
+            in
+            Expect.true "contains body selector" (String.contains "body {" result)
+        , test "html convenience function" <| \_ ->
+            let
+                pair =
+                    html [ Css.fontSize (px 16) ]
+
+                sheet =
+                    global [ pair ]
+
+                result =
+                    toStylesheet sheet
+            in
+            Expect.true "contains html selector" (String.contains "html {" result)
+        , test "cssReset produces non-empty stylesheet" <| \_ ->
+            let
+                result =
+                    toStylesheet cssReset
+            in
+            Expect.true "reset is non-empty" (String.length result > 100)
+        , test "cssReset contains box-sizing" <| \_ ->
+            let
+                result =
+                    toStylesheet cssReset
+            in
+            Expect.true "contains box-sizing" (String.contains "box-sizing: border-box" result)
+        ]

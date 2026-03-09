@@ -1,0 +1,131 @@
+module Css.Animation exposing
+    ( Keyframes
+    , keyframes, at, from, to
+    , animationName, animationDuration, animationTimingFunction
+    , animationDelay, animationIterationCount
+    , animationDirection, animationFillMode
+    , animation
+    , infinite
+    )
+
+{-| CSS keyframe animation support.
+
+# Keyframes
+@docs Keyframes, keyframes, at, from, to
+
+# Animation Properties
+@docs animationName, animationDuration, animationTimingFunction
+@docs animationDelay, animationIterationCount
+@docs animationDirection, animationFillMode, animation
+
+# Constants
+@docs infinite
+-}
+
+import Basics exposing (..)
+import Css exposing (Style(..), KeyframeBlock)
+import Css.Value as Value
+import String
+
+
+{-| A keyframe animation definition. -}
+type alias Keyframes =
+    { name : String
+    , blocks : List KeyframeBlock
+    }
+
+
+{-| Define a keyframes animation. Returns the animation name for use with
+the animationName property.
+-}
+keyframes : String -> List KeyframeBlock -> Keyframes
+keyframes name blocks =
+    { name = name
+    , blocks = blocks
+    }
+
+
+{-| Create a keyframe block at a given percentage (0-100). -}
+at : Float -> List Style -> KeyframeBlock
+at percentage styles =
+    { percentage = percentage
+    , styles = styles
+    }
+
+
+{-| Shorthand for 0% keyframe. -}
+from : List Style -> KeyframeBlock
+from styles =
+    { percentage = 0
+    , styles = styles
+    }
+
+
+{-| Shorthand for 100% keyframe. -}
+to : List Style -> KeyframeBlock
+to styles =
+    { percentage = 100
+    , styles = styles
+    }
+
+
+{-| Set the animation-name property (references a keyframes definition). -}
+animationName : String -> Style
+animationName name =
+    Property "animation-name" name
+
+
+{-| Set the animation-duration. -}
+animationDuration : Value.Time -> Style
+animationDuration t =
+    Property "animation-duration" (Value.timeToString t)
+
+
+{-| Set the animation-timing-function. -}
+animationTimingFunction : Value.TimingFunction -> Style
+animationTimingFunction tf =
+    Property "animation-timing-function" (Value.timingFunctionToString tf)
+
+
+{-| Set the animation-delay. -}
+animationDelay : Value.Time -> Style
+animationDelay t =
+    Property "animation-delay" (Value.timeToString t)
+
+
+{-| Set the animation-iteration-count. -}
+animationIterationCount : String -> Style
+animationIterationCount v =
+    Property "animation-iteration-count" v
+
+
+{-| Infinite animation iteration count. -}
+infinite : String
+infinite =
+    "infinite"
+
+
+{-| Set the animation-direction. -}
+animationDirection : String -> Style
+animationDirection v =
+    Property "animation-direction" v
+
+
+{-| Set the animation-fill-mode. -}
+animationFillMode : String -> Style
+animationFillMode v =
+    Property "animation-fill-mode" v
+
+
+{-| Set the animation shorthand. -}
+animation : { name : String, duration : Value.Time, timing : Value.TimingFunction, delay : Value.Time, iterationCount : String, direction : String, fillMode : String } -> Style
+animation config =
+    Property "animation"
+        (config.name
+            ++ " " ++ Value.timeToString config.duration
+            ++ " " ++ Value.timingFunctionToString config.timing
+            ++ " " ++ Value.timeToString config.delay
+            ++ " " ++ config.iterationCount
+            ++ " " ++ config.direction
+            ++ " " ++ config.fillMode
+        )

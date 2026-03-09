@@ -1,0 +1,22 @@
+module Test.Transition exposing (main)
+
+import Basics exposing (..)
+import Css exposing (Style(..), styleToString)
+import Css.Value as Value exposing (ms, sec)
+import Css.Transition exposing (..)
+import Test exposing (Test, describe, test)
+import Expect
+
+
+main : Test
+main =
+    describe "Css.Transition"
+        [ test "transitionProperty" <| \_ ->
+            Expect.equal
+                (styleToString (transitionProperty "opacity" (ms 300) Value.Ease (ms 0)))
+                "transition: opacity 300ms ease 0ms"
+        , test "transitionAll" <| \_ ->
+            Expect.equal
+                (styleToString (transitionAll (sec 0.3) Value.EaseInOut (ms 0)))
+                "transition: all 0.3s ease-in-out 0ms"
+        ]

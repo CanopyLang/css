@@ -1,0 +1,114 @@
+module Css.Global exposing
+    ( global
+    , each, body, html
+    , cssReset
+    )
+
+{-| Global stylesheet generation. Create CSS rules that apply to elements
+by selector rather than by scoped class names.
+
+@docs global, each, body, html, cssReset
+-}
+
+import Basics exposing (..)
+import Css exposing (Style(..), Rule(..), Stylesheet(..))
+import Css.Selector as Selector exposing (Selector(..))
+import List
+import String
+
+
+{-| Apply global styles to a list of selector-style pairs. Returns a Stylesheet. -}
+global : List ( Selector, List Style ) -> Stylesheet
+global pairs =
+    Stylesheet (List.map pairToRule pairs)
+
+
+pairToRule : ( Selector, List Style ) -> Rule
+pairToRule pair =
+    Rule (Selector.selectorToString (Tuple.first pair)) (Tuple.second pair)
+
+
+{-| Create a global style rule for a list of element selectors.
+Combines multiple element selectors with commas.
+-}
+each : List String -> List Style -> ( Selector, List Style )
+each tags styles =
+    let
+        combinedSelector =
+            ElementSelector (String.join ", " tags)
+    in
+    ( combinedSelector, styles )
+
+
+{-| Convenience: global body styles. -}
+body : List Style -> ( Selector, List Style )
+body styles =
+    ( ElementSelector "body", styles )
+
+
+{-| Convenience: global html styles. -}
+html : List Style -> ( Selector, List Style )
+html styles =
+    ( ElementSelector "html", styles )
+
+
+{-| Apply a CSS reset (normalize). Returns a Stylesheet with sensible defaults. -}
+cssReset : Stylesheet
+cssReset =
+    Stylesheet
+        [ Rule "*, *::before, *::after"
+            [ Property "box-sizing" "border-box"
+            , Property "margin" "0"
+            , Property "padding" "0"
+            ]
+        , Rule "html"
+            [ Property "line-height" "1.15"
+            , Property "-webkit-text-size-adjust" "100%"
+            ]
+        , Rule "body"
+            [ Property "margin" "0"
+            ]
+        , Rule "main"
+            [ Property "display" "block"
+            ]
+        , Rule "h1"
+            [ Property "font-size" "2em"
+            , Property "margin" "0.67em 0"
+            ]
+        , Rule "hr"
+            [ Property "box-sizing" "content-box"
+            , Property "height" "0"
+            , Property "overflow" "visible"
+            ]
+        , Rule "pre"
+            [ Property "font-family" "monospace, monospace"
+            , Property "font-size" "1em"
+            ]
+        , Rule "a"
+            [ Property "background-color" "transparent"
+            ]
+        , Rule "img"
+            [ Property "border-style" "none"
+            , Property "max-width" "100%"
+            , Property "display" "block"
+            ]
+        , Rule "button, input, optgroup, select, textarea"
+            [ Property "font-family" "inherit"
+            , Property "font-size" "100%"
+            , Property "line-height" "1.15"
+            , Property "margin" "0"
+            ]
+        , Rule "button, input"
+            [ Property "overflow" "visible"
+            ]
+        , Rule "button, select"
+            [ Property "text-transform" "none"
+            ]
+        , Rule "table"
+            [ Property "border-collapse" "collapse"
+            , Property "border-spacing" "0"
+            ]
+        , Rule "ul, ol"
+            [ Property "list-style" "none"
+            ]
+        ]

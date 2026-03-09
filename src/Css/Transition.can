@@ -1,0 +1,36 @@
+module Css.Transition exposing
+    ( transitionProperty
+    , transitionAll
+    )
+
+{-| CSS transition helpers.
+
+@docs transitionProperty, transitionAll
+-}
+
+import Basics exposing (..)
+import Css exposing (Style(..))
+import Css.Value as Value
+import String
+
+
+{-| Set a CSS transition on a single property. -}
+transitionProperty : String -> Value.Time -> Value.TimingFunction -> Value.Time -> Style
+transitionProperty prop dur timing del =
+    Property "transition"
+        (prop
+            ++ " " ++ Value.timeToString dur
+            ++ " " ++ Value.timingFunctionToString timing
+            ++ " " ++ Value.timeToString del
+        )
+
+
+{-| Set CSS transitions on all properties. -}
+transitionAll : Value.Time -> Value.TimingFunction -> Value.Time -> Style
+transitionAll dur timing del =
+    Property "transition"
+        ("all"
+            ++ " " ++ Value.timeToString dur
+            ++ " " ++ Value.timingFunctionToString timing
+            ++ " " ++ Value.timeToString del
+        )

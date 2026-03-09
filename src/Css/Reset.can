@@ -1,0 +1,129 @@
+module Css.Reset exposing
+    ( normalize
+    , borderBox
+    , smoothScroll
+    )
+
+{-| CSS reset and normalize utilities. Provides pre-built reset stylesheets
+for common baseline CSS normalization.
+
+@docs normalize, borderBox, smoothScroll
+-}
+
+import Basics exposing (..)
+import Css exposing (Style(..), Rule(..), Stylesheet(..))
+
+
+{-| A comprehensive CSS normalize based on modern best practices.
+Resets margins, padding, and box-sizing for all elements and
+establishes sensible defaults for typography and form elements.
+-}
+normalize : Stylesheet
+normalize =
+    Stylesheet
+        [ Rule "*, *::before, *::after"
+            [ Property "box-sizing" "border-box"
+            ]
+        , Rule "*"
+            [ Property "margin" "0"
+            , Property "padding" "0"
+            ]
+        , Rule "html"
+            [ Property "line-height" "1.5"
+            , Property "-webkit-text-size-adjust" "100%"
+            , Property "tab-size" "4"
+            ]
+        , Rule "body"
+            [ Property "margin" "0"
+            , Property "line-height" "inherit"
+            ]
+        , Rule "h1, h2, h3, h4, h5, h6"
+            [ Property "font-size" "inherit"
+            , Property "font-weight" "inherit"
+            ]
+        , Rule "a"
+            [ Property "color" "inherit"
+            , Property "text-decoration" "inherit"
+            ]
+        , Rule "b, strong"
+            [ Property "font-weight" "bolder"
+            ]
+        , Rule "code, kbd, samp, pre"
+            [ Property "font-family" "ui-monospace, monospace"
+            , Property "font-size" "1em"
+            ]
+        , Rule "small"
+            [ Property "font-size" "80%"
+            ]
+        , Rule "sub, sup"
+            [ Property "font-size" "75%"
+            , Property "line-height" "0"
+            , Property "position" "relative"
+            , Property "vertical-align" "baseline"
+            ]
+        , Rule "sub"
+            [ Property "bottom" "-0.25em"
+            ]
+        , Rule "sup"
+            [ Property "top" "-0.5em"
+            ]
+        , Rule "table"
+            [ Property "text-indent" "0"
+            , Property "border-color" "inherit"
+            , Property "border-collapse" "collapse"
+            ]
+        , Rule "button, input, optgroup, select, textarea"
+            [ Property "font-family" "inherit"
+            , Property "font-size" "100%"
+            , Property "line-height" "inherit"
+            , Property "color" "inherit"
+            , Property "margin" "0"
+            , Property "padding" "0"
+            ]
+        , Rule "button, select"
+            [ Property "text-transform" "none"
+            ]
+        , Rule "img, svg, video, canvas, audio, iframe, embed, object"
+            [ Property "display" "block"
+            , Property "vertical-align" "middle"
+            ]
+        , Rule "img, video"
+            [ Property "max-width" "100%"
+            , Property "height" "auto"
+            ]
+        , Rule "ul, ol"
+            [ Property "list-style" "none"
+            ]
+        , Rule "hr"
+            [ Property "height" "0"
+            , Property "color" "inherit"
+            , Property "border-top-width" "1px"
+            ]
+        ]
+
+
+{-| Apply border-box sizing to all elements. A minimal reset that
+only changes box-sizing without affecting other properties.
+-}
+borderBox : Stylesheet
+borderBox =
+    Stylesheet
+        [ Rule "*, *::before, *::after"
+            [ Property "box-sizing" "border-box"
+            ]
+        ]
+
+
+{-| Enable smooth scrolling on the html element. -}
+smoothScroll : Stylesheet
+smoothScroll =
+    Stylesheet
+        [ Rule "html"
+            [ Property "scroll-behavior" "smooth"
+            ]
+        , Rule "@media (prefers-reduced-motion: reduce)"
+            []
+        , Rule "html"
+            [ Property "scroll-behavior" "auto"
+            ]
+        ]

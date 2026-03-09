@@ -1,0 +1,1586 @@
+module Css.Value exposing
+    ( Length(..)
+    , CalcExpr(..)
+    , Color(..)
+    , Angle(..)
+    , Time(..)
+    , Number(..)
+    , Display(..)
+    , Position(..)
+    , Overflow(..)
+    , TextAlign(..)
+    , FontWeight(..)
+    , FontStyle(..)
+    , TextDecoration(..)
+    , TextTransform(..)
+    , Cursor(..)
+    , FlexDirection(..)
+    , FlexWrap(..)
+    , Alignment(..)
+    , BorderStyle(..)
+    , BackgroundSize(..)
+    , BackgroundRepeat(..)
+    , Transform(..)
+    , TimingFunction(..)
+    , Shadow
+    , Gradient(..)
+    , ColorStop
+    , CssVariable(..)
+    , px, em, rem, pct, vh, vw, vmin, vmax, ch, ex, pt, cm, mm
+    , zero, auto, inherit, initial, unset
+    , calcAdd, calcSub, calcMul, calcDiv
+    , rgb, rgba, hsl, hsla, hex, currentColor, transparent
+    , deg, rad, grad, turn
+    , sec, ms
+    , shadow, simpleShadow
+    , translate, translate3d, scale, scale3d, rotate, rotate3d
+    , skewX, skewY, perspective
+    , linearGradient, radialGradient, stop, stopAt
+    , var, varWithDefault
+    , lengthToString, colorToString, angleToString, timeToString
+    , numberToString, displayToString, positionToString
+    , overflowToString, textAlignToString, fontWeightToString
+    , fontStyleToString, textDecorationToString, textTransformToString
+    , cursorToString, flexDirectionToString, flexWrapToString
+    , alignmentToString, borderStyleToString, backgroundSizeToString
+    , backgroundRepeatToString, transformToString
+    , timingFunctionToString, shadowToString, gradientToString
+    )
+
+{-| CSS value types and constructors. Provides type-safe representations
+of CSS values like lengths, colors, angles, and more.
+
+# Length
+@docs Length, CalcExpr, px, em, rem, pct, vh, vw, vmin, vmax, ch, ex, pt, cm, mm
+@docs zero, auto, inherit, initial, unset
+@docs calcAdd, calcSub, calcMul, calcDiv, lengthToString
+
+# Color
+@docs Color, rgb, rgba, hsl, hsla, hex, currentColor, transparent, colorToString
+
+# Angle
+@docs Angle, deg, rad, grad, turn, angleToString
+
+# Time
+@docs Time, sec, ms, timeToString
+
+# Number
+@docs Number, numberToString
+
+# Display
+@docs Display, displayToString
+
+# Position
+@docs Position, positionToString
+
+# Overflow
+@docs Overflow, overflowToString
+
+# Text
+@docs TextAlign, FontWeight, FontStyle, TextDecoration, TextTransform
+
+# Cursor
+@docs Cursor, cursorToString
+
+# Flexbox
+@docs FlexDirection, FlexWrap, Alignment
+
+# Border
+@docs BorderStyle, borderStyleToString
+
+# Background
+@docs BackgroundSize, BackgroundRepeat, backgroundSizeToString, backgroundRepeatToString
+
+# Transform
+@docs Transform, transformToString
+
+# Timing
+@docs TimingFunction, timingFunctionToString
+
+# Shadow
+@docs Shadow, shadow, simpleShadow, shadowToString
+
+# Gradient
+@docs Gradient, ColorStop, linearGradient, radialGradient, stop, stopAt, gradientToString
+
+# CSS Variables
+@docs CssVariable, var, varWithDefault
+-}
+
+import Basics exposing (..)
+import List
+import Maybe exposing (Maybe(..))
+import String
+
+
+-- LENGTH
+
+
+{-| A CSS length value. Encompasses px, em, rem, %, vh, vw, and other
+length units. Used by properties like padding, margin, width, height.
+-}
+type Length
+    = Px Float
+    | Em Float
+    | Rem Float
+    | Pct Float
+    | Vh Float
+    | Vw Float
+    | Vmin Float
+    | Vmax Float
+    | Ch Float
+    | Ex Float
+    | Pt Float
+    | Cm Float
+    | Mm Float
+    | LengthZero
+    | LengthAuto
+    | LengthCalc CalcExpr
+    | LengthInherit
+    | LengthInitial
+    | LengthUnset
+
+
+{-| Arithmetic expressions for CSS calc(). Allows combining lengths with
+different units at runtime.
+-}
+type CalcExpr
+    = CalcLength Length
+    | CalcAdd CalcExpr CalcExpr
+    | CalcSub CalcExpr CalcExpr
+    | CalcMul CalcExpr Float
+    | CalcDiv CalcExpr Float
+
+
+{-| Create a pixel length value. -}
+px : Float -> Length
+px n =
+    Px n
+
+
+{-| Create an em length value (relative to parent font size). -}
+em : Float -> Length
+em n =
+    Em n
+
+
+{-| Create a rem length value (relative to root font size). -}
+rem : Float -> Length
+rem n =
+    Rem n
+
+
+{-| Create a percentage length value. -}
+pct : Float -> Length
+pct n =
+    Pct n
+
+
+{-| Create a viewport-height length value. -}
+vh : Float -> Length
+vh n =
+    Vh n
+
+
+{-| Create a viewport-width length value. -}
+vw : Float -> Length
+vw n =
+    Vw n
+
+
+{-| Create a viewport-minimum length value. -}
+vmin : Float -> Length
+vmin n =
+    Vmin n
+
+
+{-| Create a viewport-maximum length value. -}
+vmax : Float -> Length
+vmax n =
+    Vmax n
+
+
+{-| Create a character-width length value. -}
+ch : Float -> Length
+ch n =
+    Ch n
+
+
+{-| Create an x-height length value. -}
+ex : Float -> Length
+ex n =
+    Ex n
+
+
+{-| Create a point length value. -}
+pt : Float -> Length
+pt n =
+    Pt n
+
+
+{-| Create a centimeter length value. -}
+cm : Float -> Length
+cm n =
+    Cm n
+
+
+{-| Create a millimeter length value. -}
+mm : Float -> Length
+mm n =
+    Mm n
+
+
+{-| Zero length (unitless). Compatible with any length context. -}
+zero : Length
+zero =
+    LengthZero
+
+
+{-| Auto length. Lets the browser calculate the value. -}
+auto : Length
+auto =
+    LengthAuto
+
+
+{-| Inherit the value from the parent element. -}
+inherit : Length
+inherit =
+    LengthInherit
+
+
+{-| Reset to the property's initial value. -}
+initial : Length
+initial =
+    LengthInitial
+
+
+{-| Unset the property (acts as inherit or initial depending on context). -}
+unset : Length
+unset =
+    LengthUnset
+
+
+{-| Build a calc() expression by adding two lengths. -}
+calcAdd : Length -> Length -> Length
+calcAdd a b =
+    LengthCalc (CalcAdd (CalcLength a) (CalcLength b))
+
+
+{-| Build a calc() expression by subtracting two lengths. -}
+calcSub : Length -> Length -> Length
+calcSub a b =
+    LengthCalc (CalcSub (CalcLength a) (CalcLength b))
+
+
+{-| Build a calc() expression by multiplying a length by a number. -}
+calcMul : Length -> Float -> Length
+calcMul a n =
+    LengthCalc (CalcMul (CalcLength a) n)
+
+
+{-| Build a calc() expression by dividing a length by a number. -}
+calcDiv : Length -> Float -> Length
+calcDiv a n =
+    LengthCalc (CalcDiv (CalcLength a) n)
+
+
+{-| Render a Length to its CSS string representation. -}
+lengthToString : Length -> String
+lengthToString length =
+    case length of
+        Px n ->
+            String.fromFloat n ++ "px"
+
+        Em n ->
+            String.fromFloat n ++ "em"
+
+        Rem n ->
+            String.fromFloat n ++ "rem"
+
+        Pct n ->
+            String.fromFloat n ++ "%"
+
+        Vh n ->
+            String.fromFloat n ++ "vh"
+
+        Vw n ->
+            String.fromFloat n ++ "vw"
+
+        Vmin n ->
+            String.fromFloat n ++ "vmin"
+
+        Vmax n ->
+            String.fromFloat n ++ "vmax"
+
+        Ch n ->
+            String.fromFloat n ++ "ch"
+
+        Ex n ->
+            String.fromFloat n ++ "ex"
+
+        Pt n ->
+            String.fromFloat n ++ "pt"
+
+        Cm n ->
+            String.fromFloat n ++ "cm"
+
+        Mm n ->
+            String.fromFloat n ++ "mm"
+
+        LengthZero ->
+            "0"
+
+        LengthAuto ->
+            "auto"
+
+        LengthCalc expr ->
+            "calc(" ++ calcExprToString expr ++ ")"
+
+        LengthInherit ->
+            "inherit"
+
+        LengthInitial ->
+            "initial"
+
+        LengthUnset ->
+            "unset"
+
+
+calcExprToString : CalcExpr -> String
+calcExprToString expr =
+    case expr of
+        CalcLength l ->
+            lengthToString l
+
+        CalcAdd a b ->
+            calcExprToString a ++ " + " ++ calcExprToString b
+
+        CalcSub a b ->
+            calcExprToString a ++ " - " ++ calcExprToString b
+
+        CalcMul a n ->
+            calcExprToString a ++ " * " ++ String.fromFloat n
+
+        CalcDiv a n ->
+            calcExprToString a ++ " / " ++ String.fromFloat n
+
+
+-- COLOR
+
+
+{-| A CSS color value supporting all standard color formats. -}
+type Color
+    = Rgba Float Float Float Float
+    | Hsla Float Float Float Float
+    | Hex String
+    | ColorCurrentColor
+    | ColorTransparent
+    | ColorInherit
+    | ColorInitial
+    | ColorUnset
+
+
+{-| Create a color from red, green, blue components (0-255). -}
+rgb : Int -> Int -> Int -> Color
+rgb r g b =
+    Rgba (Basics.toFloat r) (Basics.toFloat g) (Basics.toFloat b) 1.0
+
+
+{-| Create a color from red, green, blue, alpha components (0-255, 0.0-1.0). -}
+rgba : Int -> Int -> Int -> Float -> Color
+rgba r g b a =
+    Rgba (Basics.toFloat r) (Basics.toFloat g) (Basics.toFloat b) a
+
+
+{-| Create a color from hue (0-360), saturation (0-1), lightness (0-1). -}
+hsl : Float -> Float -> Float -> Color
+hsl h s l =
+    Hsla h s l 1.0
+
+
+{-| Create a color from hue, saturation, lightness, alpha (0-360, 0-1, 0-1, 0-1). -}
+hsla : Float -> Float -> Float -> Float -> Color
+hsla h s l a =
+    Hsla h s l a
+
+
+{-| Create a color from a hex string. Supports 3, 4, 6, and 8 character
+formats (with or without leading #). Returns Nothing for invalid input.
+-}
+hex : String -> Maybe Color
+hex str =
+    let
+        cleaned =
+            if String.startsWith "#" str then
+                String.dropLeft 1 str
+            else
+                str
+
+        len =
+            String.length cleaned
+
+        validChars =
+            String.all isHexChar cleaned
+    in
+    if validChars && (len == 3 || len == 4 || len == 6 || len == 8) then
+        Just (Hex cleaned)
+    else
+        Nothing
+
+
+isHexChar : Char -> Bool
+isHexChar c =
+    Char.isAlphaNum c
+        && (Char.isDigit c
+            || c == 'a' || c == 'b' || c == 'c' || c == 'd' || c == 'e' || c == 'f'
+            || c == 'A' || c == 'B' || c == 'C' || c == 'D' || c == 'E' || c == 'F'
+           )
+
+
+{-| The currentColor keyword. Inherits the element's color property. -}
+currentColor : Color
+currentColor =
+    ColorCurrentColor
+
+
+{-| Fully transparent. -}
+transparent : Color
+transparent =
+    ColorTransparent
+
+
+{-| Render a Color to its CSS string representation. -}
+colorToString : Color -> String
+colorToString clr =
+    case clr of
+        Rgba r g b a ->
+            if a == 1.0 then
+                "rgb(" ++ String.fromFloat r ++ ", " ++ String.fromFloat g ++ ", " ++ String.fromFloat b ++ ")"
+            else
+                "rgba(" ++ String.fromFloat r ++ ", " ++ String.fromFloat g ++ ", " ++ String.fromFloat b ++ ", " ++ String.fromFloat a ++ ")"
+
+        Hsla h s l a ->
+            if a == 1.0 then
+                "hsl(" ++ String.fromFloat h ++ ", " ++ String.fromFloat (s * 100) ++ "%, " ++ String.fromFloat (l * 100) ++ "%)"
+            else
+                "hsla(" ++ String.fromFloat h ++ ", " ++ String.fromFloat (s * 100) ++ "%, " ++ String.fromFloat (l * 100) ++ "%, " ++ String.fromFloat a ++ ")"
+
+        Hex str ->
+            "#" ++ str
+
+        ColorCurrentColor ->
+            "currentColor"
+
+        ColorTransparent ->
+            "transparent"
+
+        ColorInherit ->
+            "inherit"
+
+        ColorInitial ->
+            "initial"
+
+        ColorUnset ->
+            "unset"
+
+
+-- ANGLE
+
+
+{-| A CSS angle value for transforms and gradients. -}
+type Angle
+    = Deg Float
+    | Rad Float
+    | Grad Float
+    | Turn Float
+
+
+{-| Create a degree angle value. -}
+deg : Float -> Angle
+deg n =
+    Deg n
+
+
+{-| Create a radian angle value. -}
+rad : Float -> Angle
+rad n =
+    Rad n
+
+
+{-| Create a gradian angle value. -}
+grad : Float -> Angle
+grad n =
+    Grad n
+
+
+{-| Create a turn angle value (1 turn = 360 degrees). -}
+turn : Float -> Angle
+turn n =
+    Turn n
+
+
+{-| Render an Angle to its CSS string representation. -}
+angleToString : Angle -> String
+angleToString angle =
+    case angle of
+        Deg n ->
+            String.fromFloat n ++ "deg"
+
+        Rad n ->
+            String.fromFloat n ++ "rad"
+
+        Grad n ->
+            String.fromFloat n ++ "grad"
+
+        Turn n ->
+            String.fromFloat n ++ "turn"
+
+
+-- TIME
+
+
+{-| A CSS time value for transitions and animations. -}
+type Time
+    = Sec Float
+    | Ms Float
+
+
+{-| Create a seconds time value. -}
+sec : Float -> Time
+sec n =
+    Sec n
+
+
+{-| Create a milliseconds time value. -}
+ms : Float -> Time
+ms n =
+    Ms n
+
+
+{-| Render a Time to its CSS string representation. -}
+timeToString : Time -> String
+timeToString time =
+    case time of
+        Sec n ->
+            String.fromFloat n ++ "s"
+
+        Ms n ->
+            String.fromFloat n ++ "ms"
+
+
+-- NUMBER
+
+
+{-| A CSS number value (unitless). -}
+type Number
+    = Num Float
+    | NumInherit
+    | NumInitial
+    | NumUnset
+
+
+{-| Render a Number to its CSS string representation. -}
+numberToString : Number -> String
+numberToString num =
+    case num of
+        Num n ->
+            String.fromFloat n
+
+        NumInherit ->
+            "inherit"
+
+        NumInitial ->
+            "initial"
+
+        NumUnset ->
+            "unset"
+
+
+-- DISPLAY
+
+
+{-| CSS display values as a closed set. -}
+type Display
+    = Block
+    | Inline
+    | InlineBlock
+    | Flex
+    | InlineFlex
+    | Grid
+    | InlineGrid
+    | Table
+    | TableRow
+    | TableCell
+    | DisplayNone
+    | Contents
+    | DisplayInherit
+    | DisplayInitial
+    | DisplayUnset
+
+
+{-| Render a Display to its CSS string representation. -}
+displayToString : Display -> String
+displayToString d =
+    case d of
+        Block ->
+            "block"
+
+        Inline ->
+            "inline"
+
+        InlineBlock ->
+            "inline-block"
+
+        Flex ->
+            "flex"
+
+        InlineFlex ->
+            "inline-flex"
+
+        Grid ->
+            "grid"
+
+        InlineGrid ->
+            "inline-grid"
+
+        Table ->
+            "table"
+
+        TableRow ->
+            "table-row"
+
+        TableCell ->
+            "table-cell"
+
+        DisplayNone ->
+            "none"
+
+        Contents ->
+            "contents"
+
+        DisplayInherit ->
+            "inherit"
+
+        DisplayInitial ->
+            "initial"
+
+        DisplayUnset ->
+            "unset"
+
+
+-- POSITION
+
+
+{-| CSS position values. -}
+type Position
+    = Static
+    | Relative
+    | Absolute
+    | Fixed
+    | Sticky
+    | PositionInherit
+    | PositionInitial
+    | PositionUnset
+
+
+{-| Render a Position to its CSS string representation. -}
+positionToString : Position -> String
+positionToString p =
+    case p of
+        Static ->
+            "static"
+
+        Relative ->
+            "relative"
+
+        Absolute ->
+            "absolute"
+
+        Fixed ->
+            "fixed"
+
+        Sticky ->
+            "sticky"
+
+        PositionInherit ->
+            "inherit"
+
+        PositionInitial ->
+            "initial"
+
+        PositionUnset ->
+            "unset"
+
+
+-- OVERFLOW
+
+
+{-| CSS overflow values. -}
+type Overflow
+    = Visible
+    | Hidden
+    | Scroll
+    | OverflowAuto
+    | OverflowInherit
+    | OverflowInitial
+    | OverflowUnset
+
+
+{-| Render an Overflow to its CSS string representation. -}
+overflowToString : Overflow -> String
+overflowToString o =
+    case o of
+        Visible ->
+            "visible"
+
+        Hidden ->
+            "hidden"
+
+        Scroll ->
+            "scroll"
+
+        OverflowAuto ->
+            "auto"
+
+        OverflowInherit ->
+            "inherit"
+
+        OverflowInitial ->
+            "initial"
+
+        OverflowUnset ->
+            "unset"
+
+
+-- TEXT ALIGN
+
+
+{-| CSS text-align values. -}
+type TextAlign
+    = Left
+    | Right
+    | Center
+    | Justify
+    | TextAlignInherit
+    | TextAlignInitial
+    | TextAlignUnset
+
+
+{-| Render a TextAlign to its CSS string representation. -}
+textAlignToString : TextAlign -> String
+textAlignToString ta =
+    case ta of
+        Left ->
+            "left"
+
+        Right ->
+            "right"
+
+        Center ->
+            "center"
+
+        Justify ->
+            "justify"
+
+        TextAlignInherit ->
+            "inherit"
+
+        TextAlignInitial ->
+            "initial"
+
+        TextAlignUnset ->
+            "unset"
+
+
+-- FONT WEIGHT
+
+
+{-| CSS font-weight values. -}
+type FontWeight
+    = Bold
+    | Bolder
+    | Lighter
+    | FontWeightNum Int
+    | FontWeightNormal
+    | FontWeightInherit
+    | FontWeightInitial
+    | FontWeightUnset
+
+
+{-| Render a FontWeight to its CSS string representation. -}
+fontWeightToString : FontWeight -> String
+fontWeightToString fw =
+    case fw of
+        Bold ->
+            "bold"
+
+        Bolder ->
+            "bolder"
+
+        Lighter ->
+            "lighter"
+
+        FontWeightNum n ->
+            String.fromInt n
+
+        FontWeightNormal ->
+            "normal"
+
+        FontWeightInherit ->
+            "inherit"
+
+        FontWeightInitial ->
+            "initial"
+
+        FontWeightUnset ->
+            "unset"
+
+
+-- FONT STYLE
+
+
+{-| CSS font-style values. -}
+type FontStyle
+    = Italic
+    | Oblique
+    | FontStyleNormal
+    | FontStyleInherit
+    | FontStyleInitial
+    | FontStyleUnset
+
+
+{-| Render a FontStyle to its CSS string representation. -}
+fontStyleToString : FontStyle -> String
+fontStyleToString fs =
+    case fs of
+        Italic ->
+            "italic"
+
+        Oblique ->
+            "oblique"
+
+        FontStyleNormal ->
+            "normal"
+
+        FontStyleInherit ->
+            "inherit"
+
+        FontStyleInitial ->
+            "initial"
+
+        FontStyleUnset ->
+            "unset"
+
+
+-- TEXT DECORATION
+
+
+{-| CSS text-decoration values. -}
+type TextDecoration
+    = Underline
+    | Overline
+    | LineThrough
+    | TextDecorationNone
+    | TextDecorationInherit
+    | TextDecorationInitial
+    | TextDecorationUnset
+
+
+{-| Render a TextDecoration to its CSS string representation. -}
+textDecorationToString : TextDecoration -> String
+textDecorationToString td =
+    case td of
+        Underline ->
+            "underline"
+
+        Overline ->
+            "overline"
+
+        LineThrough ->
+            "line-through"
+
+        TextDecorationNone ->
+            "none"
+
+        TextDecorationInherit ->
+            "inherit"
+
+        TextDecorationInitial ->
+            "initial"
+
+        TextDecorationUnset ->
+            "unset"
+
+
+-- TEXT TRANSFORM
+
+
+{-| CSS text-transform values. -}
+type TextTransform
+    = Uppercase
+    | Lowercase
+    | Capitalize
+    | TextTransformNone
+    | TextTransformInherit
+    | TextTransformInitial
+    | TextTransformUnset
+
+
+{-| Render a TextTransform to its CSS string representation. -}
+textTransformToString : TextTransform -> String
+textTransformToString tt =
+    case tt of
+        Uppercase ->
+            "uppercase"
+
+        Lowercase ->
+            "lowercase"
+
+        Capitalize ->
+            "capitalize"
+
+        TextTransformNone ->
+            "none"
+
+        TextTransformInherit ->
+            "inherit"
+
+        TextTransformInitial ->
+            "initial"
+
+        TextTransformUnset ->
+            "unset"
+
+
+-- CURSOR
+
+
+{-| CSS cursor values. -}
+type Cursor
+    = CursorPointer
+    | CursorDefault
+    | CursorText
+    | CursorMove
+    | CursorNotAllowed
+    | CursorCrosshair
+    | CursorGrab
+    | CursorGrabbing
+    | CursorWait
+    | CursorHelp
+    | CursorNone
+    | CursorInherit
+    | CursorInitial
+    | CursorUnset
+
+
+{-| Render a Cursor to its CSS string representation. -}
+cursorToString : Cursor -> String
+cursorToString c =
+    case c of
+        CursorPointer ->
+            "pointer"
+
+        CursorDefault ->
+            "default"
+
+        CursorText ->
+            "text"
+
+        CursorMove ->
+            "move"
+
+        CursorNotAllowed ->
+            "not-allowed"
+
+        CursorCrosshair ->
+            "crosshair"
+
+        CursorGrab ->
+            "grab"
+
+        CursorGrabbing ->
+            "grabbing"
+
+        CursorWait ->
+            "wait"
+
+        CursorHelp ->
+            "help"
+
+        CursorNone ->
+            "none"
+
+        CursorInherit ->
+            "inherit"
+
+        CursorInitial ->
+            "initial"
+
+        CursorUnset ->
+            "unset"
+
+
+-- FLEX DIRECTION
+
+
+{-| CSS flex-direction values. -}
+type FlexDirection
+    = Row
+    | RowReverse
+    | Column
+    | ColumnReverse
+    | FlexDirectionInherit
+    | FlexDirectionInitial
+    | FlexDirectionUnset
+
+
+{-| Render a FlexDirection to its CSS string representation. -}
+flexDirectionToString : FlexDirection -> String
+flexDirectionToString fd =
+    case fd of
+        Row ->
+            "row"
+
+        RowReverse ->
+            "row-reverse"
+
+        Column ->
+            "column"
+
+        ColumnReverse ->
+            "column-reverse"
+
+        FlexDirectionInherit ->
+            "inherit"
+
+        FlexDirectionInitial ->
+            "initial"
+
+        FlexDirectionUnset ->
+            "unset"
+
+
+-- FLEX WRAP
+
+
+{-| CSS flex-wrap values. -}
+type FlexWrap
+    = Wrap
+    | Nowrap
+    | WrapReverse
+    | FlexWrapInherit
+    | FlexWrapInitial
+    | FlexWrapUnset
+
+
+{-| Render a FlexWrap to its CSS string representation. -}
+flexWrapToString : FlexWrap -> String
+flexWrapToString fw =
+    case fw of
+        Wrap ->
+            "wrap"
+
+        Nowrap ->
+            "nowrap"
+
+        WrapReverse ->
+            "wrap-reverse"
+
+        FlexWrapInherit ->
+            "inherit"
+
+        FlexWrapInitial ->
+            "initial"
+
+        FlexWrapUnset ->
+            "unset"
+
+
+-- ALIGNMENT
+
+
+{-| CSS justify-content and align-items values. -}
+type Alignment
+    = FlexStart
+    | FlexEnd
+    | AlignCenter
+    | SpaceBetween
+    | SpaceAround
+    | SpaceEvenly
+    | Stretch
+    | Baseline
+    | AlignmentInherit
+    | AlignmentInitial
+    | AlignmentUnset
+
+
+{-| Render an Alignment to its CSS string representation. -}
+alignmentToString : Alignment -> String
+alignmentToString a =
+    case a of
+        FlexStart ->
+            "flex-start"
+
+        FlexEnd ->
+            "flex-end"
+
+        AlignCenter ->
+            "center"
+
+        SpaceBetween ->
+            "space-between"
+
+        SpaceAround ->
+            "space-around"
+
+        SpaceEvenly ->
+            "space-evenly"
+
+        Stretch ->
+            "stretch"
+
+        Baseline ->
+            "baseline"
+
+        AlignmentInherit ->
+            "inherit"
+
+        AlignmentInitial ->
+            "initial"
+
+        AlignmentUnset ->
+            "unset"
+
+
+-- BORDER STYLE
+
+
+{-| CSS border-style values. -}
+type BorderStyle
+    = Solid
+    | Dashed
+    | Dotted
+    | Double
+    | Groove
+    | Ridge
+    | Inset
+    | Outset
+    | BorderStyleNone
+    | BorderStyleHidden
+    | BorderStyleInherit
+    | BorderStyleInitial
+    | BorderStyleUnset
+
+
+{-| Render a BorderStyle to its CSS string representation. -}
+borderStyleToString : BorderStyle -> String
+borderStyleToString bs =
+    case bs of
+        Solid ->
+            "solid"
+
+        Dashed ->
+            "dashed"
+
+        Dotted ->
+            "dotted"
+
+        Double ->
+            "double"
+
+        Groove ->
+            "groove"
+
+        Ridge ->
+            "ridge"
+
+        Inset ->
+            "inset"
+
+        Outset ->
+            "outset"
+
+        BorderStyleNone ->
+            "none"
+
+        BorderStyleHidden ->
+            "hidden"
+
+        BorderStyleInherit ->
+            "inherit"
+
+        BorderStyleInitial ->
+            "initial"
+
+        BorderStyleUnset ->
+            "unset"
+
+
+-- BACKGROUND SIZE
+
+
+{-| CSS background-size values. -}
+type BackgroundSize
+    = Cover
+    | Contain
+    | BackgroundSizeLength Length Length
+    | BackgroundSizeAuto
+    | BackgroundSizeInherit
+    | BackgroundSizeInitial
+    | BackgroundSizeUnset
+
+
+{-| Render a BackgroundSize to its CSS string representation. -}
+backgroundSizeToString : BackgroundSize -> String
+backgroundSizeToString bs =
+    case bs of
+        Cover ->
+            "cover"
+
+        Contain ->
+            "contain"
+
+        BackgroundSizeLength w h ->
+            lengthToString w ++ " " ++ lengthToString h
+
+        BackgroundSizeAuto ->
+            "auto"
+
+        BackgroundSizeInherit ->
+            "inherit"
+
+        BackgroundSizeInitial ->
+            "initial"
+
+        BackgroundSizeUnset ->
+            "unset"
+
+
+-- BACKGROUND REPEAT
+
+
+{-| CSS background-repeat values. -}
+type BackgroundRepeat
+    = Repeat
+    | RepeatX
+    | RepeatY
+    | NoRepeat
+    | BackgroundRepeatInherit
+    | BackgroundRepeatInitial
+    | BackgroundRepeatUnset
+
+
+{-| Render a BackgroundRepeat to its CSS string representation. -}
+backgroundRepeatToString : BackgroundRepeat -> String
+backgroundRepeatToString br =
+    case br of
+        Repeat ->
+            "repeat"
+
+        RepeatX ->
+            "repeat-x"
+
+        RepeatY ->
+            "repeat-y"
+
+        NoRepeat ->
+            "no-repeat"
+
+        BackgroundRepeatInherit ->
+            "inherit"
+
+        BackgroundRepeatInitial ->
+            "initial"
+
+        BackgroundRepeatUnset ->
+            "unset"
+
+
+-- TRANSFORM
+
+
+{-| CSS transform functions. -}
+type Transform
+    = Translate Length Length
+    | Translate3d Length Length Length
+    | Scale Float Float
+    | Scale3d Float Float Float
+    | Rotate Angle
+    | Rotate3d Float Float Float Angle
+    | SkewX Angle
+    | SkewY Angle
+    | Perspective Length
+    | Matrix Float Float Float Float Float Float
+
+
+{-| 2D translation. -}
+translate : Length -> Length -> Transform
+translate x y =
+    Translate x y
+
+
+{-| 3D translation. -}
+translate3d : Length -> Length -> Length -> Transform
+translate3d x y z =
+    Translate3d x y z
+
+
+{-| 2D scaling. -}
+scale : Float -> Float -> Transform
+scale x y =
+    Scale x y
+
+
+{-| 3D scaling. -}
+scale3d : Float -> Float -> Float -> Transform
+scale3d x y z =
+    Scale3d x y z
+
+
+{-| 2D rotation. -}
+rotate : Angle -> Transform
+rotate a =
+    Rotate a
+
+
+{-| 3D rotation around an axis. -}
+rotate3d : Float -> Float -> Float -> Angle -> Transform
+rotate3d x y z a =
+    Rotate3d x y z a
+
+
+{-| Skew along the X axis. -}
+skewX : Angle -> Transform
+skewX a =
+    SkewX a
+
+
+{-| Skew along the Y axis. -}
+skewY : Angle -> Transform
+skewY a =
+    SkewY a
+
+
+{-| Perspective distance. -}
+perspective : Length -> Transform
+perspective l =
+    Perspective l
+
+
+{-| Render a Transform to its CSS string representation. -}
+transformToString : Transform -> String
+transformToString t =
+    case t of
+        Translate x y ->
+            "translate(" ++ lengthToString x ++ ", " ++ lengthToString y ++ ")"
+
+        Translate3d x y z ->
+            "translate3d(" ++ lengthToString x ++ ", " ++ lengthToString y ++ ", " ++ lengthToString z ++ ")"
+
+        Scale x y ->
+            "scale(" ++ String.fromFloat x ++ ", " ++ String.fromFloat y ++ ")"
+
+        Scale3d x y z ->
+            "scale3d(" ++ String.fromFloat x ++ ", " ++ String.fromFloat y ++ ", " ++ String.fromFloat z ++ ")"
+
+        Rotate a ->
+            "rotate(" ++ angleToString a ++ ")"
+
+        Rotate3d x y z a ->
+            "rotate3d(" ++ String.fromFloat x ++ ", " ++ String.fromFloat y ++ ", " ++ String.fromFloat z ++ ", " ++ angleToString a ++ ")"
+
+        SkewX a ->
+            "skewX(" ++ angleToString a ++ ")"
+
+        SkewY a ->
+            "skewY(" ++ angleToString a ++ ")"
+
+        Perspective l ->
+            "perspective(" ++ lengthToString l ++ ")"
+
+        Matrix a b c d e f ->
+            "matrix(" ++ String.fromFloat a ++ ", " ++ String.fromFloat b ++ ", " ++ String.fromFloat c ++ ", " ++ String.fromFloat d ++ ", " ++ String.fromFloat e ++ ", " ++ String.fromFloat f ++ ")"
+
+
+-- TIMING FUNCTION
+
+
+{-| CSS transition-timing-function values. -}
+type TimingFunction
+    = Ease
+    | Linear
+    | EaseIn
+    | EaseOut
+    | EaseInOut
+    | CubicBezier Float Float Float Float
+    | StepStart
+    | StepEnd
+    | Steps Int
+
+
+{-| Render a TimingFunction to its CSS string representation. -}
+timingFunctionToString : TimingFunction -> String
+timingFunctionToString tf =
+    case tf of
+        Ease ->
+            "ease"
+
+        Linear ->
+            "linear"
+
+        EaseIn ->
+            "ease-in"
+
+        EaseOut ->
+            "ease-out"
+
+        EaseInOut ->
+            "ease-in-out"
+
+        CubicBezier x1 y1 x2 y2 ->
+            "cubic-bezier(" ++ String.fromFloat x1 ++ ", " ++ String.fromFloat y1 ++ ", " ++ String.fromFloat x2 ++ ", " ++ String.fromFloat y2 ++ ")"
+
+        StepStart ->
+            "step-start"
+
+        StepEnd ->
+            "step-end"
+
+        Steps n ->
+            "steps(" ++ String.fromInt n ++ ")"
+
+
+-- SHADOW
+
+
+{-| CSS box-shadow definition. -}
+type alias Shadow =
+    { offsetX : Length
+    , offsetY : Length
+    , blur : Length
+    , spread : Length
+    , color : Color
+    , inset : Bool
+    }
+
+
+{-| Create a box shadow definition. -}
+shadow : { offsetX : Length, offsetY : Length, blur : Length, spread : Length, color : Color, inset : Bool } -> Shadow
+shadow config =
+    config
+
+
+{-| Create a simple non-inset shadow with just offset, blur, and color. -}
+simpleShadow : Length -> Length -> Length -> Color -> Shadow
+simpleShadow ox oy bl clr =
+    { offsetX = ox
+    , offsetY = oy
+    , blur = bl
+    , spread = LengthZero
+    , color = clr
+    , inset = False
+    }
+
+
+{-| Render a Shadow to its CSS string representation. -}
+shadowToString : Shadow -> String
+shadowToString s =
+    let
+        insetStr =
+            if s.inset then
+                "inset "
+            else
+                ""
+    in
+    insetStr
+        ++ lengthToString s.offsetX
+        ++ " " ++ lengthToString s.offsetY
+        ++ " " ++ lengthToString s.blur
+        ++ " " ++ lengthToString s.spread
+        ++ " " ++ colorToString s.color
+
+
+-- GRADIENT
+
+
+{-| CSS gradient definitions for backgrounds. -}
+type Gradient
+    = LinearGradient Angle (List ColorStop)
+    | RadialGradient (List ColorStop)
+
+
+{-| A color stop within a gradient. -}
+type alias ColorStop =
+    { color : Color
+    , position : Maybe Length
+    }
+
+
+{-| Create a linear gradient at a given angle with color stops. -}
+linearGradient : Angle -> List ColorStop -> Gradient
+linearGradient a stops =
+    LinearGradient a stops
+
+
+{-| Create a radial gradient with color stops. -}
+radialGradient : List ColorStop -> Gradient
+radialGradient stops =
+    RadialGradient stops
+
+
+{-| Create a color stop at a natural position. -}
+stop : Color -> ColorStop
+stop clr =
+    { color = clr, position = Nothing }
+
+
+{-| Create a color stop at a specific position. -}
+stopAt : Color -> Length -> ColorStop
+stopAt clr pos =
+    { color = clr, position = Just pos }
+
+
+{-| Render a Gradient to its CSS string representation. -}
+gradientToString : Gradient -> String
+gradientToString g =
+    case g of
+        LinearGradient a stops ->
+            "linear-gradient(" ++ angleToString a ++ ", " ++ colorStopsToString stops ++ ")"
+
+        RadialGradient stops ->
+            "radial-gradient(" ++ colorStopsToString stops ++ ")"
+
+
+colorStopsToString : List ColorStop -> String
+colorStopsToString stops =
+    String.join ", " (List.map colorStopToString stops)
+
+
+colorStopToString : ColorStop -> String
+colorStopToString cs =
+    case cs.position of
+        Nothing ->
+            colorToString cs.color
+
+        Just pos ->
+            colorToString cs.color ++ " " ++ lengthToString pos
+
+
+-- CSS VARIABLE
+
+
+{-| A CSS variable reference. -}
+type CssVariable
+    = CssVariable String
+
+
+{-| Define a CSS custom property (variable). -}
+var : String -> CssVariable
+var name =
+    CssVariable name
+
+
+{-| Reference a CSS variable with a fallback value. -}
+varWithDefault : String -> String -> String
+varWithDefault name fallback =
+    "var(--" ++ name ++ ", " ++ fallback ++ ")"

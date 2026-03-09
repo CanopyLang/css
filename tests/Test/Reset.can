@@ -1,0 +1,56 @@
+module Test.Reset exposing (main)
+
+import Basics exposing (..)
+import Css exposing (Stylesheet(..), toStylesheet)
+import Css.Reset exposing (..)
+import Test exposing (Test, describe, test)
+import Expect
+import String
+
+
+main : Test
+main =
+    describe "Css.Reset"
+        [ test "normalize produces comprehensive reset" <| \_ ->
+            let
+                result =
+                    toStylesheet normalize
+            in
+            Expect.true "normalize is non-empty" (String.length result > 200)
+        , test "normalize contains box-sizing" <| \_ ->
+            let
+                result =
+                    toStylesheet normalize
+            in
+            Expect.true "contains box-sizing" (String.contains "box-sizing: border-box" result)
+        , test "normalize resets margins" <| \_ ->
+            let
+                result =
+                    toStylesheet normalize
+            in
+            Expect.true "contains margin reset" (String.contains "margin: 0" result)
+        , test "normalize resets padding" <| \_ ->
+            let
+                result =
+                    toStylesheet normalize
+            in
+            Expect.true "contains padding reset" (String.contains "padding: 0" result)
+        , test "borderBox is minimal" <| \_ ->
+            let
+                result =
+                    toStylesheet borderBox
+            in
+            Expect.true "contains box-sizing" (String.contains "box-sizing: border-box" result)
+        , test "borderBox only sets box-sizing" <| \_ ->
+            let
+                result =
+                    toStylesheet borderBox
+            in
+            Expect.false "should not contain margin" (String.contains "margin" result)
+        , test "smoothScroll sets scroll-behavior" <| \_ ->
+            let
+                result =
+                    toStylesheet smoothScroll
+            in
+            Expect.true "contains scroll-behavior" (String.contains "scroll-behavior: smooth" result)
+        ]

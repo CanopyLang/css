@@ -1,0 +1,83 @@
+module Test.Animation exposing (main)
+
+import Basics exposing (..)
+import Css exposing (Style(..), styleToString)
+import Css.Value as Value exposing (deg, sec, ms, turn)
+import Css.Animation exposing (..)
+import Test exposing (Test, describe, test)
+import Expect
+
+
+main : Test
+main =
+    describe "Css.Animation"
+        [ keyframeTests
+        , animationPropertyTests
+        ]
+
+
+keyframeTests : Test
+keyframeTests =
+    describe "Keyframe construction"
+        [ test "keyframes creates named animation" <| \_ ->
+            let
+                kf =
+                    keyframes "spin"
+                        [ from [ Css.opacity 0 ]
+                        , to [ Css.opacity 1 ]
+                        ]
+            in
+            Expect.equal kf.name "spin"
+        , test "at creates block at percentage" <| \_ ->
+            let
+                block =
+                    at 50 [ Css.opacity 0.5 ]
+            in
+            Expect.equal block.percentage 50
+        , test "from creates 0% block" <| \_ ->
+            let
+                block =
+                    from [ Css.opacity 0 ]
+            in
+            Expect.equal block.percentage 0
+        , test "to creates 100% block" <| \_ ->
+            let
+                block =
+                    to [ Css.opacity 1 ]
+            in
+            Expect.equal block.percentage 100
+        , test "infinite constant" <| \_ ->
+            Expect.equal infinite "infinite"
+        ]
+
+
+animationPropertyTests : Test
+animationPropertyTests =
+    describe "Animation properties"
+        [ test "animationName" <| \_ ->
+            Expect.equal (styleToString (animationName "fadeIn")) "animation-name: fadeIn"
+        , test "animationDuration" <| \_ ->
+            Expect.equal (styleToString (animationDuration (sec 1))) "animation-duration: 1s"
+        , test "animationTimingFunction ease" <| \_ ->
+            Expect.equal (styleToString (animationTimingFunction Value.Ease)) "animation-timing-function: ease"
+        , test "animationDelay" <| \_ ->
+            Expect.equal (styleToString (animationDelay (ms 200))) "animation-delay: 200ms"
+        , test "animationIterationCount" <| \_ ->
+            Expect.equal (styleToString (animationIterationCount infinite)) "animation-iteration-count: infinite"
+        , test "animationDirection" <| \_ ->
+            Expect.equal (styleToString (animationDirection "alternate")) "animation-direction: alternate"
+        , test "animationFillMode" <| \_ ->
+            Expect.equal (styleToString (animationFillMode "forwards")) "animation-fill-mode: forwards"
+        , test "animation shorthand" <| \_ ->
+            Expect.equal
+                (styleToString (animation
+                    { name = "fade"
+                    , duration = sec 1
+                    , timing = Value.EaseInOut
+                    , delay = ms 0
+                    , iterationCount = "1"
+                    , direction = "normal"
+                    , fillMode = "forwards"
+                    }))
+                "animation: fade 1s ease-in-out 0ms 1 normal forwards"
+        ]

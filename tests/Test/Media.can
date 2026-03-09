@@ -1,0 +1,117 @@
+module Test.Media exposing (main)
+
+import Basics exposing (..)
+import Css exposing (Style(..), styleToString)
+import Css.Value as Value exposing (px)
+import Css.Media exposing (..)
+import Test exposing (Test, describe, test)
+import Expect
+
+
+main : Test
+main =
+    describe "Css.Media"
+        [ mediaFeatureTests
+        , mediaTypeTests
+        , mediaQueryTests
+        ]
+
+
+mediaFeatureTests : Test
+mediaFeatureTests =
+    describe "Media feature rendering"
+        [ test "MinWidth" <| \_ ->
+            Expect.equal (mediaFeatureToString (MinWidth (px 768))) "(min-width: 768px)"
+        , test "MaxWidth" <| \_ ->
+            Expect.equal (mediaFeatureToString (MaxWidth (px 1024))) "(max-width: 1024px)"
+        , test "MinHeight" <| \_ ->
+            Expect.equal (mediaFeatureToString (MinHeight (px 600))) "(min-height: 600px)"
+        , test "MaxHeight" <| \_ ->
+            Expect.equal (mediaFeatureToString (MaxHeight (px 800))) "(max-height: 800px)"
+        , test "Orientation Portrait" <| \_ ->
+            Expect.equal (mediaFeatureToString (Orientation Portrait)) "(orientation: portrait)"
+        , test "Orientation Landscape" <| \_ ->
+            Expect.equal (mediaFeatureToString (Orientation Landscape)) "(orientation: landscape)"
+        , test "PrefersColorScheme Dark" <| \_ ->
+            Expect.equal (mediaFeatureToString (PrefersColorScheme DarkScheme)) "(prefers-color-scheme: dark)"
+        , test "PrefersColorScheme Light" <| \_ ->
+            Expect.equal (mediaFeatureToString (PrefersColorScheme LightScheme)) "(prefers-color-scheme: light)"
+        , test "PrefersReducedMotion" <| \_ ->
+            Expect.equal (mediaFeatureToString PrefersReducedMotion) "(prefers-reduced-motion: reduce)"
+        , test "MinResolution" <| \_ ->
+            Expect.equal (mediaFeatureToString (MinResolution 192)) "(min-resolution: 192dpi)"
+        , test "MaxResolution" <| \_ ->
+            Expect.equal (mediaFeatureToString (MaxResolution 96)) "(max-resolution: 96dpi)"
+        , test "Hover capable" <| \_ ->
+            Expect.equal (mediaFeatureToString (Hover HoverCapable)) "(hover: hover)"
+        , test "Hover none" <| \_ ->
+            Expect.equal (mediaFeatureToString (Hover HoverNone)) "(hover: none)"
+        , test "Pointer fine" <| \_ ->
+            Expect.equal (mediaFeatureToString (Pointer FinePointer)) "(pointer: fine)"
+        , test "Pointer coarse" <| \_ ->
+            Expect.equal (mediaFeatureToString (Pointer CoarsePointer)) "(pointer: coarse)"
+        , test "Pointer none" <| \_ ->
+            Expect.equal (mediaFeatureToString (Pointer NoPointer)) "(pointer: none)"
+        ]
+
+
+mediaTypeTests : Test
+mediaTypeTests =
+    describe "Media type rendering"
+        [ test "Screen" <| \_ ->
+            Expect.equal (mediaTypeToString Screen) "screen"
+        , test "Print" <| \_ ->
+            Expect.equal (mediaTypeToString Print) "print"
+        , test "All" <| \_ ->
+            Expect.equal (mediaTypeToString All) "all"
+        ]
+
+
+mediaQueryTests : Test
+mediaQueryTests =
+    describe "Media query style wrappers"
+        [ test "withMedia single feature" <| \_ ->
+            Expect.equal
+                (styleToString (withMedia [ MinWidth (px 768) ] [ Css.display Value.Flex ]))
+                "@media (min-width: 768px) { display: flex }"
+        , test "withMedia multiple features" <| \_ ->
+            Expect.equal
+                (styleToString (withMedia [ MinWidth (px 768), MaxWidth (px 1024) ] [ Css.padding (px 16) ]))
+                "@media (min-width: 768px) and (max-width: 1024px) { padding: 16px }"
+        , test "withMediaQuery custom" <| \_ ->
+            Expect.equal
+                (styleToString (withMediaQuery "screen and (color)" [ Css.color (Value.rgb 0 0 0) ]))
+                "@media screen and (color) { color: rgb(0, 0, 0) }"
+        , test "atMinWidth" <| \_ ->
+            Expect.equal
+                (styleToString (atMinWidth (px 768) [ Css.display Value.Flex ]))
+                "@media (min-width: 768px) { display: flex }"
+        , test "atMaxWidth" <| \_ ->
+            Expect.equal
+                (styleToString (atMaxWidth (px 480) [ Css.padding (px 8) ]))
+                "@media (max-width: 480px) { padding: 8px }"
+        , test "onPrint" <| \_ ->
+            Expect.equal
+                (styleToString (onPrint [ Css.display Value.DisplayNone ]))
+                "@media print { display: none }"
+        , test "prefersDark" <| \_ ->
+            Expect.equal
+                (styleToString (prefersDark [ Css.backgroundColor (Value.rgb 0 0 0) ]))
+                "@media (prefers-color-scheme: dark) { background-color: rgb(0, 0, 0) }"
+        , test "prefersLight" <| \_ ->
+            Expect.equal
+                (styleToString (prefersLight [ Css.color (Value.rgb 0 0 0) ]))
+                "@media (prefers-color-scheme: light) { color: rgb(0, 0, 0) }"
+        , test "prefersReducedMotion" <| \_ ->
+            Expect.equal
+                (styleToString (prefersReducedMotion [ Css.property "animation" "none" ]))
+                "@media (prefers-reduced-motion: reduce) { animation: none }"
+        , test "portrait" <| \_ ->
+            Expect.equal
+                (styleToString (portrait [ Css.width (Value.pct 100) ]))
+                "@media (orientation: portrait) { width: 100% }"
+        , test "landscape" <| \_ ->
+            Expect.equal
+                (styleToString (landscape [ Css.height (Value.pct 100) ]))
+                "@media (orientation: landscape) { height: 100% }"
+        ]

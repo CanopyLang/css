@@ -1,0 +1,216 @@
+module Css.Media exposing
+    ( MediaFeature(..)
+    , MediaOrientation(..)
+    , ColorScheme(..)
+    , MediaHover(..)
+    , MediaPointer(..)
+    , MediaType(..)
+    , withMedia, withMediaQuery
+    , atMinWidth, atMaxWidth
+    , onPrint, prefersDark, prefersLight, prefersReducedMotion
+    , portrait, landscape
+    , mediaFeatureToString, mediaTypeToString
+    )
+
+{-| CSS media query support for responsive design.
+
+# Types
+@docs MediaFeature, MediaOrientation, ColorScheme, MediaHover, MediaPointer, MediaType
+
+# Media Queries
+@docs withMedia, withMediaQuery
+@docs atMinWidth, atMaxWidth, onPrint
+@docs prefersDark, prefersLight, prefersReducedMotion
+@docs portrait, landscape
+
+# Rendering
+@docs mediaFeatureToString, mediaTypeToString
+-}
+
+import Basics exposing (..)
+import Css exposing (Style(..))
+import Css.Value as Value
+import List
+import String
+
+
+{-| A media feature for use in media queries. -}
+type MediaFeature
+    = MinWidth Value.Length
+    | MaxWidth Value.Length
+    | MinHeight Value.Length
+    | MaxHeight Value.Length
+    | Orientation MediaOrientation
+    | PrefersColorScheme ColorScheme
+    | PrefersReducedMotion
+    | MinResolution Float
+    | MaxResolution Float
+    | Hover MediaHover
+    | Pointer MediaPointer
+
+
+{-| Screen orientation values. -}
+type MediaOrientation
+    = Portrait
+    | Landscape
+
+
+{-| Color scheme preference values. -}
+type ColorScheme
+    = LightScheme
+    | DarkScheme
+
+
+{-| Hover capability values. -}
+type MediaHover
+    = HoverCapable
+    | HoverNone
+
+
+{-| Pointer precision values. -}
+type MediaPointer
+    = FinePointer
+    | CoarsePointer
+    | NoPointer
+
+
+{-| A media type. -}
+type MediaType
+    = Screen
+    | Print
+    | All
+
+
+{-| Render a MediaFeature to its CSS string representation. -}
+mediaFeatureToString : MediaFeature -> String
+mediaFeatureToString feature =
+    case feature of
+        MinWidth l ->
+            "(min-width: " ++ Value.lengthToString l ++ ")"
+
+        MaxWidth l ->
+            "(max-width: " ++ Value.lengthToString l ++ ")"
+
+        MinHeight l ->
+            "(min-height: " ++ Value.lengthToString l ++ ")"
+
+        MaxHeight l ->
+            "(max-height: " ++ Value.lengthToString l ++ ")"
+
+        Orientation orient ->
+            case orient of
+                Portrait ->
+                    "(orientation: portrait)"
+
+                Landscape ->
+                    "(orientation: landscape)"
+
+        PrefersColorScheme scheme ->
+            case scheme of
+                LightScheme ->
+                    "(prefers-color-scheme: light)"
+
+                DarkScheme ->
+                    "(prefers-color-scheme: dark)"
+
+        PrefersReducedMotion ->
+            "(prefers-reduced-motion: reduce)"
+
+        MinResolution r ->
+            "(min-resolution: " ++ String.fromFloat r ++ "dpi)"
+
+        MaxResolution r ->
+            "(max-resolution: " ++ String.fromFloat r ++ "dpi)"
+
+        Hover h ->
+            case h of
+                HoverCapable ->
+                    "(hover: hover)"
+
+                HoverNone ->
+                    "(hover: none)"
+
+        Pointer p ->
+            case p of
+                FinePointer ->
+                    "(pointer: fine)"
+
+                CoarsePointer ->
+                    "(pointer: coarse)"
+
+                NoPointer ->
+                    "(pointer: none)"
+
+
+{-| Render a MediaType to its CSS string representation. -}
+mediaTypeToString : MediaType -> String
+mediaTypeToString mt =
+    case mt of
+        Screen ->
+            "screen"
+
+        Print ->
+            "print"
+
+        All ->
+            "all"
+
+
+{-| Apply styles only when a media query matches. -}
+withMedia : List MediaFeature -> List Style -> Style
+withMedia features styles =
+    MediaQuery (String.join " and " (List.map mediaFeatureToString features)) styles
+
+
+{-| Apply styles for a custom media query string. Escape hatch. -}
+withMediaQuery : String -> List Style -> Style
+withMediaQuery query styles =
+    MediaQuery query styles
+
+
+{-| Apply styles only on screens at least this wide (min-width). -}
+atMinWidth : Value.Length -> List Style -> Style
+atMinWidth l styles =
+    MediaQuery ("(min-width: " ++ Value.lengthToString l ++ ")") styles
+
+
+{-| Apply styles only on screens at most this wide (max-width). -}
+atMaxWidth : Value.Length -> List Style -> Style
+atMaxWidth l styles =
+    MediaQuery ("(max-width: " ++ Value.lengthToString l ++ ")") styles
+
+
+{-| Apply styles only in print media. -}
+onPrint : List Style -> Style
+onPrint styles =
+    MediaQuery "print" styles
+
+
+{-| Apply styles only when the user prefers dark color scheme. -}
+prefersDark : List Style -> Style
+prefersDark styles =
+    MediaQuery "(prefers-color-scheme: dark)" styles
+
+
+{-| Apply styles only when the user prefers light color scheme. -}
+prefersLight : List Style -> Style
+prefersLight styles =
+    MediaQuery "(prefers-color-scheme: light)" styles
+
+
+{-| Apply styles only when the user prefers reduced motion. -}
+prefersReducedMotion : List Style -> Style
+prefersReducedMotion styles =
+    MediaQuery "(prefers-reduced-motion: reduce)" styles
+
+
+{-| Apply styles only in portrait orientation. -}
+portrait : List Style -> Style
+portrait styles =
+    MediaQuery "(orientation: portrait)" styles
+
+
+{-| Apply styles only in landscape orientation. -}
+landscape : List Style -> Style
+landscape styles =
+    MediaQuery "(orientation: landscape)" styles
