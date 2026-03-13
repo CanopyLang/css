@@ -6,10 +6,9 @@ module Css.Animation exposing
     , animationDirection, animationFillMode
     , animationPlayState
     , animation
-    , infinite
     )
 
-{-| CSS keyframe animation support.
+{-| CSS keyframe animation support with phantom-typed values.
 
 # Keyframes
 @docs Keyframes, keyframes, at, from, to
@@ -18,9 +17,6 @@ module Css.Animation exposing
 @docs animationName, animationDuration, animationTimingFunction
 @docs animationDelay, animationIterationCount
 @docs animationDirection, animationFillMode, animationPlayState, animation
-
-# Constants
-@docs infinite
 -}
 
 import Basics exposing (..)
@@ -96,42 +92,36 @@ animationDelay v =
     Property "animation-delay" (Value.value v)
 
 
-{-| Set the animation-iteration-count. Pass `infinite` for infinite looping
-or a numeric string like "3".
+{-| Set the animation-iteration-count. Accepts `infinite_` for infinite looping
+or `iterationCount n` for a specific number of iterations.
 -}
-animationIterationCount : String -> Style
+animationIterationCount : Value.IterationCountValue -> Style
 animationIterationCount v =
-    Property "animation-iteration-count" v
+    Property "animation-iteration-count" (Value.value v)
 
 
-{-| Infinite animation iteration count. -}
-infinite : String
-infinite =
-    "infinite"
-
-
-{-| Set the animation-direction. Accepts "normal", "reverse",
-"alternate", "alternate-reverse".
+{-| Set the animation-direction. Accepts `normalDirection`, `reverseDirection`,
+`alternate`, `alternateReverse`.
 -}
-animationDirection : String -> Style
+animationDirection : Value.AnimationDirectionValue -> Style
 animationDirection v =
-    Property "animation-direction" v
+    Property "animation-direction" (Value.value v)
 
 
-{-| Set the animation-fill-mode. Accepts "none", "forwards",
-"backwards", "both".
+{-| Set the animation-fill-mode. Accepts `fillNone`, `forwards`,
+`backwards`, `fillBoth`.
 -}
-animationFillMode : String -> Style
+animationFillMode : Value.AnimationFillModeValue -> Style
 animationFillMode v =
-    Property "animation-fill-mode" v
+    Property "animation-fill-mode" (Value.value v)
 
 
-{-| Set the animation-play-state. Accepts "running" or "paused".
+{-| Set the animation-play-state. Accepts `running` or `paused`.
 Controls whether the animation is running or paused.
 -}
-animationPlayState : String -> Style
+animationPlayState : Value.AnimationPlayStateValue -> Style
 animationPlayState v =
-    Property "animation-play-state" v
+    Property "animation-play-state" (Value.value v)
 
 
 {-| Set the animation shorthand combining all animation properties. -}
@@ -140,9 +130,9 @@ animation :
     , duration : Value (Value.TimeSupported {})
     , timing : Value (Value.TimingFunctionSupported {})
     , delay : Value (Value.TimeSupported {})
-    , iterationCount : String
-    , direction : String
-    , fillMode : String
+    , iterationCount : Value.IterationCountValue
+    , direction : Value.AnimationDirectionValue
+    , fillMode : Value.AnimationFillModeValue
     }
     -> Style
 animation config =
@@ -151,7 +141,7 @@ animation config =
             ++ " " ++ Value.value config.duration
             ++ " " ++ Value.value config.timing
             ++ " " ++ Value.value config.delay
-            ++ " " ++ config.iterationCount
-            ++ " " ++ config.direction
-            ++ " " ++ config.fillMode
+            ++ " " ++ Value.value config.iterationCount
+            ++ " " ++ Value.value config.direction
+            ++ " " ++ Value.value config.fillMode
         )

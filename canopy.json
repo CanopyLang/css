@@ -25,6 +25,9 @@
         "Visual Effects": [
             "Css.Filter"
         ],
+        "Shapes": [
+            "Css.Shape"
+        ],
         "Global": [
             "Css.Global",
             "Css.Reset"

@@ -14,6 +14,9 @@ main =
         [ keyframeTests
         , animationPropertyTests
         , animationPlayStateTests
+        , animationDirectionTests
+        , animationFillModeTests
+        , animationIterationCountTests
         ]
 
 
@@ -47,8 +50,6 @@ keyframeTests =
                     to [ Css.opacity (Value.num 1) ]
             in
             Expect.equal block.percentage 100
-        , test "infinite constant" <| \_ ->
-            Expect.equal infinite "infinite"
         ]
 
 
@@ -63,12 +64,14 @@ animationPropertyTests =
             Expect.equal (styleToString (animationTimingFunction Value.ease)) "animation-timing-function: ease"
         , test "animationDelay" <| \_ ->
             Expect.equal (styleToString (animationDelay (ms 200))) "animation-delay: 200ms"
-        , test "animationIterationCount" <| \_ ->
-            Expect.equal (styleToString (animationIterationCount infinite)) "animation-iteration-count: infinite"
-        , test "animationDirection" <| \_ ->
-            Expect.equal (styleToString (animationDirection "alternate")) "animation-direction: alternate"
-        , test "animationFillMode" <| \_ ->
-            Expect.equal (styleToString (animationFillMode "forwards")) "animation-fill-mode: forwards"
+        , test "animationIterationCount infinite" <| \_ ->
+            Expect.equal (styleToString (animationIterationCount Value.infinite_)) "animation-iteration-count: infinite"
+        , test "animationIterationCount numeric" <| \_ ->
+            Expect.equal (styleToString (animationIterationCount (Value.iterationCount 3))) "animation-iteration-count: 3"
+        , test "animationDirection alternate" <| \_ ->
+            Expect.equal (styleToString (animationDirection Value.alternate)) "animation-direction: alternate"
+        , test "animationFillMode forwards" <| \_ ->
+            Expect.equal (styleToString (animationFillMode Value.forwards)) "animation-fill-mode: forwards"
         , test "animation shorthand" <| \_ ->
             Expect.equal
                 (styleToString (animation
@@ -76,9 +79,9 @@ animationPropertyTests =
                     , duration = sec 1
                     , timing = Value.easeInOut
                     , delay = ms 0
-                    , iterationCount = "1"
-                    , direction = "normal"
-                    , fillMode = "forwards"
+                    , iterationCount = Value.iterationCount 1
+                    , direction = Value.normalDirection
+                    , fillMode = Value.forwards
                     }))
                 "animation: fade 1s ease-in-out 0ms 1 normal forwards"
         ]
@@ -88,7 +91,47 @@ animationPlayStateTests : Test
 animationPlayStateTests =
     describe "Animation play state"
         [ test "animationPlayState running" <| \_ ->
-            Expect.equal (styleToString (animationPlayState "running")) "animation-play-state: running"
+            Expect.equal (styleToString (animationPlayState Value.running)) "animation-play-state: running"
         , test "animationPlayState paused" <| \_ ->
-            Expect.equal (styleToString (animationPlayState "paused")) "animation-play-state: paused"
+            Expect.equal (styleToString (animationPlayState Value.paused)) "animation-play-state: paused"
+        ]
+
+
+animationDirectionTests : Test
+animationDirectionTests =
+    describe "Animation direction keywords"
+        [ test "normalDirection" <| \_ ->
+            Expect.equal (styleToString (animationDirection Value.normalDirection)) "animation-direction: normal"
+        , test "reverseDirection" <| \_ ->
+            Expect.equal (styleToString (animationDirection Value.reverseDirection)) "animation-direction: reverse"
+        , test "alternate" <| \_ ->
+            Expect.equal (styleToString (animationDirection Value.alternate)) "animation-direction: alternate"
+        , test "alternateReverse" <| \_ ->
+            Expect.equal (styleToString (animationDirection Value.alternateReverse)) "animation-direction: alternate-reverse"
+        ]
+
+
+animationFillModeTests : Test
+animationFillModeTests =
+    describe "Animation fill mode keywords"
+        [ test "fillNone" <| \_ ->
+            Expect.equal (styleToString (animationFillMode Value.fillNone)) "animation-fill-mode: none"
+        , test "forwards" <| \_ ->
+            Expect.equal (styleToString (animationFillMode Value.forwards)) "animation-fill-mode: forwards"
+        , test "backwards" <| \_ ->
+            Expect.equal (styleToString (animationFillMode Value.backwards)) "animation-fill-mode: backwards"
+        , test "fillBoth" <| \_ ->
+            Expect.equal (styleToString (animationFillMode Value.fillBoth)) "animation-fill-mode: both"
+        ]
+
+
+animationIterationCountTests : Test
+animationIterationCountTests =
+    describe "Animation iteration count"
+        [ test "infinite_" <| \_ ->
+            Expect.equal (styleToString (animationIterationCount Value.infinite_)) "animation-iteration-count: infinite"
+        , test "numeric count" <| \_ ->
+            Expect.equal (styleToString (animationIterationCount (Value.iterationCount 5))) "animation-iteration-count: 5"
+        , test "fractional count" <| \_ ->
+            Expect.equal (styleToString (animationIterationCount (Value.iterationCount 2.5))) "animation-iteration-count: 2.5"
         ]
