@@ -4,6 +4,7 @@ module Css.Animation exposing
     , animationName, animationDuration, animationTimingFunction
     , animationDelay, animationIterationCount
     , animationDirection, animationFillMode
+    , animationPlayState
     , animation
     , infinite
     )
@@ -16,7 +17,7 @@ module Css.Animation exposing
 # Animation Properties
 @docs animationName, animationDuration, animationTimingFunction
 @docs animationDelay, animationIterationCount
-@docs animationDirection, animationFillMode, animation
+@docs animationDirection, animationFillMode, animationPlayState, animation
 
 # Constants
 @docs infinite
@@ -123,6 +124,14 @@ animationDirection v =
 animationFillMode : String -> Style
 animationFillMode v =
     Property "animation-fill-mode" v
+
+
+{-| Set the animation-play-state. Accepts "running" or "paused".
+Controls whether the animation is running or paused.
+-}
+animationPlayState : String -> Style
+animationPlayState v =
+    Property "animation-play-state" v
 
 
 {-| Set the animation shorthand combining all animation properties. -}

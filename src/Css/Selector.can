@@ -2,8 +2,11 @@ module Css.Selector exposing
     ( Selector(..)
     , class, id, element, everything
     , withAttribute, withAttributeValue
+    , withAttributePrefix, withAttributeSuffix, withAttributeContains
+    , withAttributeWord, withAttributeLang
     , descendant, child, adjacentSibling, generalSibling
     , and
+    , selectorList
     , selectorToString
     )
 
@@ -12,15 +15,21 @@ module Css.Selector exposing
 # Selectors
 @docs Selector, class, id, element, everything
 @docs withAttribute, withAttributeValue
+@docs withAttributePrefix, withAttributeSuffix, withAttributeContains
+@docs withAttributeWord, withAttributeLang
 
 # Combinators
 @docs descendant, child, adjacentSibling, generalSibling, and
+
+# Selector List
+@docs selectorList
 
 # Rendering
 @docs selectorToString
 -}
 
 import Basics exposing (..)
+import List
 import String
 
 
@@ -31,6 +40,11 @@ type Selector
     | ElementSelector String
     | UniversalSelector
     | AttributeSelector String String
+    | AttributePrefix String String
+    | AttributeSuffix String String
+    | AttributeContains String String
+    | AttributeWord String String
+    | AttributeLang String String
     | Descendant Selector Selector
     | Child Selector Selector
     | AdjacentSibling Selector Selector
@@ -38,6 +52,7 @@ type Selector
     | PseudoClassSelector String Selector
     | PseudoElementSelector String Selector
     | And Selector Selector
+    | SelectorList (List Selector)
 
 
 {-| Select by class name. -}
@@ -74,6 +89,46 @@ withAttribute attr =
 withAttributeValue : String -> String -> Selector
 withAttributeValue attr val =
     AttributeSelector attr val
+
+
+{-| Select elements whose attribute value starts with a given string ([attr^="val"]). -}
+withAttributePrefix : String -> String -> Selector
+withAttributePrefix attr val =
+    AttributePrefix attr val
+
+
+{-| Select elements whose attribute value ends with a given string ([attr$="val"]). -}
+withAttributeSuffix : String -> String -> Selector
+withAttributeSuffix attr val =
+    AttributeSuffix attr val
+
+
+{-| Select elements whose attribute value contains a given substring ([attr*="val"]). -}
+withAttributeContains : String -> String -> Selector
+withAttributeContains attr val =
+    AttributeContains attr val
+
+
+{-| Select elements whose attribute value is a whitespace-separated list
+containing a given word ([attr~="val"]).
+-}
+withAttributeWord : String -> String -> Selector
+withAttributeWord attr val =
+    AttributeWord attr val
+
+
+{-| Select elements whose attribute value is exactly a given value or
+begins with that value followed by a hyphen ([attr|="val"]).
+-}
+withAttributeLang : String -> String -> Selector
+withAttributeLang attr val =
+    AttributeLang attr val
+
+
+{-| Combine multiple selectors into a comma-separated selector list. -}
+selectorList : List Selector -> Selector
+selectorList selectors =
+    SelectorList selectors
 
 
 {-| Descendant combinator (space). -}
@@ -128,6 +183,21 @@ selectorToString sel =
             else
                 "[" ++ attr ++ "=\"" ++ val ++ "\"]"
 
+        AttributePrefix attr val ->
+            "[" ++ attr ++ "^=\"" ++ val ++ "\"]"
+
+        AttributeSuffix attr val ->
+            "[" ++ attr ++ "$=\"" ++ val ++ "\"]"
+
+        AttributeContains attr val ->
+            "[" ++ attr ++ "*=\"" ++ val ++ "\"]"
+
+        AttributeWord attr val ->
+            "[" ++ attr ++ "~=\"" ++ val ++ "\"]"
+
+        AttributeLang attr val ->
+            "[" ++ attr ++ "|=\"" ++ val ++ "\"]"
+
         Descendant parent desc ->
             selectorToString parent ++ " " ++ selectorToString desc
 
@@ -148,3 +218,6 @@ selectorToString sel =
 
         And a b ->
             selectorToString a ++ selectorToString b
+
+        SelectorList selectors ->
+            String.join ", " (List.map selectorToString selectors)

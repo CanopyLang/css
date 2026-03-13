@@ -10,6 +10,7 @@ module Css.Media exposing
     , atMinWidth, atMaxWidth
     , onPrint, prefersDark, prefersLight, prefersReducedMotion
     , portrait, landscape
+    , mediaOr, mediaNot
     , mediaFeatureToString, mediaTypeToString
     )
 
@@ -24,6 +25,9 @@ module Css.Media exposing
 @docs atMinWidth, atMaxWidth, onPrint
 @docs prefersDark, prefersLight, prefersReducedMotion
 @docs portrait, landscape
+
+# Rendering
+@docs mediaOr, mediaNot
 
 # Rendering
 @docs mediaFeatureToString, mediaTypeToString
@@ -270,3 +274,20 @@ portrait styles =
 landscape : List Style -> Style
 landscape styles =
     MediaQuery "(orientation: landscape)" styles
+
+
+{-| Apply styles when either of two media queries matches. The two query
+strings are OR'd together using CSS comma syntax, producing
+`@media query1, query2 { ... }`.
+-}
+mediaOr : String -> String -> List Style -> Style
+mediaOr query1 query2 styles =
+    MediaQuery (query1 ++ ", " ++ query2) styles
+
+
+{-| Apply styles when a media query does NOT match. Wraps the query
+with `not`, producing `@media not query { ... }`.
+-}
+mediaNot : String -> List Style -> Style
+mediaNot query styles =
+    MediaQuery ("not " ++ query) styles

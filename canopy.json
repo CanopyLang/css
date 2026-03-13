@@ -22,6 +22,9 @@
         "Layout": [
             "Css.Grid"
         ],
+        "Visual Effects": [
+            "Css.Filter"
+        ],
         "Global": [
             "Css.Global",
             "Css.Reset"

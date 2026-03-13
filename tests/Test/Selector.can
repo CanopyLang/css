@@ -12,6 +12,8 @@ main =
         [ basicSelectorTests
         , combinatorTests
         , attributeTests
+        , attributeSubstringTests
+        , selectorListTests
         ]
 
 
@@ -66,4 +68,34 @@ attributeTests =
             Expect.equal (selectorToString (withAttribute "disabled")) "[disabled]"
         , test "attribute value" <| \_ ->
             Expect.equal (selectorToString (withAttributeValue "type" "text")) "[type=\"text\"]"
+        ]
+
+
+attributeSubstringTests : Test
+attributeSubstringTests =
+    describe "Attribute substring selectors"
+        [ test "attribute prefix" <| \_ ->
+            Expect.equal (selectorToString (withAttributePrefix "href" "https")) "[href^=\"https\"]"
+        , test "attribute suffix" <| \_ ->
+            Expect.equal (selectorToString (withAttributeSuffix "href" ".pdf")) "[href$=\".pdf\"]"
+        , test "attribute contains" <| \_ ->
+            Expect.equal (selectorToString (withAttributeContains "class" "btn")) "[class*=\"btn\"]"
+        , test "attribute word" <| \_ ->
+            Expect.equal (selectorToString (withAttributeWord "class" "primary")) "[class~=\"primary\"]"
+        , test "attribute lang" <| \_ ->
+            Expect.equal (selectorToString (withAttributeLang "lang" "en")) "[lang|=\"en\"]"
+        ]
+
+
+selectorListTests : Test
+selectorListTests =
+    describe "Selector list"
+        [ test "comma-separated selectors" <| \_ ->
+            Expect.equal
+                (selectorToString (selectorList [ element "h1", element "h2", element "h3" ]))
+                "h1, h2, h3"
+        , test "mixed selector list" <| \_ ->
+            Expect.equal
+                (selectorToString (selectorList [ class "btn", id "submit" ]))
+                ".btn, #submit"
         ]

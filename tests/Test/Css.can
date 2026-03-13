@@ -2,6 +2,7 @@ module Test.Css exposing (main)
 
 import Basics exposing (..)
 import Css exposing (..)
+import Css.Media as Media
 import Css.Value as Value exposing (..)
 import Test exposing (Test, describe, test)
 import Expect
@@ -24,6 +25,27 @@ main =
         , pseudoElementTests
         , compositionTests
         , stylesheetTests
+        , objectFitTests
+        , insetTests
+        , interactionTests
+        , typographyExtraTests
+        , scrollTests
+        , backgroundExtraTests
+        , tableTests
+        , listTests
+        , displayExtraTests
+        , colorExtraTests
+        , additionalPseudoClassTests
+        , additionalPseudoElementTests
+        , lineClampTests
+        , logicalPropertyTests
+        , atRuleTests
+        , mediaExtensionTests
+        , coverageSweepTests
+        , cssWideKeywordTests
+        , logicalPropertyValueTests
+        , additionalCompilationTests
+        , additionalValueTests
         ]
 
 
@@ -136,6 +158,10 @@ borderTests =
             Expect.equal (styleToString outlineNone) "outline: none"
         , test "outlineOffset" <| \_ ->
             Expect.equal (styleToString (outlineOffset (px 4))) "outline-offset: 4px"
+        , test "borderInline" <| \_ ->
+            Expect.equal (styleToString (borderInline (px 1) solid (rgb 0 0 0))) "border-inline: 1px solid rgb(0, 0, 0)"
+        , test "borderBlock" <| \_ ->
+            Expect.equal (styleToString (borderBlock (px 2) dashed (rgb 255 0 0))) "border-block: 2px dashed rgb(255, 0, 0)"
         ]
 
 
@@ -473,4 +499,847 @@ stylesheetTests =
             Expect.equal
                 (toStylesheet sheet)
                 "* {\n  margin: 0;\n  padding: 0;\n}"
+        , test "compile rule with pseudo-class" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ Rule ".btn" [ color (rgb 255 255 255), hover [ color (hex "f00") ] ] ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                ".btn {\n  color: rgb(255, 255, 255);\n  .btn:hover {\n    color: #f00;\n  }\n}"
+        ]
+
+
+objectFitTests : Test
+objectFitTests =
+    describe "Object fit and aspect ratio"
+        [ test "objectFit cover" <| \_ ->
+            Expect.equal (styleToString (objectFit cover)) "object-fit: cover"
+        , test "objectFit contain" <| \_ ->
+            Expect.equal (styleToString (objectFit contain)) "object-fit: contain"
+        , test "objectFit fill_" <| \_ ->
+            Expect.equal (styleToString (objectFit fill_)) "object-fit: fill"
+        , test "objectFit scaleDown" <| \_ ->
+            Expect.equal (styleToString (objectFit scaleDown)) "object-fit: scale-down"
+        , test "objectFit none" <| \_ ->
+            Expect.equal (styleToString (objectFit none)) "object-fit: none"
+        , test "objectPosition center" <| \_ ->
+            Expect.equal (styleToString (objectPosition center)) "object-position: center"
+        , test "objectPosition top_" <| \_ ->
+            Expect.equal (styleToString (objectPosition top_)) "object-position: top"
+        , test "aspectRatio auto" <| \_ ->
+            Expect.equal (styleToString (aspectRatio auto)) "aspect-ratio: auto"
+        , test "aspectRatio numeric" <| \_ ->
+            Expect.equal (styleToString (aspectRatio (num 1.5))) "aspect-ratio: 1.5"
+        ]
+
+
+insetTests : Test
+insetTests =
+    describe "Inset properties"
+        [ test "inset single value" <| \_ ->
+            Expect.equal (styleToString (inset (px 10))) "inset: 10px"
+        , test "inset auto" <| \_ ->
+            Expect.equal (styleToString (inset auto)) "inset: auto"
+        , test "inset zero" <| \_ ->
+            Expect.equal (styleToString (inset zero)) "inset: 0"
+        , test "inset2" <| \_ ->
+            Expect.equal (styleToString (inset2 (px 10) (px 20))) "inset: 10px 20px"
+        , test "inset4" <| \_ ->
+            Expect.equal (styleToString (inset4 (px 10) (px 20) (px 30) (px 40))) "inset: 10px 20px 30px 40px"
+        ]
+
+
+interactionTests : Test
+interactionTests =
+    describe "Interaction properties"
+        [ test "touchAction auto" <| \_ ->
+            Expect.equal (styleToString (touchAction auto)) "touch-action: auto"
+        , test "touchAction none" <| \_ ->
+            Expect.equal (styleToString (touchAction none)) "touch-action: none"
+        , test "touchAction manipulation" <| \_ ->
+            Expect.equal (styleToString (touchAction manipulation)) "touch-action: manipulation"
+        , test "touchAction panX" <| \_ ->
+            Expect.equal (styleToString (touchAction panX)) "touch-action: pan-x"
+        , test "touchAction panY" <| \_ ->
+            Expect.equal (styleToString (touchAction panY)) "touch-action: pan-y"
+        , test "touchAction pinchZoom" <| \_ ->
+            Expect.equal (styleToString (touchAction pinchZoom)) "touch-action: pinch-zoom"
+        , test "resize none" <| \_ ->
+            Expect.equal (styleToString (resize none)) "resize: none"
+        , test "resize both" <| \_ ->
+            Expect.equal (styleToString (resize both)) "resize: both"
+        , test "resize horizontal" <| \_ ->
+            Expect.equal (styleToString (resize horizontal)) "resize: horizontal"
+        , test "resize vertical" <| \_ ->
+            Expect.equal (styleToString (resize vertical)) "resize: vertical"
+        , test "appearance none" <| \_ ->
+            Expect.equal (styleToString (appearance none)) "appearance: none"
+        , test "appearance auto" <| \_ ->
+            Expect.equal (styleToString (appearance auto)) "appearance: auto"
+        , test "scrollBehavior auto" <| \_ ->
+            Expect.equal (styleToString (scrollBehavior auto)) "scroll-behavior: auto"
+        , test "scrollBehavior smooth" <| \_ ->
+            Expect.equal (styleToString (scrollBehavior smooth)) "scroll-behavior: smooth"
+        , test "accentColor" <| \_ ->
+            Expect.equal (styleToString (accentColor (rgb 0 128 255))) "accent-color: rgb(0, 128, 255)"
+        , test "caretColor" <| \_ ->
+            Expect.equal (styleToString (caretColor (rgb 255 0 0))) "caret-color: rgb(255, 0, 0)"
+        , test "willChange" <| \_ ->
+            Expect.equal (styleToString (willChange "transform")) "will-change: transform"
+        , test "backfaceVisibility visible" <| \_ ->
+            Expect.equal (styleToString (backfaceVisibility visible)) "backface-visibility: visible"
+        , test "backfaceVisibility hidden" <| \_ ->
+            Expect.equal (styleToString (backfaceVisibility hidden)) "backface-visibility: hidden"
+        , test "transformStyle preserve3d" <| \_ ->
+            Expect.equal (styleToString (transformStyle preserve3d)) "transform-style: preserve-3d"
+        , test "transformStyle flat" <| \_ ->
+            Expect.equal (styleToString (transformStyle flat)) "transform-style: flat"
+        , test "perspectiveProperty" <| \_ ->
+            Expect.equal (styleToString (perspectiveProperty (px 800))) "perspective: 800px"
+        , test "perspectiveOrigin center" <| \_ ->
+            Expect.equal (styleToString (perspectiveOrigin center)) "perspective-origin: center"
+        ]
+
+
+typographyExtraTests : Test
+typographyExtraTests =
+    describe "Typography extra properties"
+        [ test "textDecorationColor" <| \_ ->
+            Expect.equal (styleToString (textDecorationColor (rgb 255 0 0))) "text-decoration-color: rgb(255, 0, 0)"
+        , test "textDecorationStyle solid" <| \_ ->
+            Expect.equal (styleToString (textDecorationStyle solid)) "text-decoration-style: solid"
+        , test "textDecorationStyle wavy" <| \_ ->
+            Expect.equal (styleToString (textDecorationStyle wavy)) "text-decoration-style: wavy"
+        , test "textDecorationThickness" <| \_ ->
+            Expect.equal (styleToString (textDecorationThickness (px 2))) "text-decoration-thickness: 2px"
+        , test "textUnderlineOffset" <| \_ ->
+            Expect.equal (styleToString (textUnderlineOffset (px 4))) "text-underline-offset: 4px"
+        , test "hyphens none" <| \_ ->
+            Expect.equal (styleToString (hyphens none)) "hyphens: none"
+        , test "hyphens auto" <| \_ ->
+            Expect.equal (styleToString (hyphens auto)) "hyphens: auto"
+        , test "hyphens manual" <| \_ ->
+            Expect.equal (styleToString (hyphens manual)) "hyphens: manual"
+        , test "content_ auto-quotes" <| \_ ->
+            Expect.equal (styleToString (content_ "hello")) "content: \"hello\""
+        ]
+
+
+scrollTests : Test
+scrollTests =
+    describe "Scroll properties"
+        [ test "scrollSnapType none" <| \_ ->
+            Expect.equal (styleToString (scrollSnapType none)) "scroll-snap-type: none"
+        , test "scrollSnapType mandatory" <| \_ ->
+            Expect.equal (styleToString (scrollSnapType mandatory)) "scroll-snap-type: mandatory"
+        , test "scrollSnapType proximity" <| \_ ->
+            Expect.equal (styleToString (scrollSnapType proximity)) "scroll-snap-type: proximity"
+        , test "scrollSnapAlign none" <| \_ ->
+            Expect.equal (styleToString (scrollSnapAlign none)) "scroll-snap-align: none"
+        , test "scrollSnapAlign start" <| \_ ->
+            Expect.equal (styleToString (scrollSnapAlign start)) "scroll-snap-align: start"
+        , test "scrollSnapAlign center" <| \_ ->
+            Expect.equal (styleToString (scrollSnapAlign center)) "scroll-snap-align: center"
+        , test "overscrollBehavior auto" <| \_ ->
+            Expect.equal (styleToString (overscrollBehavior auto)) "overscroll-behavior: auto"
+        , test "overscrollBehavior none" <| \_ ->
+            Expect.equal (styleToString (overscrollBehavior none)) "overscroll-behavior: none"
+        , test "overscrollBehaviorX auto" <| \_ ->
+            Expect.equal (styleToString (overscrollBehaviorX auto)) "overscroll-behavior-x: auto"
+        , test "overscrollBehaviorY none" <| \_ ->
+            Expect.equal (styleToString (overscrollBehaviorY none)) "overscroll-behavior-y: none"
+        , test "scrollMargin" <| \_ ->
+            Expect.equal (styleToString (scrollMargin (px 10))) "scroll-margin: 10px"
+        , test "scrollMarginTop" <| \_ ->
+            Expect.equal (styleToString (scrollMarginTop (px 8))) "scroll-margin-top: 8px"
+        , test "scrollMarginRight" <| \_ ->
+            Expect.equal (styleToString (scrollMarginRight (px 12))) "scroll-margin-right: 12px"
+        , test "scrollMarginBottom" <| \_ ->
+            Expect.equal (styleToString (scrollMarginBottom (px 16))) "scroll-margin-bottom: 16px"
+        , test "scrollMarginLeft" <| \_ ->
+            Expect.equal (styleToString (scrollMarginLeft (px 4))) "scroll-margin-left: 4px"
+        , test "scrollPadding" <| \_ ->
+            Expect.equal (styleToString (scrollPadding (px 20))) "scroll-padding: 20px"
+        , test "scrollPaddingTop" <| \_ ->
+            Expect.equal (styleToString (scrollPaddingTop (px 10))) "scroll-padding-top: 10px"
+        , test "scrollPaddingRight" <| \_ ->
+            Expect.equal (styleToString (scrollPaddingRight (px 15))) "scroll-padding-right: 15px"
+        , test "scrollPaddingBottom" <| \_ ->
+            Expect.equal (styleToString (scrollPaddingBottom (px 20))) "scroll-padding-bottom: 20px"
+        , test "scrollPaddingLeft" <| \_ ->
+            Expect.equal (styleToString (scrollPaddingLeft (px 5))) "scroll-padding-left: 5px"
+        ]
+
+
+backgroundExtraTests : Test
+backgroundExtraTests =
+    describe "Background extra properties"
+        [ test "backgroundClip contentBox" <| \_ ->
+            Expect.equal (styleToString (backgroundClip contentBox)) "background-clip: content-box"
+        , test "backgroundClip borderBox" <| \_ ->
+            Expect.equal (styleToString (backgroundClip borderBox)) "background-clip: border-box"
+        , test "backgroundClip paddingBox" <| \_ ->
+            Expect.equal (styleToString (backgroundClip paddingBox)) "background-clip: padding-box"
+        , test "backgroundOrigin contentBox" <| \_ ->
+            Expect.equal (styleToString (backgroundOrigin contentBox)) "background-origin: content-box"
+        , test "backgroundOrigin paddingBox" <| \_ ->
+            Expect.equal (styleToString (backgroundOrigin paddingBox)) "background-origin: padding-box"
+        ]
+
+
+tableTests : Test
+tableTests =
+    describe "Table properties"
+        [ test "tableLayout auto" <| \_ ->
+            Expect.equal (styleToString (tableLayout auto)) "table-layout: auto"
+        , test "borderCollapse collapse" <| \_ ->
+            Expect.equal (styleToString (borderCollapse collapse)) "border-collapse: collapse"
+        , test "borderCollapse separate" <| \_ ->
+            Expect.equal (styleToString (borderCollapse separate)) "border-collapse: separate"
+        , test "borderSpacing" <| \_ ->
+            Expect.equal (styleToString (borderSpacing (px 4))) "border-spacing: 4px"
+        ]
+
+
+listTests : Test
+listTests =
+    describe "List properties"
+        [ test "listStyleType disc" <| \_ ->
+            Expect.equal (styleToString (listStyleType disc)) "list-style-type: disc"
+        , test "listStyleType circle_" <| \_ ->
+            Expect.equal (styleToString (listStyleType circle_)) "list-style-type: circle"
+        , test "listStyleType square" <| \_ ->
+            Expect.equal (styleToString (listStyleType square)) "list-style-type: square"
+        , test "listStyleType decimal" <| \_ ->
+            Expect.equal (styleToString (listStyleType decimal)) "list-style-type: decimal"
+        , test "listStyleType none" <| \_ ->
+            Expect.equal (styleToString (listStyleType none)) "list-style-type: none"
+        , test "listStylePosition inside" <| \_ ->
+            Expect.equal (styleToString (listStylePosition insidePosition)) "list-style-position: inside"
+        , test "listStylePosition outside" <| \_ ->
+            Expect.equal (styleToString (listStylePosition outsidePosition)) "list-style-position: outside"
+        , test "listStyle shorthand" <| \_ ->
+            Expect.equal (styleToString (listStyle "disc inside")) "list-style: disc inside"
+        ]
+
+
+displayExtraTests : Test
+displayExtraTests =
+    describe "Display additions"
+        [ test "flowRoot" <| \_ ->
+            Expect.equal (styleToString (display flowRoot)) "display: flow-root"
+        , test "listItem" <| \_ ->
+            Expect.equal (styleToString (display listItem)) "display: list-item"
+        ]
+
+
+colorExtraTests : Test
+colorExtraTests =
+    describe "Color extras"
+        [ test "colorScheme" <| \_ ->
+            Expect.equal (styleToString (colorScheme "light dark")) "color-scheme: light dark"
+        ]
+
+
+additionalPseudoClassTests : Test
+additionalPseudoClassTests =
+    describe "Additional pseudo-classes"
+        [ test "empty" <| \_ ->
+            Expect.equal
+                (styleToString (empty [ display none ]))
+                ":empty { display: none }"
+        , test "target" <| \_ ->
+            Expect.equal
+                (styleToString (target [ backgroundColor (rgb 255 255 0) ]))
+                ":target { background-color: rgb(255, 255, 0) }"
+        , test "required_" <| \_ ->
+            Expect.equal
+                (styleToString (required_ [ borderColor (rgb 255 0 0) ]))
+                ":required { border-color: rgb(255, 0, 0) }"
+        , test "optional_" <| \_ ->
+            Expect.equal
+                (styleToString (optional_ [ borderColor (rgb 0 128 0) ]))
+                ":optional { border-color: rgb(0, 128, 0) }"
+        , test "valid_" <| \_ ->
+            Expect.equal
+                (styleToString (valid_ [ borderColor (rgb 0 128 0) ]))
+                ":valid { border-color: rgb(0, 128, 0) }"
+        , test "invalid_" <| \_ ->
+            Expect.equal
+                (styleToString (invalid_ [ borderColor (rgb 255 0 0) ]))
+                ":invalid { border-color: rgb(255, 0, 0) }"
+        , test "placeholderShown" <| \_ ->
+            Expect.equal
+                (styleToString (placeholderShown [ color (rgb 128 128 128) ]))
+                ":placeholder-shown { color: rgb(128, 128, 128) }"
+        , test "indeterminate" <| \_ ->
+            Expect.equal
+                (styleToString (indeterminate [ opacity (num 0.5) ]))
+                ":indeterminate { opacity: 0.5 }"
+        , test "autofill" <| \_ ->
+            Expect.equal
+                (styleToString (autofill [ backgroundColor (rgb 255 255 200) ]))
+                ":autofill { background-color: rgb(255, 255, 200) }"
+        , test "readOnly" <| \_ ->
+            Expect.equal
+                (styleToString (readOnly [ backgroundColor (rgb 240 240 240) ]))
+                ":read-only { background-color: rgb(240, 240, 240) }"
+        , test "readWrite" <| \_ ->
+            Expect.equal
+                (styleToString (readWrite [ backgroundColor (rgb 255 255 255) ]))
+                ":read-write { background-color: rgb(255, 255, 255) }"
+        , test "anyLink" <| \_ ->
+            Expect.equal
+                (styleToString (anyLink [ color (rgb 0 0 255) ]))
+                ":any-link { color: rgb(0, 0, 255) }"
+        , test "onlyChild" <| \_ ->
+            Expect.equal
+                (styleToString (onlyChild [ marginTop zero ]))
+                ":only-child { margin-top: 0 }"
+        , test "onlyOfType" <| \_ ->
+            Expect.equal
+                (styleToString (onlyOfType [ fontWeight bold ]))
+                ":only-of-type { font-weight: bold }"
+        , test "nthOfType" <| \_ ->
+            Expect.equal
+                (styleToString (nthOfType "2n" [ backgroundColor (rgb 240 240 240) ]))
+                ":nth-of-type(2n) { background-color: rgb(240, 240, 240) }"
+        , test "nthLastOfType" <| \_ ->
+            Expect.equal
+                (styleToString (nthLastOfType "2" [ color (rgb 0 0 0) ]))
+                ":nth-last-of-type(2) { color: rgb(0, 0, 0) }"
+        , test "not_" <| \_ ->
+            Expect.equal
+                (styleToString (not_ ".hidden" [ display block ]))
+                ":not(.hidden) { display: block }"
+        , test "has_" <| \_ ->
+            Expect.equal
+                (styleToString (has_ "> img" [ padding (px 10) ]))
+                ":has(> img) { padding: 10px }"
+        , test "is_" <| \_ ->
+            Expect.equal
+                (styleToString (is_ "h1, h2, h3" [ fontWeight bold ]))
+                ":is(h1, h2, h3) { font-weight: bold }"
+        , test "where_" <| \_ ->
+            Expect.equal
+                (styleToString (where_ "p, span" [ color (rgb 0 0 0) ]))
+                ":where(p, span) { color: rgb(0, 0, 0) }"
+        ]
+
+
+additionalPseudoElementTests : Test
+additionalPseudoElementTests =
+    describe "Additional pseudo-elements"
+        [ test "marker" <| \_ ->
+            Expect.equal
+                (styleToString (marker [ color (rgb 255 0 0) ]))
+                "::marker { color: rgb(255, 0, 0) }"
+        , test "backdrop_" <| \_ ->
+            Expect.equal
+                (styleToString (backdrop_ [ backgroundColor (rgba 0 0 0 0.5) ]))
+                "::backdrop { background-color: rgba(0, 0, 0, 0.5) }"
+        ]
+
+
+lineClampTests : Test
+lineClampTests =
+    describe "Line clamp"
+        [ test "lineClamp emits batch of 3 properties" <| \_ ->
+            Expect.equal
+                (styleToString (lineClamp 3))
+                "display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3"
+        ]
+
+
+logicalPropertyTests : Test
+logicalPropertyTests =
+    describe "Logical property completions"
+        [ test "marginInlineStart" <| \_ ->
+            Expect.equal (styleToString (marginInlineStart (px 10))) "margin-inline-start: 10px"
+        , test "marginInlineEnd" <| \_ ->
+            Expect.equal (styleToString (marginInlineEnd (px 20))) "margin-inline-end: 20px"
+        , test "marginBlockStart" <| \_ ->
+            Expect.equal (styleToString (marginBlockStart (px 5))) "margin-block-start: 5px"
+        , test "marginBlockEnd" <| \_ ->
+            Expect.equal (styleToString (marginBlockEnd (px 15))) "margin-block-end: 15px"
+        , test "paddingInlineStart" <| \_ ->
+            Expect.equal (styleToString (paddingInlineStart (px 8))) "padding-inline-start: 8px"
+        , test "paddingInlineEnd" <| \_ ->
+            Expect.equal (styleToString (paddingInlineEnd (px 12))) "padding-inline-end: 12px"
+        , test "paddingBlockStart" <| \_ ->
+            Expect.equal (styleToString (paddingBlockStart (px 6))) "padding-block-start: 6px"
+        , test "paddingBlockEnd" <| \_ ->
+            Expect.equal (styleToString (paddingBlockEnd (px 14))) "padding-block-end: 14px"
+        , test "insetInlineStart" <| \_ ->
+            Expect.equal (styleToString (insetInlineStart (px 10))) "inset-inline-start: 10px"
+        , test "insetInlineEnd" <| \_ ->
+            Expect.equal (styleToString (insetInlineEnd (px 20))) "inset-inline-end: 20px"
+        , test "insetBlockStart" <| \_ ->
+            Expect.equal (styleToString (insetBlockStart (px 5))) "inset-block-start: 5px"
+        , test "insetBlockEnd" <| \_ ->
+            Expect.equal (styleToString (insetBlockEnd (px 15))) "inset-block-end: 15px"
+        , test "minInlineSize" <| \_ ->
+            Expect.equal (styleToString (minInlineSize (px 100))) "min-inline-size: 100px"
+        , test "maxInlineSize" <| \_ ->
+            Expect.equal (styleToString (maxInlineSize (px 800))) "max-inline-size: 800px"
+        , test "minBlockSize" <| \_ ->
+            Expect.equal (styleToString (minBlockSize (px 50))) "min-block-size: 50px"
+        , test "maxBlockSize" <| \_ ->
+            Expect.equal (styleToString (maxBlockSize (px 600))) "max-block-size: 600px"
+        , test "borderInlineStart" <| \_ ->
+            Expect.equal (styleToString (borderInlineStart (px 1) solid (rgb 0 0 0))) "border-inline-start: 1px solid rgb(0, 0, 0)"
+        , test "borderInlineEnd" <| \_ ->
+            Expect.equal (styleToString (borderInlineEnd (px 2) dashed (rgb 255 0 0))) "border-inline-end: 2px dashed rgb(255, 0, 0)"
+        , test "borderBlockStart" <| \_ ->
+            Expect.equal (styleToString (borderBlockStart (px 1) solid (rgb 0 0 0))) "border-block-start: 1px solid rgb(0, 0, 0)"
+        , test "borderBlockEnd" <| \_ ->
+            Expect.equal (styleToString (borderBlockEnd (px 2) dotted (rgb 128 128 128))) "border-block-end: 2px dotted rgb(128, 128, 128)"
+        , test "marginInline shorthand" <| \_ ->
+            Expect.equal (styleToString (marginInline (px 16))) "margin-inline: 16px"
+        , test "marginBlock shorthand" <| \_ ->
+            Expect.equal (styleToString (marginBlock (px 24))) "margin-block: 24px"
+        , test "paddingInline shorthand" <| \_ ->
+            Expect.equal (styleToString (paddingInline (px 10))) "padding-inline: 10px"
+        , test "paddingBlock shorthand" <| \_ ->
+            Expect.equal (styleToString (paddingBlock (px 20))) "padding-block: 20px"
+        , test "insetInline shorthand" <| \_ ->
+            Expect.equal (styleToString (insetInline (px 10))) "inset-inline: 10px"
+        , test "insetBlock shorthand" <| \_ ->
+            Expect.equal (styleToString (insetBlock (px 20))) "inset-block: 20px"
+        , test "inlineSize" <| \_ ->
+            Expect.equal (styleToString (inlineSize (px 300))) "inline-size: 300px"
+        , test "blockSize" <| \_ ->
+            Expect.equal (styleToString (blockSize (px 400))) "block-size: 400px"
+        ]
+
+
+atRuleTests : Test
+atRuleTests =
+    describe "At-rules"
+        [ test "compile supports rule" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ supports "(display: grid)"
+                            [ Rule ".grid" [ display grid_ ] ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "@supports (display: grid) {\n  .grid {\n    display: grid;\n  }\n}"
+        , test "compile font-face rule" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ fontFace
+                            [ property "font-family" "\"MyFont\""
+                            , property "src" "url(myfont.woff2)"
+                            ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "@font-face {\n  font-family: \"MyFont\";\n  src: url(myfont.woff2);\n}"
+        , test "compile layer with rules" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ layer "base"
+                            [ Rule "p" [ margin zero ] ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "@layer base {\n  p {\n    margin: 0;\n  }\n}"
+        , test "compile layerOrder" <| \_ ->
+            let
+                sheet =
+                    compile [ layerOrder [ "reset", "base", "theme" ] ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "@layer reset, base, theme;"
+        , test "compile media rule with nested rules" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ MediaRule "(min-width: 768px)"
+                            [ Rule ".sidebar" [ display block ]
+                            , Rule ".main" [ width (pct 75) ]
+                            ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "@media (min-width: 768px) {\n  .sidebar {\n    display: block;\n  }\n  .main {\n    width: 75%;\n  }\n}"
+        ]
+
+
+mediaExtensionTests : Test
+mediaExtensionTests =
+    describe "Media query extensions"
+        [ test "mediaOr combines two queries" <| \_ ->
+            Expect.equal
+                (styleToString (Media.mediaOr "(min-width: 768px)" "(orientation: landscape)" [ display block ]))
+                "@media (min-width: 768px), (orientation: landscape) { display: block }"
+        , test "mediaNot negates a query" <| \_ ->
+            Expect.equal
+                (styleToString (Media.mediaNot "(prefers-reduced-motion: reduce)" [ transition "opacity" (ms 300) ease (ms 0) ]))
+                "@media not (prefers-reduced-motion: reduce) { transition: opacity 300ms ease 0ms }"
+        ]
+
+
+coverageSweepTests : Test
+coverageSweepTests =
+    describe "Coverage sweep"
+        [ test "margin2" <| \_ ->
+            Expect.equal (styleToString (margin2 (px 10) (px 20))) "margin: 10px 20px"
+        , test "margin3" <| \_ ->
+            Expect.equal (styleToString (margin3 (px 10) (px 20) (px 30))) "margin: 10px 20px 30px"
+        , test "padding2" <| \_ ->
+            Expect.equal (styleToString (padding2 (px 10) (px 20))) "padding: 10px 20px"
+        , test "padding3" <| \_ ->
+            Expect.equal (styleToString (padding3 (px 10) (px 20) (px 30))) "padding: 10px 20px 30px"
+        , test "backgroundSize2" <| \_ ->
+            Expect.equal (styleToString (backgroundSize2 (px 100) (px 200))) "background-size: 100px 200px"
+        , test "containerQuery" <| \_ ->
+            Expect.equal
+                (styleToString (containerQuery "(min-width: 400px)" [ color (rgb 0 0 0) ]))
+                "@container (min-width: 400px) { color: rgb(0, 0, 0) }"
+        , test "containerType" <| \_ ->
+            Expect.equal (styleToString (containerType normal_)) "container-type: normal"
+        , test "containerName" <| \_ ->
+            Expect.equal (styleToString (containerName "sidebar")) "container-name: sidebar"
+        , test "nested selector" <| \_ ->
+            Expect.equal
+                (styleToString (nested "& > .child" [ color (rgb 255 0 0) ]))
+                "& > .child { color: rgb(255, 0, 0) }"
+        , test "compile pseudo-class inside media query" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ Rule ".btn"
+                            [ Media.withMediaQuery "(min-width: 768px)"
+                                [ hover [ color (hex "f00") ] ]
+                            ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                ".btn {\n@media (min-width: 768px) {\n    .btn:hover {\n      color: #f00;\n    }\n}\n}"
+        , test "compile nested pseudo-classes" <| \_ ->
+            Expect.equal
+                (styleToString (hover [ focusWithin [ color (rgb 0 0 255) ] ]))
+                ":hover { :focus-within { color: rgb(0, 0, 255) } }"
+        ]
+
+
+cssWideKeywordTests : Test
+cssWideKeywordTests =
+    describe "CSS-wide keywords"
+        [ test "display revert" <| \_ ->
+            Expect.equal (styleToString (display revert)) "display: revert"
+        , test "color revertLayer" <| \_ ->
+            Expect.equal (styleToString (color revertLayer)) "color: revert-layer"
+        , test "margin inherit" <| \_ ->
+            Expect.equal (styleToString (margin inherit_)) "margin: inherit"
+        , test "padding initial" <| \_ ->
+            Expect.equal (styleToString (padding initial_)) "padding: initial"
+        , test "width unset" <| \_ ->
+            Expect.equal (styleToString (width unset_)) "width: unset"
+        , test "display inherit" <| \_ ->
+            Expect.equal (styleToString (display inherit_)) "display: inherit"
+        , test "opacity revert" <| \_ ->
+            Expect.equal (styleToString (opacity revert)) "opacity: revert"
+        , test "fontSize revertLayer" <| \_ ->
+            Expect.equal (styleToString (fontSize revertLayer)) "font-size: revert-layer"
+        , test "flexDirection revert" <| \_ ->
+            Expect.equal (styleToString (flexDirection revert)) "flex-direction: revert"
+        , test "position revertLayer" <| \_ ->
+            Expect.equal (styleToString (position revertLayer)) "position: revert-layer"
+        , test "visibility initial" <| \_ ->
+            Expect.equal (styleToString (visibility initial_)) "visibility: initial"
+        , test "cursor unset" <| \_ ->
+            Expect.equal (styleToString (cursor unset_)) "cursor: unset"
+        , test "textAlign inherit" <| \_ ->
+            Expect.equal (styleToString (textAlign inherit_)) "text-align: inherit"
+        , test "flexWrap revert" <| \_ ->
+            Expect.equal (styleToString (flexWrap revert)) "flex-wrap: revert"
+        , test "justifyContent revertLayer" <| \_ ->
+            Expect.equal (styleToString (justifyContent revertLayer)) "justify-content: revert-layer"
+        , test "alignItems initial" <| \_ ->
+            Expect.equal (styleToString (alignItems initial_)) "align-items: initial"
+        , test "overflow unset" <| \_ ->
+            Expect.equal (styleToString (overflow unset_)) "overflow: unset"
+        , test "backgroundColor revert" <| \_ ->
+            Expect.equal (styleToString (backgroundColor revert)) "background-color: revert"
+        , test "borderStyle revertLayer" <| \_ ->
+            Expect.equal (styleToString (borderStyle revertLayer)) "border-style: revert-layer"
+        , test "textDecoration inherit" <| \_ ->
+            Expect.equal (styleToString (textDecoration inherit_)) "text-decoration: inherit"
+        , test "textTransform initial" <| \_ ->
+            Expect.equal (styleToString (textTransform initial_)) "text-transform: initial"
+        , test "boxSizing unset" <| \_ ->
+            Expect.equal (styleToString (boxSizing unset_)) "box-sizing: unset"
+        ]
+
+
+logicalPropertyValueTests : Test
+logicalPropertyValueTests =
+    describe "Logical properties with various values"
+        [ test "marginInlineStart auto" <| \_ ->
+            Expect.equal (styleToString (marginInlineStart auto)) "margin-inline-start: auto"
+        , test "marginInlineEnd zero" <| \_ ->
+            Expect.equal (styleToString (marginInlineEnd zero)) "margin-inline-end: 0"
+        , test "marginBlockStart rem" <| \_ ->
+            Expect.equal (styleToString (marginBlockStart (rem 1.5))) "margin-block-start: 1.5rem"
+        , test "marginBlockEnd em" <| \_ ->
+            Expect.equal (styleToString (marginBlockEnd (em 2))) "margin-block-end: 2em"
+        , test "paddingInlineStart pct" <| \_ ->
+            Expect.equal (styleToString (paddingInlineStart (pct 5))) "padding-inline-start: 5%"
+        , test "paddingInlineEnd zero" <| \_ ->
+            Expect.equal (styleToString (paddingInlineEnd zero)) "padding-inline-end: 0"
+        , test "paddingBlockStart rem" <| \_ ->
+            Expect.equal (styleToString (paddingBlockStart (rem 1))) "padding-block-start: 1rem"
+        , test "paddingBlockEnd vh" <| \_ ->
+            Expect.equal (styleToString (paddingBlockEnd (vh 5))) "padding-block-end: 5vh"
+        , test "insetInlineStart auto" <| \_ ->
+            Expect.equal (styleToString (insetInlineStart auto)) "inset-inline-start: auto"
+        , test "insetInlineEnd zero" <| \_ ->
+            Expect.equal (styleToString (insetInlineEnd zero)) "inset-inline-end: 0"
+        , test "insetBlockStart pct" <| \_ ->
+            Expect.equal (styleToString (insetBlockStart (pct 50))) "inset-block-start: 50%"
+        , test "insetBlockEnd auto" <| \_ ->
+            Expect.equal (styleToString (insetBlockEnd auto)) "inset-block-end: auto"
+        , test "minInlineSize zero" <| \_ ->
+            Expect.equal (styleToString (minInlineSize zero)) "min-inline-size: 0"
+        , test "maxInlineSize none" <| \_ ->
+            Expect.equal (styleToString (maxInlineSize none)) "max-inline-size: none"
+        , test "minBlockSize pct" <| \_ ->
+            Expect.equal (styleToString (minBlockSize (pct 100))) "min-block-size: 100%"
+        , test "maxBlockSize none" <| \_ ->
+            Expect.equal (styleToString (maxBlockSize none)) "max-block-size: none"
+        , test "marginInlineStart inherit" <| \_ ->
+            Expect.equal (styleToString (marginInlineStart inherit_)) "margin-inline-start: inherit"
+        , test "paddingInlineStart initial" <| \_ ->
+            Expect.equal (styleToString (paddingInlineStart initial_)) "padding-inline-start: initial"
+        , test "insetInlineStart revert" <| \_ ->
+            Expect.equal (styleToString (insetInlineStart revert)) "inset-inline-start: revert"
+        , test "minInlineSize revertLayer" <| \_ ->
+            Expect.equal (styleToString (minInlineSize revertLayer)) "min-inline-size: revert-layer"
+        , test "borderInlineStart dotted" <| \_ ->
+            Expect.equal (styleToString (borderInlineStart (px 3) dotted (rgb 0 128 0))) "border-inline-start: 3px dotted rgb(0, 128, 0)"
+        , test "borderBlockEnd double" <| \_ ->
+            Expect.equal (styleToString (borderBlockEnd (px 4) double (hex "ff0"))) "border-block-end: 4px double #ff0"
+        ]
+
+
+additionalCompilationTests : Test
+additionalCompilationTests =
+    describe "Additional compilation edge cases"
+        [ test "compile supports with multiple rules" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ supports "(display: flex)"
+                            [ Rule ".container" [ display flex_ ]
+                            , Rule ".item" [ flexGrow (num 1) ]
+                            ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "@supports (display: flex) {\n  .container {\n    display: flex;\n  }\n  .item {\n    flex-grow: 1;\n  }\n}"
+        , test "compile font-face with font-weight" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ fontFace
+                            [ property "font-family" "\"CustomFont\""
+                            , property "src" "url(font.woff2) format(\"woff2\")"
+                            , fontWeight bold
+                            ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "@font-face {\n  font-family: \"CustomFont\";\n  src: url(font.woff2) format(\"woff2\");\n  font-weight: bold;\n}"
+        , test "compile multiple rules in stylesheet" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ Rule "h1" [ fontSize (px 32) ]
+                        , Rule "h2" [ fontSize (px 24) ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "h1 {\n  font-size: 32px;\n}\nh2 {\n  font-size: 24px;\n}"
+        , test "compile rule with pseudo-element" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ Rule ".quote" [ before [ property "content" "\"\\201C\"" ] ] ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                ".quote {\n  .quote::before {\n    content: \"\\201C\";\n  }\n}"
+        , test "compile rule with nested selector" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ Rule ".card" [ nested "& > .title" [ fontWeight bold ] ] ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                ".card {\n  & > .title {\n    font-weight: bold;\n  }\n}"
+        , test "compile rule with container query" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ Rule ".widget" [ containerQuery "(min-width: 300px)" [ padding (px 20) ] ] ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                ".widget {\n@container (min-width: 300px) {\n    padding: 20px;\n}\n}"
+        , test "compile layer order with single name" <| \_ ->
+            let
+                sheet = compile [ layerOrder [ "base" ] ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "@layer base;"
+        , test "compile nested layers" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ layer "framework"
+                            [ Rule ".btn" [ padding (px 8) ] ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "@layer framework {\n  .btn {\n    padding: 8px;\n  }\n}"
+        , test "keyframes with percentage" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ KeyframesRule "slide"
+                            [ { percentage = 0, styles = [ left zero ] }
+                            , { percentage = 50, styles = [ left (px 100) ] }
+                            , { percentage = 100, styles = [ left (px 200) ] }
+                            ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "@keyframes slide {\n  from {\n    left: 0;\n  }\n  50% {\n    left: 100px;\n  }\n  to {\n    left: 200px;\n  }\n}"
+        , test "compile global rule with multiple styles" <| \_ ->
+            let
+                sheet =
+                    compile [ GlobalRule [ margin zero, padding zero, boxSizing borderBox ] ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                "* {\n  margin: 0;\n  padding: 0;\n  box-sizing: border-box;\n}"
+        , test "mediaOr in compilation" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ Rule ".text"
+                            [ Media.mediaOr "(min-width: 768px)" "print"
+                                [ fontSize (px 18) ]
+                            ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                ".text {\n@media (min-width: 768px), print {\n    font-size: 18px;\n}\n}"
+        , test "mediaNot in compilation" <| \_ ->
+            let
+                sheet =
+                    compile
+                        [ Rule ".animate"
+                            [ Media.mediaNot "(prefers-reduced-motion: reduce)"
+                                [ transition "all" (ms 300) ease (ms 0) ]
+                            ]
+                        ]
+            in
+            Expect.equal
+                (toStylesheet sheet)
+                ".animate {\n@media not (prefers-reduced-motion: reduce) {\n    transition: all 300ms ease 0ms;\n}\n}"
+        ]
+
+
+additionalValueTests : Test
+additionalValueTests =
+    describe "Additional property value tests"
+        [ test "margin auto" <| \_ ->
+            Expect.equal (styleToString (margin auto)) "margin: auto"
+        , test "margin zero" <| \_ ->
+            Expect.equal (styleToString (margin zero)) "margin: 0"
+        , test "margin2 with auto" <| \_ ->
+            Expect.equal (styleToString (margin2 zero auto)) "margin: 0 auto"
+        , test "margin3 with mixed" <| \_ ->
+            Expect.equal (styleToString (margin3 (px 10) auto (px 20))) "margin: 10px auto 20px"
+        , test "padding2 with rem" <| \_ ->
+            Expect.equal (styleToString (padding2 (rem 1) (rem 2))) "padding: 1rem 2rem"
+        , test "padding3 with mixed" <| \_ ->
+            Expect.equal (styleToString (padding3 (px 10) (px 20) (px 30))) "padding: 10px 20px 30px"
+        , test "width auto" <| \_ ->
+            Expect.equal (styleToString (width auto)) "width: auto"
+        , test "height auto" <| \_ ->
+            Expect.equal (styleToString (height auto)) "height: auto"
+        , test "maxWidth none" <| \_ ->
+            Expect.equal (styleToString (maxWidth none)) "max-width: none"
+        , test "maxHeight none" <| \_ ->
+            Expect.equal (styleToString (maxHeight none)) "max-height: none"
+        , test "backgroundSize2 with auto" <| \_ ->
+            Expect.equal (styleToString (backgroundSize2 auto auto)) "background-size: auto auto"
+        , test "inset2 with auto" <| \_ ->
+            Expect.equal (styleToString (inset2 auto zero)) "inset: auto 0"
+        , test "borderRadius pct" <| \_ ->
+            Expect.equal (styleToString (borderRadius (pct 50))) "border-radius: 50%"
+        , test "gap rem" <| \_ ->
+            Expect.equal (styleToString (gap (rem 1))) "gap: 1rem"
+        , test "lineHeight num" <| \_ ->
+            Expect.equal (styleToString (lineHeight (num 1.6))) "line-height: 1.6"
+        , test "fontSize em" <| \_ ->
+            Expect.equal (styleToString (fontSize (em 1.25))) "font-size: 1.25em"
+        , test "letterSpacing em" <| \_ ->
+            Expect.equal (styleToString (letterSpacing (em 0.05))) "letter-spacing: 0.05em"
+        , test "wordSpacing em" <| \_ ->
+            Expect.equal (styleToString (wordSpacing (em 0.25))) "word-spacing: 0.25em"
+        , test "textIndent em" <| \_ ->
+            Expect.equal (styleToString (textIndent (em 2))) "text-indent: 2em"
+        , test "outlineOffset em" <| \_ ->
+            Expect.equal (styleToString (outlineOffset (em 0.25))) "outline-offset: 0.25em"
+        , test "flexBasis auto" <| \_ ->
+            Expect.equal (styleToString (flexBasis auto)) "flex-basis: auto"
+        , test "flexBasis zero" <| \_ ->
+            Expect.equal (styleToString (flexBasis zero)) "flex-basis: 0"
+        , test "order negative" <| \_ ->
+            Expect.equal (styleToString (order (int_ (-1)))) "order: -1"
+        , test "zIndex auto" <| \_ ->
+            Expect.equal (styleToString (zIndex auto)) "z-index: auto"
+        , test "color hex" <| \_ ->
+            Expect.equal (styleToString (color (hex "333"))) "color: #333"
+        , test "backgroundColor rgba" <| \_ ->
+            Expect.equal (styleToString (backgroundColor (rgba 0 0 0 0.5))) "background-color: rgba(0, 0, 0, 0.5)"
+        , test "color hsl" <| \_ ->
+            Expect.equal (styleToString (color (hsl 200 0.5 0.5))) "color: hsl(200, 50%, 50%)"
+        , test "color hsla" <| \_ ->
+            Expect.equal (styleToString (color (hsla 200 0.5 0.5 0.8))) "color: hsla(200, 50%, 50%, 0.8)"
+        , test "color currentColor" <| \_ ->
+            Expect.equal (styleToString (color currentColor)) "color: currentColor"
+        , test "color transparent" <| \_ ->
+            Expect.equal (styleToString (color transparent)) "color: transparent"
+        , test "top zero" <| \_ ->
+            Expect.equal (styleToString (top zero)) "top: 0"
+        , test "top auto" <| \_ ->
+            Expect.equal (styleToString (top auto)) "top: auto"
+        , test "top pct" <| \_ ->
+            Expect.equal (styleToString (top (pct 50))) "top: 50%"
         ]

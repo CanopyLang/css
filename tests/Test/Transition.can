@@ -19,4 +19,16 @@ main =
             Expect.equal
                 (styleToString (transitionAll (sec 0.3) Value.easeInOut (ms 0)))
                 "transition: all 0.3s ease-in-out 0ms"
+        , test "transitionDuration" <| \_ ->
+            Expect.equal
+                (styleToString (transitionDuration (ms 500)))
+                "transition-duration: 500ms"
+        , test "transitionTimingFunction" <| \_ ->
+            Expect.equal
+                (styleToString (transitionTimingFunction Value.ease))
+                "transition-timing-function: ease"
+        , test "transitionDelay" <| \_ ->
+            Expect.equal
+                (styleToString (transitionDelay (sec 0.2)))
+                "transition-delay: 0.2s"
         ]

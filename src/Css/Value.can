@@ -19,9 +19,31 @@ module Css.Value exposing
     , OpacityValue, ZIndexValue, FlexGrowValue, FlexBasisValue
     , GapValue, FontSizeValue, LineHeightValue, LetterSpacingValue
     , TransformOriginValue, TimingFunctionValue
+    , ObjectFitValue, AspectRatioValue
+    , TouchActionValue, ResizeValue, AppearanceValue, ScrollBehaviorValue
+    , TextDecorationStyleValue, HyphensValue, ContentValue
+    , BackfaceVisibilityValue, TransformStyleValue
+    , ScrollSnapTypeValue, ScrollSnapAlignValue, OverscrollBehaviorValue
+    , BackgroundBoxValue
+    , TableLayoutValue, BorderCollapseValue
+    , ListStyleTypeValue, ListStylePositionValue
+    , manipulation, panX, panY, pinchZoom
+    , horizontal, vertical
+    , wavy, manual, smooth
+    , preserve3d, flat
+    , mandatory, proximity
+    , paddingBox
+    , separate
+    , disc, circle_, square, decimal
+    , insidePosition, outsidePosition
+    , flowRoot, listItem
+    , dvh, dvw, svh, svw, lvh, lvw
+    , cqi, cqw, cqb, cqh
+    , lh_, rlh
+    , oklch, oklab, colorMix
     , px, em, rem, pct, vh, vw, vmin, vmax, ch, ex, pt, cm, mm
     , zero, auto, none, normal_
-    , inherit_, initial_, unset_
+    , inherit_, initial_, unset_, revert, revertLayer
     , rgb, rgba, hsl, hsla, hex, currentColor, transparent
     , num, int_
     , sec, ms
@@ -52,6 +74,7 @@ module Css.Value exposing
     , thin, thick
     , dense, local, both, inlineStart, inlineEnd, collapse
     , sub, super, textTop, textBottom, middle, top_, bottom_
+    , fill_, scaleDown
     , ease, linear, easeIn, easeOut, easeInOut, stepStart, stepEnd, cubicBezier, steps
     , TransformValue
     , translate, translate3d, scale, scale3d, rotate, rotate3d
@@ -96,12 +119,64 @@ overhead. All formatting happens eagerly in the constructor.
 @docs OpacityValue, ZIndexValue, FlexGrowValue, FlexBasisValue
 @docs GapValue, FontSizeValue, LineHeightValue, LetterSpacingValue
 @docs TransformOriginValue, TimingFunctionValue
+@docs ObjectFitValue, AspectRatioValue
+
+# Interaction & Misc Value Types
+@docs TouchActionValue, ResizeValue, AppearanceValue, ScrollBehaviorValue
+@docs TextDecorationStyleValue, HyphensValue, ContentValue
+@docs BackfaceVisibilityValue, TransformStyleValue
+
+# Scroll Value Types
+@docs ScrollSnapTypeValue, ScrollSnapAlignValue, OverscrollBehaviorValue
+
+# Background Box Value Types
+@docs BackgroundBoxValue
+
+# Table Value Types
+@docs TableLayoutValue, BorderCollapseValue
+
+# List Value Types
+@docs ListStyleTypeValue, ListStylePositionValue
+
+# Interaction Keywords
+@docs manipulation, panX, panY, pinchZoom
+@docs horizontal, vertical
+@docs wavy, manual, smooth
+@docs preserve3d, flat
+
+# Scroll Keywords
+@docs mandatory, proximity
+
+# Background Box Keywords
+@docs paddingBox
+
+# Table Keywords
+@docs separate
+
+# List Keywords
+@docs disc, circle_, square, decimal
+@docs insidePosition, outsidePosition
+
+# Display Keywords
+@docs flowRoot, listItem
+
+# Viewport Units
+@docs dvh, dvw, svh, svw, lvh, lvw
+
+# Container Query Units
+@docs cqi, cqw, cqb, cqh
+
+# Line-height Units
+@docs lh_, rlh
+
+# Modern Color Functions
+@docs oklch, oklab, colorMix
 
 # Length
 @docs px, em, rem, pct, vh, vw, vmin, vmax, ch, ex, pt, cm, mm, zero
 
 # Special Values
-@docs auto, none, normal_, inherit_, initial_, unset_
+@docs auto, none, normal_, inherit_, initial_, unset_, revert, revertLayer
 
 # Color
 @docs rgb, rgba, hsl, hsla, hex, currentColor, transparent
@@ -166,6 +241,7 @@ overhead. All formatting happens eagerly in the constructor.
 # Misc Keywords
 @docs dense, local, both, inlineStart, inlineEnd, collapse
 @docs sub, super, textTop, textBottom, middle, top_, bottom_
+@docs fill_, scaleDown
 
 # Timing Functions
 @docs ease, linear, easeIn, easeOut, easeInOut, stepStart, stepEnd, cubicBezier, steps
@@ -236,7 +312,7 @@ keywords. Shorthand variants (margin4, padding4) omit BaseValue to
 prevent nonsensical `margin: 5px inherit 10px auto`.
 -}
 type alias BaseValue supported =
-    Value { supported | inherit_ : Supported, initial_ : Supported, unset_ : Supported }
+    Value { supported | inherit_ : Supported, initial_ : Supported, unset_ : Supported, revert_ : Supported, revertLayer_ : Supported }
 
 
 {-| Capability group for all CSS length units, zero, and calc. -}
@@ -407,9 +483,9 @@ type alias BorderWidthValue =
     BaseValue (LengthSupported { borderWidth_ : Supported })
 
 
-{-| Value type for background-size property. -}
+{-| Value type for background-size property. Accepts keywords, lengths, zero, and calc. -}
 type alias BackgroundSizeValue =
-    BaseValue { backgroundSize_ : Supported, auto_ : Supported, length_ : Supported }
+    BaseValue { backgroundSize_ : Supported, auto_ : Supported, length_ : Supported, zero_ : Supported, calc_ : Supported }
 
 
 {-| Value type for background-repeat property. -}
@@ -422,9 +498,9 @@ type alias BackgroundAttachmentValue =
     BaseValue { backgroundAttachment_ : Supported, scroll_ : Supported, fixed_ : Supported }
 
 
-{-| Value type for background-position property. -}
+{-| Value type for background-position property. Accepts directional keywords, lengths, zero, and calc. -}
 type alias BackgroundPositionValue =
-    BaseValue { left_ : Supported, right_ : Supported, center_ : Supported, top_ : Supported, bottom_ : Supported, length_ : Supported }
+    BaseValue { left_ : Supported, right_ : Supported, center_ : Supported, top_ : Supported, bottom_ : Supported, length_ : Supported, zero_ : Supported, calc_ : Supported }
 
 
 {-| Value type for text-overflow property. -}
@@ -441,17 +517,17 @@ type alias WhiteSpaceValue =
 
 {-| Value type for word-break property. -}
 type alias WordBreakValue =
-    BaseValue { wordBreak_ : Supported, normal_ : Supported }
+    BaseValue { wordBreak_ : Supported, normal_ : Supported, breakWord_ : Supported }
 
 
 {-| Value type for overflow-wrap property. -}
 type alias OverflowWrapValue =
-    BaseValue { overflowWrap_ : Supported, normal_ : Supported }
+    BaseValue { overflowWrap_ : Supported, normal_ : Supported, breakWord_ : Supported }
 
 
-{-| Value type for vertical-align property. -}
+{-| Value type for vertical-align property. Accepts keywords, lengths, zero, and calc. -}
 type alias VerticalAlignValue =
-    BaseValue { verticalAlign_ : Supported, top_ : Supported, bottom_ : Supported, middle_ : Supported, length_ : Supported }
+    BaseValue { verticalAlign_ : Supported, top_ : Supported, bottom_ : Supported, middle_ : Supported, length_ : Supported, zero_ : Supported, calc_ : Supported }
 
 
 {-| Value type for pointer-events property. -}
@@ -516,14 +592,127 @@ type alias LetterSpacingValue =
     BaseValue (LengthSupported { normal_ : Supported })
 
 
-{-| Value type for transform-origin property. -}
+{-| Value type for transform-origin property. Accepts directional keywords, lengths, zero, and calc. -}
 type alias TransformOriginValue =
-    BaseValue { left_ : Supported, right_ : Supported, center_ : Supported, top_ : Supported, bottom_ : Supported, length_ : Supported }
+    BaseValue { left_ : Supported, right_ : Supported, center_ : Supported, top_ : Supported, bottom_ : Supported, length_ : Supported, zero_ : Supported, calc_ : Supported }
 
 
 {-| Value type for timing functions (transition/animation). -}
 type alias TimingFunctionValue =
     BaseValue (TimingFunctionSupported {})
+
+
+{-| Value type for object-fit property. Accepts `fill_`, `contain`, `cover`,
+`none`, and `scaleDown`. Uses `backgroundSize_` so that `cover` and `contain`
+work for both background-size and object-fit.
+-}
+type alias ObjectFitValue =
+    BaseValue { objectFit_ : Supported, none_ : Supported, backgroundSize_ : Supported }
+
+
+{-| Value type for aspect-ratio property. Accepts `auto` and numeric ratios. -}
+type alias AspectRatioValue =
+    BaseValue { auto_ : Supported, num_ : Supported, calc_ : Supported }
+
+
+{-| Value type for touch-action property. Accepts `auto`, `none`, and
+touch-action-specific keywords like `manipulation`, `panX`, `panY`, `pinchZoom`.
+-}
+type alias TouchActionValue =
+    BaseValue { touchAction_ : Supported, auto_ : Supported, none_ : Supported }
+
+
+{-| Value type for resize property. Accepts `none`, `both`, and
+directional keywords `horizontal`, `vertical`.
+-}
+type alias ResizeValue =
+    BaseValue { resize_ : Supported, none_ : Supported, both_ : Supported }
+
+
+{-| Value type for appearance property. Accepts `auto` and `none`. -}
+type alias AppearanceValue =
+    BaseValue { appearance_ : Supported, auto_ : Supported, none_ : Supported }
+
+
+{-| Value type for scroll-behavior property. Accepts `auto` and `smooth`. -}
+type alias ScrollBehaviorValue =
+    BaseValue { auto_ : Supported, scrollBehavior_ : Supported }
+
+
+{-| Value type for text-decoration-style property. Accepts `solid`, `dashed`,
+`dotted`, `double`, `wavy`. Uses `borderStyle_` so that the existing border
+style keywords can be reused for text-decoration-style.
+-}
+type alias TextDecorationStyleValue =
+    BaseValue { borderStyle_ : Supported, textDecorationStyle_ : Supported }
+
+
+{-| Value type for hyphens property. Accepts `none`, `auto`, and `manual`. -}
+type alias HyphensValue =
+    BaseValue { none_ : Supported, hyphens_ : Supported, auto_ : Supported }
+
+
+{-| Value type for content property. Accepts `none`, `normal_`, and
+content-specific keywords.
+-}
+type alias ContentValue =
+    BaseValue { none_ : Supported, normal_ : Supported, content_ : Supported }
+
+
+{-| Value type for backface-visibility property. Accepts `visible` and `hidden`. -}
+type alias BackfaceVisibilityValue =
+    BaseValue { visible_ : Supported, hidden_ : Supported }
+
+
+{-| Value type for transform-style property. Accepts `preserve3d` and `flat`. -}
+type alias TransformStyleValue =
+    BaseValue { transformStyle_ : Supported }
+
+
+{-| Value type for scroll-snap-type property. Accepts `none` and snap type keywords. -}
+type alias ScrollSnapTypeValue =
+    BaseValue { none_ : Supported, scrollSnapType_ : Supported }
+
+
+{-| Value type for scroll-snap-align property. Accepts `none`, `start`, `end_`, `center`. -}
+type alias ScrollSnapAlignValue =
+    BaseValue { none_ : Supported, scrollSnapAlign_ : Supported, start_ : Supported, end_ : Supported, center_ : Supported }
+
+
+{-| Value type for overscroll-behavior property. Accepts `auto`, `none`, and
+overscroll-specific keywords.
+-}
+type alias OverscrollBehaviorValue =
+    BaseValue { auto_ : Supported, overscrollBehavior_ : Supported, none_ : Supported }
+
+
+{-| Value type for background-clip and background-origin. Accepts box-model
+keywords. Uses `boxSizing_` so that `contentBox` and `borderBox` work.
+-}
+type alias BackgroundBoxValue =
+    BaseValue { boxSizing_ : Supported, backgroundBox_ : Supported }
+
+
+{-| Value type for table-layout property. Accepts `auto` and table-layout keywords. -}
+type alias TableLayoutValue =
+    BaseValue { auto_ : Supported, tableLayout_ : Supported }
+
+
+{-| Value type for border-collapse property. Accepts `collapse` and `separate`.
+Uses `collapse_` so that the existing `collapse` keyword works.
+-}
+type alias BorderCollapseValue =
+    BaseValue { collapse_ : Supported, borderCollapse_ : Supported }
+
+
+{-| Value type for list-style-type property. Accepts `none` and list marker keywords. -}
+type alias ListStyleTypeValue =
+    BaseValue { listStyleType_ : Supported, none_ : Supported }
+
+
+{-| Value type for list-style-position property. Accepts inside/outside keywords. -}
+type alias ListStylePositionValue =
+    BaseValue { listStylePosition_ : Supported }
 
 
 
@@ -656,6 +845,22 @@ initial_ =
 unset_ : Value { a | unset_ : Supported }
 unset_ =
     Value "unset"
+
+
+{-| Revert the property to the value from the previous cascade origin.
+Useful for undoing author-level styles to reveal user-agent defaults.
+-}
+revert : Value { a | revert_ : Supported }
+revert =
+    Value "revert"
+
+
+{-| Revert the property to the value from the previous cascade layer.
+Works with @layer to undo styles from later layers.
+-}
+revertLayer : Value { a | revertLayer_ : Supported }
+revertLayer =
+    Value "revert-layer"
 
 
 
@@ -1188,25 +1393,25 @@ baseline =
 -- BORDER STYLE CONSTRUCTORS
 
 
-{-| CSS border-style: solid. -}
+{-| CSS border-style: solid. Also valid for text-decoration-style. -}
 solid : Value { a | borderStyle_ : Supported }
 solid =
     Value "solid"
 
 
-{-| CSS border-style: dashed. -}
+{-| CSS border-style: dashed. Also valid for text-decoration-style. -}
 dashed : Value { a | borderStyle_ : Supported }
 dashed =
     Value "dashed"
 
 
-{-| CSS border-style: dotted. -}
+{-| CSS border-style: dotted. Also valid for text-decoration-style. -}
 dotted : Value { a | borderStyle_ : Supported }
 dotted =
     Value "dotted"
 
 
-{-| CSS border-style: double. -}
+{-| CSS border-style: double. Also valid for text-decoration-style. -}
 double : Value { a | borderStyle_ : Supported }
 double =
     Value "double"
@@ -1240,13 +1445,13 @@ outset =
 -- BACKGROUND CONSTRUCTORS
 
 
-{-| CSS background-size: cover. -}
+{-| CSS cover keyword. Used for background-size and object-fit. -}
 cover : Value { a | backgroundSize_ : Supported }
 cover =
     Value "cover"
 
 
-{-| CSS background-size: contain. -}
+{-| CSS contain keyword. Used for background-size and object-fit. -}
 contain : Value { a | backgroundSize_ : Supported }
 contain =
     Value "contain"
@@ -1280,13 +1485,13 @@ noRepeat =
 -- BOX SIZING CONSTRUCTORS
 
 
-{-| CSS box-sizing: content-box. -}
+{-| CSS box-sizing: content-box. Also valid for background-clip/origin. -}
 contentBox : Value { a | boxSizing_ : Supported }
 contentBox =
     Value "content-box"
 
 
-{-| CSS box-sizing: border-box. -}
+{-| CSS box-sizing: border-box. Also valid for background-clip/origin. -}
 borderBox : Value { a | boxSizing_ : Supported }
 borderBox =
     Value "border-box"
@@ -1338,8 +1543,8 @@ keepAll =
     Value "keep-all"
 
 
-{-| CSS word-break: break-word. -}
-breakWord_ : Value { a | wordBreak_ : Supported }
+{-| CSS break-word keyword. Used by word-break and overflow-wrap. -}
+breakWord_ : Value { a | breakWord_ : Supported }
 breakWord_ =
     Value "break-word"
 
@@ -1468,7 +1673,7 @@ inlineEnd =
     Value "inline-end"
 
 
-{-| CSS visibility: collapse. -}
+{-| CSS visibility: collapse. Also valid for border-collapse. -}
 collapse : Value { a | collapse_ : Supported }
 collapse =
     Value "collapse"
@@ -1514,6 +1719,22 @@ top_ =
 bottom_ : Value { a | bottom_ : Supported }
 bottom_ =
     Value "bottom"
+
+
+{-| CSS object-fit: fill. Stretches content to fill the entire box,
+ignoring aspect ratio.
+-}
+fill_ : Value { a | objectFit_ : Supported }
+fill_ =
+    Value "fill"
+
+
+{-| CSS object-fit: scale-down. Uses the smaller of `none` or `contain`
+to preserve aspect ratio without exceeding the box.
+-}
+scaleDown : Value { a | objectFit_ : Supported }
+scaleDown =
+    Value "scale-down"
 
 
 
@@ -1801,7 +2022,7 @@ type CalcOp
 {-| Build a calc() expression combining two values with addition or subtraction.
 Both operands must support calc (lengths, numbers, times, angles do; keywords don't).
 -}
-calc : Value { a | calc_ : Supported } -> CalcOp -> Value { b | calc_ : Supported } -> Value { c | calc_ : Supported }
+calc : Value { a | calc_ : Supported } -> CalcOp -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
 calc a op b =
     let
         opStr =
@@ -1816,15 +2037,321 @@ calc a op b =
 
 
 {-| Build a calc() expression multiplying a value by a number. -}
-calcMul : Value { a | calc_ : Supported } -> Float -> Value { b | calc_ : Supported }
+calcMul : Value { a | calc_ : Supported } -> Float -> Value { a | calc_ : Supported }
 calcMul a n =
     Value ("calc(" ++ value a ++ " * " ++ String.fromFloat n ++ ")")
 
 
 {-| Build a calc() expression dividing a value by a number. -}
-calcDiv : Value { a | calc_ : Supported } -> Float -> Value { b | calc_ : Supported }
+calcDiv : Value { a | calc_ : Supported } -> Float -> Value { a | calc_ : Supported }
 calcDiv a n =
     Value ("calc(" ++ value a ++ " / " ++ String.fromFloat n ++ ")")
+
+
+
+-- TOUCH ACTION KEYWORDS
+
+
+{-| CSS touch-action: manipulation. Enables panning and pinch zoom but
+disables non-standard gestures like double-tap to zoom.
+-}
+manipulation : Value { a | touchAction_ : Supported }
+manipulation =
+    Value "manipulation"
+
+
+{-| CSS touch-action: pan-x. Enables single-finger horizontal panning. -}
+panX : Value { a | touchAction_ : Supported }
+panX =
+    Value "pan-x"
+
+
+{-| CSS touch-action: pan-y. Enables single-finger vertical panning. -}
+panY : Value { a | touchAction_ : Supported }
+panY =
+    Value "pan-y"
+
+
+{-| CSS touch-action: pinch-zoom. Enables multi-finger pinch zooming. -}
+pinchZoom : Value { a | touchAction_ : Supported }
+pinchZoom =
+    Value "pinch-zoom"
+
+
+
+-- RESIZE KEYWORDS
+
+
+{-| CSS resize: horizontal. Allows horizontal resizing only. -}
+horizontal : Value { a | resize_ : Supported }
+horizontal =
+    Value "horizontal"
+
+
+{-| CSS resize: vertical. Allows vertical resizing only. -}
+vertical : Value { a | resize_ : Supported }
+vertical =
+    Value "vertical"
+
+
+
+-- TEXT DECORATION STYLE KEYWORDS
+
+
+{-| CSS text-decoration-style: wavy. Renders a wavy underline/overline. -}
+wavy : Value { a | textDecorationStyle_ : Supported }
+wavy =
+    Value "wavy"
+
+
+
+-- HYPHENS KEYWORDS
+
+
+{-| CSS hyphens: manual. Only hyphenates at manually inserted hyphens. -}
+manual : Value { a | hyphens_ : Supported }
+manual =
+    Value "manual"
+
+
+
+-- SCROLL BEHAVIOR KEYWORDS
+
+
+{-| CSS scroll-behavior: smooth. Enables smooth scrolling animation. -}
+smooth : Value { a | scrollBehavior_ : Supported }
+smooth =
+    Value "smooth"
+
+
+
+-- TRANSFORM STYLE KEYWORDS
+
+
+{-| CSS transform-style: preserve-3d. Preserves 3D positioning of children. -}
+preserve3d : Value { a | transformStyle_ : Supported }
+preserve3d =
+    Value "preserve-3d"
+
+
+{-| CSS transform-style: flat. Flattens children into the element's plane. -}
+flat : Value { a | transformStyle_ : Supported }
+flat =
+    Value "flat"
+
+
+
+-- SCROLL SNAP KEYWORDS
+
+
+{-| CSS scroll-snap-type: mandatory. Snapping is mandatory at snap points. -}
+mandatory : Value { a | scrollSnapType_ : Supported }
+mandatory =
+    Value "mandatory"
+
+
+{-| CSS scroll-snap-type: proximity. Snapping occurs at snap points when
+the scroll position is near one.
+-}
+proximity : Value { a | scrollSnapType_ : Supported }
+proximity =
+    Value "proximity"
+
+
+
+-- BACKGROUND BOX KEYWORDS
+
+
+{-| CSS background-clip/origin: padding-box. Uses the padding edge as reference. -}
+paddingBox : Value { a | backgroundBox_ : Supported }
+paddingBox =
+    Value "padding-box"
+
+
+
+-- TABLE KEYWORDS
+
+
+{-| CSS border-collapse: separate. Table borders are separate (default). -}
+separate : Value { a | borderCollapse_ : Supported }
+separate =
+    Value "separate"
+
+
+
+-- LIST STYLE KEYWORDS
+
+
+{-| CSS list-style-type: disc. Default bullet marker for unordered lists. -}
+disc : Value { a | listStyleType_ : Supported }
+disc =
+    Value "disc"
+
+
+{-| CSS list-style-type: circle. Circle marker for list items. -}
+circle_ : Value { a | listStyleType_ : Supported }
+circle_ =
+    Value "circle"
+
+
+{-| CSS list-style-type: square. Square marker for list items. -}
+square : Value { a | listStyleType_ : Supported }
+square =
+    Value "square"
+
+
+{-| CSS list-style-type: decimal. Numeric marker for ordered lists. -}
+decimal : Value { a | listStyleType_ : Supported }
+decimal =
+    Value "decimal"
+
+
+{-| CSS list-style-position: inside. Marker is inside the content flow. -}
+insidePosition : Value { a | listStylePosition_ : Supported }
+insidePosition =
+    Value "inside"
+
+
+{-| CSS list-style-position: outside. Marker is outside the content flow (default). -}
+outsidePosition : Value { a | listStylePosition_ : Supported }
+outsidePosition =
+    Value "outside"
+
+
+
+-- DISPLAY ADDITIONS
+
+
+{-| CSS display: flow-root. Creates a new block formatting context. -}
+flowRoot : Value { a | display_ : Supported }
+flowRoot =
+    Value "flow-root"
+
+
+{-| CSS display: list-item. Element generates a block box with a list marker. -}
+listItem : Value { a | display_ : Supported }
+listItem =
+    Value "list-item"
+
+
+
+-- DYNAMIC VIEWPORT UNITS
+
+
+{-| Create a dynamic viewport height value. Accounts for dynamic browser
+UI like mobile address bars that resize.
+-}
+dvh : Float -> Value { a | length_ : Supported, calc_ : Supported }
+dvh n =
+    Value (String.fromFloat n ++ "dvh")
+
+
+{-| Create a dynamic viewport width value. -}
+dvw : Float -> Value { a | length_ : Supported, calc_ : Supported }
+dvw n =
+    Value (String.fromFloat n ++ "dvw")
+
+
+{-| Create a small viewport height value. Uses the smallest possible
+viewport size (with all dynamic UI elements shown).
+-}
+svh : Float -> Value { a | length_ : Supported, calc_ : Supported }
+svh n =
+    Value (String.fromFloat n ++ "svh")
+
+
+{-| Create a small viewport width value. -}
+svw : Float -> Value { a | length_ : Supported, calc_ : Supported }
+svw n =
+    Value (String.fromFloat n ++ "svw")
+
+
+{-| Create a large viewport height value. Uses the largest possible
+viewport size (with all dynamic UI elements hidden).
+-}
+lvh : Float -> Value { a | length_ : Supported, calc_ : Supported }
+lvh n =
+    Value (String.fromFloat n ++ "lvh")
+
+
+{-| Create a large viewport width value. -}
+lvw : Float -> Value { a | length_ : Supported, calc_ : Supported }
+lvw n =
+    Value (String.fromFloat n ++ "lvw")
+
+
+
+-- CONTAINER QUERY UNITS
+
+
+{-| Create a container query inline-size unit value (1% of container inline size). -}
+cqi : Float -> Value { a | length_ : Supported, calc_ : Supported }
+cqi n =
+    Value (String.fromFloat n ++ "cqi")
+
+
+{-| Create a container query width unit value (1% of container width). -}
+cqw : Float -> Value { a | length_ : Supported, calc_ : Supported }
+cqw n =
+    Value (String.fromFloat n ++ "cqw")
+
+
+{-| Create a container query block-size unit value (1% of container block size). -}
+cqb : Float -> Value { a | length_ : Supported, calc_ : Supported }
+cqb n =
+    Value (String.fromFloat n ++ "cqb")
+
+
+{-| Create a container query height unit value (1% of container height). -}
+cqh : Float -> Value { a | length_ : Supported, calc_ : Supported }
+cqh n =
+    Value (String.fromFloat n ++ "cqh")
+
+
+
+-- LINE-HEIGHT UNITS
+
+
+{-| Create a line-height unit value (relative to the element's line-height). -}
+lh_ : Float -> Value { a | length_ : Supported, calc_ : Supported }
+lh_ n =
+    Value (String.fromFloat n ++ "lh")
+
+
+{-| Create a root line-height unit value (relative to the root element's line-height). -}
+rlh : Float -> Value { a | length_ : Supported, calc_ : Supported }
+rlh n =
+    Value (String.fromFloat n ++ "rlh")
+
+
+
+-- MODERN COLOR FUNCTIONS
+
+
+{-| Create a color in the OKLCH color space (lightness, chroma, hue).
+OKLCH provides perceptually uniform color manipulation. Lightness is 0-1,
+chroma is 0-0.4+, hue is 0-360.
+-}
+oklch : Float -> Float -> Float -> Value { a | color_ : Supported }
+oklch l c h =
+    Value ("oklch(" ++ String.fromFloat l ++ " " ++ String.fromFloat c ++ " " ++ String.fromFloat h ++ ")")
+
+
+{-| Create a color in the OKLAB color space (lightness, a-axis, b-axis).
+OKLAB provides perceptually uniform color mixing. Lightness is 0-1,
+a and b axes are typically -0.4 to 0.4.
+-}
+oklab : Float -> Float -> Float -> Value { a | color_ : Supported }
+oklab l a_ b_ =
+    Value ("oklab(" ++ String.fromFloat l ++ " " ++ String.fromFloat a_ ++ " " ++ String.fromFloat b_ ++ ")")
+
+
+{-| Mix two colors using the CSS color-mix() function. The method string
+specifies the color space (e.g., "srgb", "oklch", "hsl").
+-}
+colorMix : String -> Value (ColorSupported {}) -> Value (ColorSupported {}) -> Value { a | color_ : Supported }
+colorMix method c1 c2 =
+    Value ("color-mix(in " ++ method ++ ", " ++ value c1 ++ ", " ++ value c2 ++ ")")
 
 
 

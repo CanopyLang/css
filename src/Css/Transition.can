@@ -1,11 +1,15 @@
 module Css.Transition exposing
     ( transitionProperty
     , transitionAll
+    , transitionDuration
+    , transitionTimingFunction
+    , transitionDelay
     )
 
 {-| CSS transition helpers.
 
 @docs transitionProperty, transitionAll
+@docs transitionDuration, transitionTimingFunction, transitionDelay
 -}
 
 import Basics exposing (..)
@@ -34,3 +38,23 @@ transitionAll dur timing del =
             ++ " " ++ Value.value timing
             ++ " " ++ Value.value del
         )
+
+
+{-| Set the transition-duration property independently. Accepts time values (sec, ms). -}
+transitionDuration : Value (Value.TimeSupported {}) -> Style
+transitionDuration dur =
+    Property "transition-duration" (Value.value dur)
+
+
+{-| Set the transition-timing-function property independently. Accepts timing
+function values (ease, linear, easeIn, easeOut, easeInOut, cubicBezier, steps).
+-}
+transitionTimingFunction : Value.TimingFunctionValue -> Style
+transitionTimingFunction v =
+    Property "transition-timing-function" (Value.value v)
+
+
+{-| Set the transition-delay property independently. Accepts time values (sec, ms). -}
+transitionDelay : Value (Value.TimeSupported {}) -> Style
+transitionDelay del =
+    Property "transition-delay" (Value.value del)

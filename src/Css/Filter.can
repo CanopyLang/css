@@ -1,0 +1,141 @@
+module Css.Filter exposing
+    ( FilterFunction
+    , blur, brightness, contrast, grayscale, saturate, sepia
+    , hueRotate, invert, filterOpacity, dropShadow
+    , filter, backdropFilter
+    , filterToString
+    )
+
+{-| CSS filter and backdrop-filter support.
+
+Provides type-safe constructors for CSS filter functions and the `filter`
+and `backdrop-filter` properties. Each filter function produces a
+`FilterFunction` value that can be combined in a list and applied to
+an element.
+
+# Filter Functions
+@docs FilterFunction, blur, brightness, contrast, grayscale, saturate, sepia
+@docs hueRotate, invert, filterOpacity, dropShadow
+
+# Properties
+@docs filter, backdropFilter
+
+# Rendering
+@docs filterToString
+-}
+
+import Basics exposing (..)
+import Css exposing (Style(..))
+import Css.Value as Value exposing (Value)
+import List
+import String
+
+
+{-| An opaque CSS filter function. Compose multiple filter functions into a
+single `filter` or `backdrop-filter` property using a list.
+-}
+type FilterFunction
+    = FilterFunction String
+
+
+{-| Apply a Gaussian blur with the given radius.
+A larger radius produces a more blurred result.
+-}
+blur : Value (Value.LengthSupported {}) -> FilterFunction
+blur v =
+    FilterFunction ("blur(" ++ Value.value v ++ ")")
+
+
+{-| Adjust the brightness of the element. Values above 1.0 increase
+brightness, below 1.0 decrease it, and 0.0 produces a fully black element.
+-}
+brightness : Float -> FilterFunction
+brightness n =
+    FilterFunction ("brightness(" ++ String.fromFloat n ++ ")")
+
+
+{-| Adjust the contrast of the element. Values above 1.0 increase contrast,
+below 1.0 decrease it, and 0.0 produces a fully grey element.
+-}
+contrast : Float -> FilterFunction
+contrast n =
+    FilterFunction ("contrast(" ++ String.fromFloat n ++ ")")
+
+
+{-| Convert the element to grayscale. 0.0 leaves the element unchanged,
+1.0 makes it fully grayscale.
+-}
+grayscale : Float -> FilterFunction
+grayscale n =
+    FilterFunction ("grayscale(" ++ String.fromFloat n ++ ")")
+
+
+{-| Adjust the color saturation. Values above 1.0 super-saturate,
+below 1.0 desaturate, and 0.0 is fully unsaturated (grayscale).
+-}
+saturate : Float -> FilterFunction
+saturate n =
+    FilterFunction ("saturate(" ++ String.fromFloat n ++ ")")
+
+
+{-| Apply a sepia tone. 0.0 leaves the element unchanged, 1.0 applies
+full sepia.
+-}
+sepia : Float -> FilterFunction
+sepia n =
+    FilterFunction ("sepia(" ++ String.fromFloat n ++ ")")
+
+
+{-| Rotate the hue of the element's colors by the given angle.
+A full rotation (360deg) returns to the original colors.
+-}
+hueRotate : Value (Value.AngleSupported {}) -> FilterFunction
+hueRotate v =
+    FilterFunction ("hue-rotate(" ++ Value.value v ++ ")")
+
+
+{-| Invert the colors of the element. 0.0 leaves unchanged, 1.0 fully
+inverts all colors.
+-}
+invert : Float -> FilterFunction
+invert n =
+    FilterFunction ("invert(" ++ String.fromFloat n ++ ")")
+
+
+{-| Adjust the opacity via filter. Named `filterOpacity` to avoid conflict
+with the `opacity` CSS property. 0.0 is fully transparent, 1.0 is opaque.
+-}
+filterOpacity : Float -> FilterFunction
+filterOpacity n =
+    FilterFunction ("opacity(" ++ String.fromFloat n ++ ")")
+
+
+{-| Apply a drop shadow with offset-x, offset-y, blur radius, and color.
+Unlike `box-shadow`, this respects the element's alpha channel and shape.
+-}
+dropShadow : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.ColorSupported {}) -> FilterFunction
+dropShadow ox oy bl clr =
+    FilterFunction ("drop-shadow(" ++ Value.value ox ++ " " ++ Value.value oy ++ " " ++ Value.value bl ++ " " ++ Value.value clr ++ ")")
+
+
+{-| Render a FilterFunction to its CSS string representation. -}
+filterToString : FilterFunction -> String
+filterToString (FilterFunction s) =
+    s
+
+
+{-| Set the `filter` property with a list of filter functions.
+Multiple filters are applied in order from first to last.
+-}
+filter : List FilterFunction -> Style
+filter fs =
+    Property "filter" (String.join " " (List.map filterToString fs))
+
+
+{-| Set the `backdrop-filter` property with a list of filter functions.
+Applies filter effects to the area behind the element rather than the
+element itself.
+-}
+backdropFilter : List FilterFunction -> Style
+backdropFilter fs =
+    Property "backdrop-filter" (String.join " " (List.map filterToString fs))

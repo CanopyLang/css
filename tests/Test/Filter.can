@@ -1,0 +1,93 @@
+module Test.Filter exposing (main)
+
+import Basics exposing (..)
+import Css exposing (styleToString)
+import Css.Filter exposing (..)
+import Css.Value exposing (px, em, deg, rgb, rgba)
+import Test exposing (Test, describe, test)
+import Expect
+
+
+main : Test
+main =
+    describe "Css.Filter"
+        [ filterFunctionTests
+        , filterPropertyTests
+        , backdropFilterTests
+        ]
+
+
+filterFunctionTests : Test
+filterFunctionTests =
+    describe "Filter functions"
+        [ test "blur renders correctly" <| \_ ->
+            Expect.equal (filterToString (blur (px 5))) "blur(5px)"
+        , test "brightness renders correctly" <| \_ ->
+            Expect.equal (filterToString (brightness 1.5)) "brightness(1.5)"
+        , test "contrast renders correctly" <| \_ ->
+            Expect.equal (filterToString (contrast 0.8)) "contrast(0.8)"
+        , test "grayscale renders correctly" <| \_ ->
+            Expect.equal (filterToString (grayscale 1)) "grayscale(1)"
+        , test "saturate renders correctly" <| \_ ->
+            Expect.equal (filterToString (saturate 2)) "saturate(2)"
+        , test "sepia renders correctly" <| \_ ->
+            Expect.equal (filterToString (sepia 0.5)) "sepia(0.5)"
+        , test "hueRotate renders correctly" <| \_ ->
+            Expect.equal (filterToString (hueRotate (deg 90))) "hue-rotate(90deg)"
+        , test "invert renders correctly" <| \_ ->
+            Expect.equal (filterToString (invert 1)) "invert(1)"
+        , test "filterOpacity renders correctly" <| \_ ->
+            Expect.equal (filterToString (filterOpacity 0.5)) "opacity(0.5)"
+        , test "dropShadow renders correctly" <| \_ ->
+            Expect.equal
+                (filterToString (dropShadow (px 4) (px 4) (px 8) (rgb 0 0 0)))
+                "drop-shadow(4px 4px 8px rgb(0, 0, 0))"
+        , test "dropShadow with rgba" <| \_ ->
+            Expect.equal
+                (filterToString (dropShadow (px 2) (px 2) (px 4) (rgba 0 0 0 0.5)))
+                "drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5))"
+        ]
+
+
+filterPropertyTests : Test
+filterPropertyTests =
+    describe "filter property"
+        [ test "single filter" <| \_ ->
+            Expect.equal
+                (styleToString (filter [ blur (px 5) ]))
+                "filter: blur(5px)"
+        , test "multiple filters" <| \_ ->
+            Expect.equal
+                (styleToString (filter [ blur (px 2), brightness 1.2, contrast 0.9 ]))
+                "filter: blur(2px) brightness(1.2) contrast(0.9)"
+        , test "empty filter list" <| \_ ->
+            Expect.equal
+                (styleToString (filter []))
+                "filter: "
+        , test "grayscale and sepia combined" <| \_ ->
+            Expect.equal
+                (styleToString (filter [ grayscale 0.5, sepia 0.3 ]))
+                "filter: grayscale(0.5) sepia(0.3)"
+        , test "complex filter chain" <| \_ ->
+            Expect.equal
+                (styleToString (filter [ blur (px 1), saturate 1.5, hueRotate (deg 180) ]))
+                "filter: blur(1px) saturate(1.5) hue-rotate(180deg)"
+        ]
+
+
+backdropFilterTests : Test
+backdropFilterTests =
+    describe "backdrop-filter property"
+        [ test "single backdrop filter" <| \_ ->
+            Expect.equal
+                (styleToString (backdropFilter [ blur (px 10) ]))
+                "backdrop-filter: blur(10px)"
+        , test "multiple backdrop filters" <| \_ ->
+            Expect.equal
+                (styleToString (backdropFilter [ blur (px 4), brightness 0.8 ]))
+                "backdrop-filter: blur(4px) brightness(0.8)"
+        , test "backdrop filter with opacity" <| \_ ->
+            Expect.equal
+                (styleToString (backdropFilter [ blur (px 8), filterOpacity 0.7 ]))
+                "backdrop-filter: blur(8px) opacity(0.7)"
+        ]

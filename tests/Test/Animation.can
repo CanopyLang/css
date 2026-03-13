@@ -13,6 +13,7 @@ main =
     describe "Css.Animation"
         [ keyframeTests
         , animationPropertyTests
+        , animationPlayStateTests
         ]
 
 
@@ -80,4 +81,14 @@ animationPropertyTests =
                     , fillMode = "forwards"
                     }))
                 "animation: fade 1s ease-in-out 0ms 1 normal forwards"
+        ]
+
+
+animationPlayStateTests : Test
+animationPlayStateTests =
+    describe "Animation play state"
+        [ test "animationPlayState running" <| \_ ->
+            Expect.equal (styleToString (animationPlayState "running")) "animation-play-state: running"
+        , test "animationPlayState paused" <| \_ ->
+            Expect.equal (styleToString (animationPlayState "paused")) "animation-play-state: paused"
         ]

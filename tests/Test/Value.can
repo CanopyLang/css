@@ -36,6 +36,17 @@ main =
         , gradientTests
         , calcTests
         , variableTests
+        , objectFitValueTests
+        , interactionKeywordTests
+        , viewportUnitTests
+        , containerQueryUnitTests
+        , lineHeightUnitTests
+        , modernColorTests
+        , listKeywordTests
+        , scrollKeywordTests
+        , backgroundBoxKeywordTests
+        , tableKeywordTests
+        , displayExtraKeywordTests
         ]
 
 
@@ -78,6 +89,10 @@ lengthTests =
             Expect.equal (value initial_) "initial"
         , test "unset renders correctly" <| \_ ->
             Expect.equal (value unset_) "unset"
+        , test "revert renders correctly" <| \_ ->
+            Expect.equal (value revert) "revert"
+        , test "revertLayer renders correctly" <| \_ ->
+            Expect.equal (value revertLayer) "revert-layer"
         ]
 
 
@@ -617,4 +632,154 @@ variableTests =
             Expect.equal (var "primary") "var(--primary)"
         , test "varWithDefault renders correctly" <| \_ ->
             Expect.equal (varWithDefault "primary" "#333") "var(--primary, #333)"
+        ]
+
+
+objectFitValueTests : Test
+objectFitValueTests =
+    describe "ObjectFit"
+        [ test "fill_" <| \_ ->
+            Expect.equal (value fill_) "fill"
+        , test "scaleDown" <| \_ ->
+            Expect.equal (value scaleDown) "scale-down"
+        , test "cover" <| \_ ->
+            Expect.equal (value cover) "cover"
+        , test "contain" <| \_ ->
+            Expect.equal (value contain) "contain"
+        ]
+
+
+interactionKeywordTests : Test
+interactionKeywordTests =
+    describe "Interaction keywords"
+        [ test "manipulation" <| \_ ->
+            Expect.equal (value manipulation) "manipulation"
+        , test "panX" <| \_ ->
+            Expect.equal (value panX) "pan-x"
+        , test "panY" <| \_ ->
+            Expect.equal (value panY) "pan-y"
+        , test "pinchZoom" <| \_ ->
+            Expect.equal (value pinchZoom) "pinch-zoom"
+        , test "horizontal" <| \_ ->
+            Expect.equal (value horizontal) "horizontal"
+        , test "vertical" <| \_ ->
+            Expect.equal (value vertical) "vertical"
+        , test "wavy" <| \_ ->
+            Expect.equal (value wavy) "wavy"
+        , test "manual" <| \_ ->
+            Expect.equal (value manual) "manual"
+        , test "smooth" <| \_ ->
+            Expect.equal (value smooth) "smooth"
+        , test "preserve3d" <| \_ ->
+            Expect.equal (value preserve3d) "preserve-3d"
+        , test "flat" <| \_ ->
+            Expect.equal (value flat) "flat"
+        ]
+
+
+viewportUnitTests : Test
+viewportUnitTests =
+    describe "Viewport units"
+        [ test "dvh" <| \_ ->
+            Expect.equal (value (dvh 100)) "100dvh"
+        , test "dvw" <| \_ ->
+            Expect.equal (value (dvw 50)) "50dvw"
+        , test "svh" <| \_ ->
+            Expect.equal (value (svh 100)) "100svh"
+        , test "svw" <| \_ ->
+            Expect.equal (value (svw 50)) "50svw"
+        , test "lvh" <| \_ ->
+            Expect.equal (value (lvh 100)) "100lvh"
+        , test "lvw" <| \_ ->
+            Expect.equal (value (lvw 50)) "50lvw"
+        ]
+
+
+containerQueryUnitTests : Test
+containerQueryUnitTests =
+    describe "Container query units"
+        [ test "cqi" <| \_ ->
+            Expect.equal (value (cqi 50)) "50cqi"
+        , test "cqw" <| \_ ->
+            Expect.equal (value (cqw 100)) "100cqw"
+        , test "cqb" <| \_ ->
+            Expect.equal (value (cqb 75)) "75cqb"
+        , test "cqh" <| \_ ->
+            Expect.equal (value (cqh 25)) "25cqh"
+        ]
+
+
+lineHeightUnitTests : Test
+lineHeightUnitTests =
+    describe "Line-height units"
+        [ test "lh_" <| \_ ->
+            Expect.equal (value (lh_ 1.5)) "1.5lh"
+        , test "rlh" <| \_ ->
+            Expect.equal (value (rlh 2)) "2rlh"
+        ]
+
+
+modernColorTests : Test
+modernColorTests =
+    describe "Modern color functions"
+        [ test "oklch" <| \_ ->
+            Expect.equal (value (oklch 0.7 0.15 180)) "oklch(0.7 0.15 180)"
+        , test "oklab" <| \_ ->
+            Expect.equal (value (oklab 0.5 0.1 -0.1)) "oklab(0.5 0.1 -0.1)"
+        , test "colorMix" <| \_ ->
+            Expect.equal (value (colorMix "srgb" (rgb 255 0 0) (rgb 0 0 255))) "color-mix(in srgb, rgb(255, 0, 0), rgb(0, 0, 255))"
+        ]
+
+
+listKeywordTests : Test
+listKeywordTests =
+    describe "List keywords"
+        [ test "disc" <| \_ ->
+            Expect.equal (value disc) "disc"
+        , test "circle_" <| \_ ->
+            Expect.equal (value circle_) "circle"
+        , test "square" <| \_ ->
+            Expect.equal (value square) "square"
+        , test "decimal" <| \_ ->
+            Expect.equal (value decimal) "decimal"
+        , test "insidePosition" <| \_ ->
+            Expect.equal (value insidePosition) "inside"
+        , test "outsidePosition" <| \_ ->
+            Expect.equal (value outsidePosition) "outside"
+        ]
+
+
+scrollKeywordTests : Test
+scrollKeywordTests =
+    describe "Scroll keywords"
+        [ test "mandatory" <| \_ ->
+            Expect.equal (value mandatory) "mandatory"
+        , test "proximity" <| \_ ->
+            Expect.equal (value proximity) "proximity"
+        ]
+
+
+backgroundBoxKeywordTests : Test
+backgroundBoxKeywordTests =
+    describe "Background box keywords"
+        [ test "paddingBox" <| \_ ->
+            Expect.equal (value paddingBox) "padding-box"
+        ]
+
+
+tableKeywordTests : Test
+tableKeywordTests =
+    describe "Table keywords"
+        [ test "separate" <| \_ ->
+            Expect.equal (value separate) "separate"
+        ]
+
+
+displayExtraKeywordTests : Test
+displayExtraKeywordTests =
+    describe "Display extra keywords"
+        [ test "flowRoot" <| \_ ->
+            Expect.equal (value flowRoot) "flow-root"
+        , test "listItem" <| \_ ->
+            Expect.equal (value listItem) "list-item"
         ]

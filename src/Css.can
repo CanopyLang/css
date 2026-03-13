@@ -19,7 +19,7 @@ module Css exposing
     , borderColor, borderWidth, borderStyle
     , outline, outlineNone, outlineOffset
     , color, backgroundColor
-    , fontFamily, fontFamilies, fontSize, fontWeight, fontStyle
+    , fontFamily, fontSize, fontWeight, fontStyle
     , lineHeight, letterSpacing, wordSpacing
     , textAlign, textDecoration, textTransform, textIndent
     , textOverflow, whiteSpace, wordBreak, overflowWrap, verticalAlign
@@ -47,11 +47,39 @@ module Css exposing
     , marginInline, marginBlock, paddingInline, paddingBlock
     , insetInline, insetBlock, borderInline, borderBlock
     , inlineSize, blockSize
+    , marginInlineStart, marginInlineEnd, marginBlockStart, marginBlockEnd
+    , paddingInlineStart, paddingInlineEnd, paddingBlockStart, paddingBlockEnd
+    , insetInlineStart, insetInlineEnd, insetBlockStart, insetBlockEnd
+    , minInlineSize, maxInlineSize, minBlockSize, maxBlockSize
+    , borderInlineStart, borderInlineEnd, borderBlockStart, borderBlockEnd
+    , objectFit, objectPosition, aspectRatio
+    , inset, inset2, inset4
+    , touchAction, resize, appearance, scrollBehavior
+    , accentColor, caretColor, willChange
+    , textDecorationColor, textDecorationStyle, textDecorationThickness
+    , textUnderlineOffset, hyphens, content_, backfaceVisibility
+    , transformStyle, perspectiveProperty, perspectiveOrigin
+    , lineClamp
+    , scrollSnapType, scrollSnapAlign
+    , overscrollBehavior, overscrollBehaviorX, overscrollBehaviorY
+    , scrollMargin, scrollMarginTop, scrollMarginRight, scrollMarginBottom, scrollMarginLeft
+    , scrollPadding, scrollPaddingTop, scrollPaddingRight, scrollPaddingBottom, scrollPaddingLeft
+    , backgroundClip, backgroundOrigin
+    , tableLayout, borderCollapse, borderSpacing
+    , listStyleType, listStylePosition, listStyle
+    , colorScheme
+    , empty, target, required_, optional_, valid_, invalid_
+    , placeholderShown, indeterminate, autofill, readOnly, readWrite
+    , anyLink, onlyChild, onlyOfType
+    , nthOfType, nthLastOfType
+    , not_, has_, is_, where_
+    , marker, backdrop_
     , batch, property, setVariable, variable
     , css, inlineStyle, styled
     , compile, toStylesheet, toStyleNode
     , styleToString
     , layer, layerOrder
+    , supports, fontFace
     )
 
 {-| Type-safe CSS in Canopy. Define stylesheets using phantom-typed functions
@@ -80,7 +108,7 @@ requires.
 @docs outline, outlineNone, outlineOffset
 
 # Typography
-@docs color, backgroundColor, fontFamily, fontFamilies, fontSize, fontWeight, fontStyle
+@docs color, backgroundColor, fontFamily, fontSize, fontWeight, fontStyle
 @docs lineHeight, letterSpacing, wordSpacing
 @docs textAlign, textDecoration, textTransform, textIndent
 @docs textOverflow, whiteSpace, wordBreak, overflowWrap, verticalAlign
@@ -126,6 +154,49 @@ requires.
 # Logical Properties
 @docs marginInline, marginBlock, paddingInline, paddingBlock
 @docs insetInline, insetBlock, borderInline, borderBlock, inlineSize, blockSize
+@docs marginInlineStart, marginInlineEnd, marginBlockStart, marginBlockEnd
+@docs paddingInlineStart, paddingInlineEnd, paddingBlockStart, paddingBlockEnd
+@docs insetInlineStart, insetInlineEnd, insetBlockStart, insetBlockEnd
+@docs minInlineSize, maxInlineSize, minBlockSize, maxBlockSize
+@docs borderInlineStart, borderInlineEnd, borderBlockStart, borderBlockEnd
+
+# Object Fit & Layout
+@docs objectFit, objectPosition, aspectRatio, inset, inset2, inset4
+
+# Interaction & Typography
+@docs touchAction, resize, appearance, scrollBehavior
+@docs accentColor, caretColor, willChange
+@docs textDecorationColor, textDecorationStyle, textDecorationThickness
+@docs textUnderlineOffset, hyphens, content_, backfaceVisibility
+@docs transformStyle, perspectiveProperty, perspectiveOrigin, lineClamp
+
+# Scroll
+@docs scrollSnapType, scrollSnapAlign
+@docs overscrollBehavior, overscrollBehaviorX, overscrollBehaviorY
+@docs scrollMargin, scrollMarginTop, scrollMarginRight, scrollMarginBottom, scrollMarginLeft
+@docs scrollPadding, scrollPaddingTop, scrollPaddingRight, scrollPaddingBottom, scrollPaddingLeft
+
+# Background
+@docs backgroundClip, backgroundOrigin
+
+# Table
+@docs tableLayout, borderCollapse, borderSpacing
+
+# List
+@docs listStyleType, listStylePosition, listStyle
+
+# Color
+@docs colorScheme
+
+# Additional Pseudo-classes
+@docs empty, target, required_, optional_, valid_, invalid_
+@docs placeholderShown, indeterminate, autofill, readOnly, readWrite
+@docs anyLink, onlyChild, onlyOfType
+@docs nthOfType, nthLastOfType
+@docs not_, has_, is_, where_
+
+# Additional Pseudo-elements
+@docs marker, backdrop_
 
 # Composition
 @docs batch, property, setVariable, variable
@@ -135,6 +206,9 @@ requires.
 
 # Cascade Layers
 @docs layer, layerOrder
+
+# At-Rules
+@docs supports, fontFace
 -}
 
 import Basics exposing (..)
@@ -179,6 +253,8 @@ type Rule
     | GlobalRule (List Style)
     | LayerRule String (List Rule)
     | LayerOrder (List String)
+    | SupportsRule String (List Rule)
+    | FontFaceRule (List Style)
 
 
 
@@ -534,11 +610,6 @@ fontFamily : List String -> Style
 fontFamily fonts =
     Property "font-family" (String.join ", " (List.map quoteFont fonts))
 
-
-{-| Set the font-family to a list of fonts with a generic fallback. -}
-fontFamilies : List String -> Style
-fontFamilies fonts =
-    Property "font-family" (String.join ", " (List.map quoteFont fonts))
 
 
 quoteFont : String -> String
@@ -1174,18 +1245,136 @@ insetBlock v =
     Property "inset-block" (Value.value v)
 
 
-{-| Set border-inline (inline-axis border). Uses raw string for the compound
-shorthand value.
--}
-borderInline : String -> Style
-borderInline v =
-    Property "border-inline" v
+{-| Set border-inline (inline-axis border) with typed width, style, and color. -}
+borderInline : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
+borderInline w s c =
+    Property "border-inline" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
 
 
-{-| Set border-block (block-axis border). -}
-borderBlock : String -> Style
-borderBlock v =
-    Property "border-block" v
+{-| Set border-block (block-axis border) with typed width, style, and color. -}
+borderBlock : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
+borderBlock w s c =
+    Property "border-block" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
+
+
+{-| Set margin-inline-start (start edge of inline-axis margin). -}
+marginInlineStart : Value.MarginValue -> Style
+marginInlineStart v =
+    Property "margin-inline-start" (Value.value v)
+
+
+{-| Set margin-inline-end (end edge of inline-axis margin). -}
+marginInlineEnd : Value.MarginValue -> Style
+marginInlineEnd v =
+    Property "margin-inline-end" (Value.value v)
+
+
+{-| Set margin-block-start (start edge of block-axis margin). -}
+marginBlockStart : Value.MarginValue -> Style
+marginBlockStart v =
+    Property "margin-block-start" (Value.value v)
+
+
+{-| Set margin-block-end (end edge of block-axis margin). -}
+marginBlockEnd : Value.MarginValue -> Style
+marginBlockEnd v =
+    Property "margin-block-end" (Value.value v)
+
+
+{-| Set padding-inline-start (start edge of inline-axis padding). -}
+paddingInlineStart : Value.PaddingValue -> Style
+paddingInlineStart v =
+    Property "padding-inline-start" (Value.value v)
+
+
+{-| Set padding-inline-end (end edge of inline-axis padding). -}
+paddingInlineEnd : Value.PaddingValue -> Style
+paddingInlineEnd v =
+    Property "padding-inline-end" (Value.value v)
+
+
+{-| Set padding-block-start (start edge of block-axis padding). -}
+paddingBlockStart : Value.PaddingValue -> Style
+paddingBlockStart v =
+    Property "padding-block-start" (Value.value v)
+
+
+{-| Set padding-block-end (end edge of block-axis padding). -}
+paddingBlockEnd : Value.PaddingValue -> Style
+paddingBlockEnd v =
+    Property "padding-block-end" (Value.value v)
+
+
+{-| Set inset-inline-start (start edge of inline-axis inset). -}
+insetInlineStart : Value.TopValue -> Style
+insetInlineStart v =
+    Property "inset-inline-start" (Value.value v)
+
+
+{-| Set inset-inline-end (end edge of inline-axis inset). -}
+insetInlineEnd : Value.TopValue -> Style
+insetInlineEnd v =
+    Property "inset-inline-end" (Value.value v)
+
+
+{-| Set inset-block-start (start edge of block-axis inset). -}
+insetBlockStart : Value.TopValue -> Style
+insetBlockStart v =
+    Property "inset-block-start" (Value.value v)
+
+
+{-| Set inset-block-end (end edge of block-axis inset). -}
+insetBlockEnd : Value.TopValue -> Style
+insetBlockEnd v =
+    Property "inset-block-end" (Value.value v)
+
+
+{-| Set min-inline-size (logical equivalent of min-width). -}
+minInlineSize : Value.WidthValue -> Style
+minInlineSize v =
+    Property "min-inline-size" (Value.value v)
+
+
+{-| Set max-inline-size (logical equivalent of max-width). -}
+maxInlineSize : Value.MaxWidthValue -> Style
+maxInlineSize v =
+    Property "max-inline-size" (Value.value v)
+
+
+{-| Set min-block-size (logical equivalent of min-height). -}
+minBlockSize : Value.WidthValue -> Style
+minBlockSize v =
+    Property "min-block-size" (Value.value v)
+
+
+{-| Set max-block-size (logical equivalent of max-height). -}
+maxBlockSize : Value.MaxWidthValue -> Style
+maxBlockSize v =
+    Property "max-block-size" (Value.value v)
+
+
+{-| Set border-inline-start with typed width, style, and color. -}
+borderInlineStart : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
+borderInlineStart w s c =
+    Property "border-inline-start" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
+
+
+{-| Set border-inline-end with typed width, style, and color. -}
+borderInlineEnd : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
+borderInlineEnd w s c =
+    Property "border-inline-end" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
+
+
+{-| Set border-block-start with typed width, style, and color. -}
+borderBlockStart : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
+borderBlockStart w s c =
+    Property "border-block-start" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
+
+
+{-| Set border-block-end with typed width, style, and color. -}
+borderBlockEnd : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
+borderBlockEnd w s c =
+    Property "border-block-end" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
 
 
 {-| Set inline-size (logical equivalent of width in horizontal writing). -}
@@ -1198,6 +1387,534 @@ inlineSize v =
 blockSize : Value.WidthValue -> Style
 blockSize v =
     Property "block-size" (Value.value v)
+
+
+
+-- OBJECT FIT & LAYOUT
+
+
+{-| Set object-fit to control how replaced elements (images, videos) are
+resized to fit their container. Accepts `fill_`, `contain`, `cover`,
+`none`, `scaleDown`.
+-}
+objectFit : Value.ObjectFitValue -> Style
+objectFit v =
+    Property "object-fit" (Value.value v)
+
+
+{-| Set object-position to control the alignment of a replaced element
+within its container. Accepts positional keywords and lengths.
+-}
+objectPosition : Value.BackgroundPositionValue -> Style
+objectPosition v =
+    Property "object-position" (Value.value v)
+
+
+{-| Set aspect-ratio to define a preferred aspect ratio for the element.
+Accepts `auto` and numeric values like `num 1.5` for 3:2 ratio.
+-}
+aspectRatio : Value.AspectRatioValue -> Style
+aspectRatio v =
+    Property "aspect-ratio" (Value.value v)
+
+
+{-| Set inset (shorthand for top, right, bottom, left) with a single value. -}
+inset : Value.TopValue -> Style
+inset v =
+    Property "inset" (Value.value v)
+
+
+{-| Set inset with separate vertical and horizontal values. -}
+inset2 : Value (Value.LengthSupported { auto_ : Value.Supported }) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Style
+inset2 tb lr =
+    Property "inset" (Value.value tb ++ " " ++ Value.value lr)
+
+
+{-| Set inset with individual top, right, bottom, left values. -}
+inset4 : Value (Value.LengthSupported { auto_ : Value.Supported }) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Style
+inset4 t r b l =
+    Property "inset" (Value.value t ++ " " ++ Value.value r ++ " " ++ Value.value b ++ " " ++ Value.value l)
+
+
+
+-- INTERACTION & TYPOGRAPHY
+
+
+{-| Set the touch-action property. Controls how touch gestures are handled
+by the browser. Accepts `auto`, `none`, `manipulation`, `panX`, `panY`,
+`pinchZoom`.
+-}
+touchAction : Value.TouchActionValue -> Style
+touchAction v =
+    Property "touch-action" (Value.value v)
+
+
+{-| Set the resize property. Controls whether an element is resizable.
+Accepts `none`, `both`, `horizontal`, `vertical`.
+-}
+resize : Value.ResizeValue -> Style
+resize v =
+    Property "resize" (Value.value v)
+
+
+{-| Set the appearance property. Controls native platform styling.
+Accepts `auto` and `none`.
+-}
+appearance : Value.AppearanceValue -> Style
+appearance v =
+    Property "appearance" (Value.value v)
+
+
+{-| Set the scroll-behavior property. Controls whether scrolling is
+instant or animated. Accepts `auto` and `smooth`.
+-}
+scrollBehavior : Value.ScrollBehaviorValue -> Style
+scrollBehavior v =
+    Property "scroll-behavior" (Value.value v)
+
+
+{-| Set the accent-color property. Sets the accent color for form controls
+like checkboxes, radio buttons, and range inputs.
+-}
+accentColor : Value.ColorValue -> Style
+accentColor v =
+    Property "accent-color" (Value.value v)
+
+
+{-| Set the caret-color property. Sets the color of the text insertion cursor. -}
+caretColor : Value.ColorValue -> Style
+caretColor v =
+    Property "caret-color" (Value.value v)
+
+
+{-| Set the will-change property. Hints to the browser which properties will
+change, allowing optimizations. Escape hatch — accepts a raw string like
+"transform" or "opacity".
+-}
+willChange : String -> Style
+willChange v =
+    Property "will-change" v
+
+
+{-| Set the text-decoration-color. -}
+textDecorationColor : Value.ColorValue -> Style
+textDecorationColor v =
+    Property "text-decoration-color" (Value.value v)
+
+
+{-| Set the text-decoration-style. Accepts `solid`, `dashed`, `dotted`,
+`double`, `wavy`.
+-}
+textDecorationStyle : Value.TextDecorationStyleValue -> Style
+textDecorationStyle v =
+    Property "text-decoration-style" (Value.value v)
+
+
+{-| Set the text-decoration-thickness. Accepts length values. -}
+textDecorationThickness : Value.PaddingValue -> Style
+textDecorationThickness v =
+    Property "text-decoration-thickness" (Value.value v)
+
+
+{-| Set the text-underline-offset. Controls the distance between a text
+decoration and the text it decorates. Accepts length values.
+-}
+textUnderlineOffset : Value.PaddingValue -> Style
+textUnderlineOffset v =
+    Property "text-underline-offset" (Value.value v)
+
+
+{-| Set the hyphens property. Controls how words are hyphenated when text
+wraps. Accepts `none`, `manual`, `auto`.
+-}
+hyphens : Value.HyphensValue -> Style
+hyphens v =
+    Property "hyphens" (Value.value v)
+
+
+{-| Set the content property with auto-quoting. The string argument is
+wrapped in quotes automatically: `content_ "hello"` emits `content: "hello"`.
+-}
+content_ : String -> Style
+content_ s =
+    Property "content" ("\"" ++ s ++ "\"")
+
+
+{-| Set the backface-visibility property. Controls whether the back face
+of an element is visible when facing the user. Accepts `visible` and `hidden`.
+-}
+backfaceVisibility : Value.BackfaceVisibilityValue -> Style
+backfaceVisibility v =
+    Property "backface-visibility" (Value.value v)
+
+
+{-| Set the transform-style property. Controls whether children of an element
+are positioned in 3D space or flattened. Accepts `preserve3d` and `flat`.
+-}
+transformStyle : Value.TransformStyleValue -> Style
+transformStyle v =
+    Property "transform-style" (Value.value v)
+
+
+{-| Set the perspective CSS property (distinct from the perspective()
+transform function). Accepts length values.
+-}
+perspectiveProperty : Value.PaddingValue -> Style
+perspectiveProperty v =
+    Property "perspective" (Value.value v)
+
+
+{-| Set the perspective-origin property. Controls the vanishing point for
+3D transforms. Accepts positional keywords and lengths.
+-}
+perspectiveOrigin : Value.TransformOriginValue -> Style
+perspectiveOrigin v =
+    Property "perspective-origin" (Value.value v)
+
+
+{-| Apply multi-line text truncation using the -webkit-line-clamp technique.
+Emits three properties: display: -webkit-box, -webkit-box-orient: vertical,
+and -webkit-line-clamp with the given line count.
+-}
+lineClamp : Int -> Style
+lineClamp n =
+    Batch
+        [ Property "display" "-webkit-box"
+        , Property "-webkit-box-orient" "vertical"
+        , Property "-webkit-line-clamp" (String.fromInt n)
+        ]
+
+
+
+-- SCROLL
+
+
+{-| Set the scroll-snap-type property. Controls the strictness of snap
+point enforcement. Accepts `none`, `mandatory`, `proximity`.
+-}
+scrollSnapType : Value.ScrollSnapTypeValue -> Style
+scrollSnapType v =
+    Property "scroll-snap-type" (Value.value v)
+
+
+{-| Set the scroll-snap-align property. Specifies where a snap point
+aligns within the element. Accepts `none`, `start`, `end_`, `center`.
+-}
+scrollSnapAlign : Value.ScrollSnapAlignValue -> Style
+scrollSnapAlign v =
+    Property "scroll-snap-align" (Value.value v)
+
+
+{-| Set overscroll-behavior for both axes. Controls what happens when
+scroll reaches the boundary. Accepts `auto`, `none`, and overscroll keywords.
+-}
+overscrollBehavior : Value.OverscrollBehaviorValue -> Style
+overscrollBehavior v =
+    Property "overscroll-behavior" (Value.value v)
+
+
+{-| Set overscroll-behavior-x (horizontal overscroll). -}
+overscrollBehaviorX : Value.OverscrollBehaviorValue -> Style
+overscrollBehaviorX v =
+    Property "overscroll-behavior-x" (Value.value v)
+
+
+{-| Set overscroll-behavior-y (vertical overscroll). -}
+overscrollBehaviorY : Value.OverscrollBehaviorValue -> Style
+overscrollBehaviorY v =
+    Property "overscroll-behavior-y" (Value.value v)
+
+
+{-| Set scroll-margin (all sides). -}
+scrollMargin : Value.PaddingValue -> Style
+scrollMargin v =
+    Property "scroll-margin" (Value.value v)
+
+
+{-| Set scroll-margin-top. -}
+scrollMarginTop : Value.PaddingValue -> Style
+scrollMarginTop v =
+    Property "scroll-margin-top" (Value.value v)
+
+
+{-| Set scroll-margin-right. -}
+scrollMarginRight : Value.PaddingValue -> Style
+scrollMarginRight v =
+    Property "scroll-margin-right" (Value.value v)
+
+
+{-| Set scroll-margin-bottom. -}
+scrollMarginBottom : Value.PaddingValue -> Style
+scrollMarginBottom v =
+    Property "scroll-margin-bottom" (Value.value v)
+
+
+{-| Set scroll-margin-left. -}
+scrollMarginLeft : Value.PaddingValue -> Style
+scrollMarginLeft v =
+    Property "scroll-margin-left" (Value.value v)
+
+
+{-| Set scroll-padding (all sides). -}
+scrollPadding : Value.PaddingValue -> Style
+scrollPadding v =
+    Property "scroll-padding" (Value.value v)
+
+
+{-| Set scroll-padding-top. -}
+scrollPaddingTop : Value.PaddingValue -> Style
+scrollPaddingTop v =
+    Property "scroll-padding-top" (Value.value v)
+
+
+{-| Set scroll-padding-right. -}
+scrollPaddingRight : Value.PaddingValue -> Style
+scrollPaddingRight v =
+    Property "scroll-padding-right" (Value.value v)
+
+
+{-| Set scroll-padding-bottom. -}
+scrollPaddingBottom : Value.PaddingValue -> Style
+scrollPaddingBottom v =
+    Property "scroll-padding-bottom" (Value.value v)
+
+
+{-| Set scroll-padding-left. -}
+scrollPaddingLeft : Value.PaddingValue -> Style
+scrollPaddingLeft v =
+    Property "scroll-padding-left" (Value.value v)
+
+
+
+-- BACKGROUND (additional)
+
+
+{-| Set background-clip to control the painting area of the background.
+Accepts `contentBox`, `paddingBox`, `borderBox`.
+-}
+backgroundClip : Value.BackgroundBoxValue -> Style
+backgroundClip v =
+    Property "background-clip" (Value.value v)
+
+
+{-| Set background-origin to control the positioning area of the background.
+Accepts `contentBox`, `paddingBox`, `borderBox`.
+-}
+backgroundOrigin : Value.BackgroundBoxValue -> Style
+backgroundOrigin v =
+    Property "background-origin" (Value.value v)
+
+
+
+-- TABLE
+
+
+{-| Set the table-layout property. Accepts `auto` and table-layout keywords. -}
+tableLayout : Value.TableLayoutValue -> Style
+tableLayout v =
+    Property "table-layout" (Value.value v)
+
+
+{-| Set the border-collapse property. Controls whether table borders are
+collapsed into a single border or separated. Accepts `collapse` and `separate`.
+-}
+borderCollapse : Value.BorderCollapseValue -> Style
+borderCollapse v =
+    Property "border-collapse" (Value.value v)
+
+
+{-| Set the border-spacing property. Sets the distance between borders of
+adjacent cells in a separated borders table.
+-}
+borderSpacing : Value.PaddingValue -> Style
+borderSpacing v =
+    Property "border-spacing" (Value.value v)
+
+
+
+-- LIST
+
+
+{-| Set the list-style-type property. Controls the marker of a list item.
+Accepts `disc`, `circle_`, `square`, `decimal`, `none`.
+-}
+listStyleType : Value.ListStyleTypeValue -> Style
+listStyleType v =
+    Property "list-style-type" (Value.value v)
+
+
+{-| Set the list-style-position property. Controls whether the list marker
+is inside or outside the content flow. Accepts `insidePosition`, `outsidePosition`.
+-}
+listStylePosition : Value.ListStylePositionValue -> Style
+listStylePosition v =
+    Property "list-style-position" (Value.value v)
+
+
+{-| Set the list-style shorthand. Escape hatch — accepts a raw string. -}
+listStyle : String -> Style
+listStyle v =
+    Property "list-style" v
+
+
+
+-- COLOR
+
+
+{-| Set the color-scheme property. Indicates which color schemes the element
+supports. Escape hatch — accepts a raw string like "light dark" or "normal".
+-}
+colorScheme : String -> Style
+colorScheme v =
+    Property "color-scheme" v
+
+
+
+-- ADDITIONAL PSEUDO-CLASSES
+
+
+{-| Apply styles on :empty (elements with no children). -}
+empty : List Style -> Style
+empty =
+    PseudoClass "empty"
+
+
+{-| Apply styles on :target (element targeted by a URL fragment). -}
+target : List Style -> Style
+target =
+    PseudoClass "target"
+
+
+{-| Apply styles on :required (form elements with the required attribute). -}
+required_ : List Style -> Style
+required_ =
+    PseudoClass "required"
+
+
+{-| Apply styles on :optional (form elements without the required attribute). -}
+optional_ : List Style -> Style
+optional_ =
+    PseudoClass "optional"
+
+
+{-| Apply styles on :valid (form elements whose value passes validation). -}
+valid_ : List Style -> Style
+valid_ =
+    PseudoClass "valid"
+
+
+{-| Apply styles on :invalid (form elements whose value fails validation). -}
+invalid_ : List Style -> Style
+invalid_ =
+    PseudoClass "invalid"
+
+
+{-| Apply styles on :placeholder-shown (input elements showing placeholder text). -}
+placeholderShown : List Style -> Style
+placeholderShown =
+    PseudoClass "placeholder-shown"
+
+
+{-| Apply styles on :indeterminate (checkboxes/radios in indeterminate state). -}
+indeterminate : List Style -> Style
+indeterminate =
+    PseudoClass "indeterminate"
+
+
+{-| Apply styles on :autofill (form fields auto-filled by the browser). -}
+autofill : List Style -> Style
+autofill =
+    PseudoClass "autofill"
+
+
+{-| Apply styles on :read-only (elements that are not editable by the user). -}
+readOnly : List Style -> Style
+readOnly =
+    PseudoClass "read-only"
+
+
+{-| Apply styles on :read-write (elements that are editable by the user). -}
+readWrite : List Style -> Style
+readWrite =
+    PseudoClass "read-write"
+
+
+{-| Apply styles on :any-link (elements that match :link or :visited). -}
+anyLink : List Style -> Style
+anyLink =
+    PseudoClass "any-link"
+
+
+{-| Apply styles on :only-child (elements that are the only child of their parent). -}
+onlyChild : List Style -> Style
+onlyChild =
+    PseudoClass "only-child"
+
+
+{-| Apply styles on :only-of-type (elements that are the only sibling of their type). -}
+onlyOfType : List Style -> Style
+onlyOfType =
+    PseudoClass "only-of-type"
+
+
+{-| Apply styles on :nth-of-type(n). Matches elements by position among
+siblings of the same type.
+-}
+nthOfType : String -> List Style -> Style
+nthOfType n =
+    PseudoClass ("nth-of-type(" ++ n ++ ")")
+
+
+{-| Apply styles on :nth-last-of-type(n). Like nthOfType but counting from the end. -}
+nthLastOfType : String -> List Style -> Style
+nthLastOfType n =
+    PseudoClass ("nth-last-of-type(" ++ n ++ ")")
+
+
+{-| Apply styles on :not(selector). Matches elements that do not match the
+given selector string.
+-}
+not_ : String -> List Style -> Style
+not_ sel =
+    PseudoClass ("not(" ++ sel ++ ")")
+
+
+{-| Apply styles on :has(selector). Matches elements that contain children
+matching the given selector string. The relational pseudo-class.
+-}
+has_ : String -> List Style -> Style
+has_ sel =
+    PseudoClass ("has(" ++ sel ++ ")")
+
+
+{-| Apply styles on :is(selector). Matches elements that match any of the
+selectors in the given selector list string.
+-}
+is_ : String -> List Style -> Style
+is_ sel =
+    PseudoClass ("is(" ++ sel ++ ")")
+
+
+{-| Apply styles on :where(selector). Like :is() but with zero specificity. -}
+where_ : String -> List Style -> Style
+where_ sel =
+    PseudoClass ("where(" ++ sel ++ ")")
+
+
+
+-- ADDITIONAL PSEUDO-ELEMENTS
+
+
+{-| Apply styles to ::marker (the marker box of a list item). -}
+marker : List Style -> Style
+marker =
+    PseudoElement "marker"
+
+
+{-| Apply styles to ::backdrop (the backdrop behind a fullscreen/dialog element). -}
+backdrop_ : List Style -> Style
+backdrop_ =
+    PseudoElement "backdrop"
 
 
 
@@ -1301,11 +2018,11 @@ compileStyleNode parentSuffix s =
 
         MediaQuery query inner ->
             List.map (\( suffix, decls ) -> ( "@media " ++ query ++ suffix, decls ))
-                (compileStyleTreeRaw "" inner)
+                (compileStyleTreeRaw parentSuffix inner)
 
         ContainerQuery condition inner ->
             List.map (\( suffix, decls ) -> ( "@container " ++ condition ++ suffix, decls ))
-                (compileStyleTreeRaw "" inner)
+                (compileStyleTreeRaw parentSuffix inner)
 
         Nested selector inner ->
             compileStyleTreeRaw (parentSuffix ++ " " ++ selector) inner
@@ -1394,7 +2111,7 @@ ruleToString : Rule -> String
 ruleToString rule =
     case rule of
         Rule selector styles ->
-            selector ++ " {\n" ++ stylesToDeclarations "  " "" styles ++ "}"
+            selector ++ " {\n" ++ stylesToDeclarations "  " selector styles ++ "}"
 
         MediaRule query rules ->
             "@media " ++ query ++ " {\n" ++ String.join "\n" (List.map (\r -> indentRule "  " r) rules) ++ "\n}"
@@ -1403,7 +2120,7 @@ ruleToString rule =
             "@keyframes " ++ name ++ " {\n" ++ String.join "\n" (List.map keyframeBlockToString blocks) ++ "\n}"
 
         GlobalRule styles ->
-            "* {\n" ++ stylesToDeclarations "  " "" styles ++ "}"
+            "* {\n" ++ stylesToDeclarations "  " "*" styles ++ "}"
 
         LayerRule name rules ->
             "@layer " ++ name ++ " {\n" ++ String.join "\n" (List.map (\r -> indentRule "  " r) rules) ++ "\n}"
@@ -1411,12 +2128,18 @@ ruleToString rule =
         LayerOrder names ->
             "@layer " ++ String.join ", " names ++ ";"
 
+        SupportsRule condition rules ->
+            "@supports " ++ condition ++ " {\n" ++ String.join "\n" (List.map (\r -> indentRule "  " r) rules) ++ "\n}"
+
+        FontFaceRule styles ->
+            "@font-face {\n" ++ stylesToDeclarations "  " "" styles ++ "}"
+
 
 indentRule : String -> Rule -> String
 indentRule indent rule =
     case rule of
         Rule selector styles ->
-            indent ++ selector ++ " {\n" ++ stylesToDeclarations (indent ++ "  ") "" styles ++ indent ++ "}"
+            indent ++ selector ++ " {\n" ++ stylesToDeclarations (indent ++ "  ") selector styles ++ indent ++ "}"
 
         MediaRule query rules ->
             indent ++ "@media " ++ query ++ " {\n" ++ String.join "\n" (List.map (\r -> indentRule (indent ++ "  ") r) rules) ++ "\n" ++ indent ++ "}"
@@ -1425,13 +2148,19 @@ indentRule indent rule =
             indent ++ "@keyframes " ++ name ++ " {\n" ++ String.join "\n" (List.map keyframeBlockToString blocks) ++ "\n" ++ indent ++ "}"
 
         GlobalRule styles ->
-            indent ++ "* {\n" ++ stylesToDeclarations (indent ++ "  ") "" styles ++ indent ++ "}"
+            indent ++ "* {\n" ++ stylesToDeclarations (indent ++ "  ") "*" styles ++ indent ++ "}"
 
         LayerRule name rules ->
             indent ++ "@layer " ++ name ++ " {\n" ++ String.join "\n" (List.map (\r -> indentRule (indent ++ "  ") r) rules) ++ "\n" ++ indent ++ "}"
 
         LayerOrder names ->
             indent ++ "@layer " ++ String.join ", " names ++ ";"
+
+        SupportsRule condition rules ->
+            indent ++ "@supports " ++ condition ++ " {\n" ++ String.join "\n" (List.map (\r -> indentRule (indent ++ "  ") r) rules) ++ "\n" ++ indent ++ "}"
+
+        FontFaceRule styles ->
+            indent ++ "@font-face {\n" ++ stylesToDeclarations (indent ++ "  ") "" styles ++ indent ++ "}"
 
 
 stylesToDeclarations : String -> String -> List Style -> String
@@ -1443,10 +2172,10 @@ stylesToDeclarations indent selector styles =
                     acc ++ indent ++ key ++ ": " ++ val ++ ";\n"
 
                 PseudoClass name inner ->
-                    acc ++ selector ++ ":" ++ name ++ " {\n" ++ stylesToDeclarations (indent ++ "  ") selector inner ++ "}\n"
+                    acc ++ indent ++ selector ++ ":" ++ name ++ " {\n" ++ stylesToDeclarations (indent ++ "  ") (selector ++ ":" ++ name) inner ++ indent ++ "}\n"
 
                 PseudoElement name inner ->
-                    acc ++ selector ++ "::" ++ name ++ " {\n" ++ stylesToDeclarations (indent ++ "  ") selector inner ++ "}\n"
+                    acc ++ indent ++ selector ++ "::" ++ name ++ " {\n" ++ stylesToDeclarations (indent ++ "  ") (selector ++ "::" ++ name) inner ++ indent ++ "}\n"
 
                 MediaQuery query inner ->
                     acc ++ "@media " ++ query ++ " {\n" ++ stylesToDeclarations (indent ++ "  ") selector inner ++ "}\n"
@@ -1502,6 +2231,23 @@ Emits `@layer name1, name2, ...;` which establishes priority order.
 layerOrder : List String -> Rule
 layerOrder =
     LayerOrder
+
+
+{-| Create a `@supports` feature query rule. The condition string is the
+raw CSS supports condition (e.g. `"(display: grid)"`), and the rules are
+applied only when the browser supports the queried feature.
+-}
+supports : String -> List Rule -> Rule
+supports =
+    SupportsRule
+
+
+{-| Create a `@font-face` declaration. The styles list should contain
+font descriptor properties like font-family, src, font-weight, etc.
+-}
+fontFace : List Style -> Rule
+fontFace =
+    FontFaceRule
 
 
 {-| Render a single style to its CSS string representation for testing. -}
