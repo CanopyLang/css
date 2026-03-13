@@ -47,6 +47,19 @@ main =
         , backgroundBoxKeywordTests
         , tableKeywordTests
         , displayExtraKeywordTests
+        , mathFunctionTests
+        , gradientExtensionTests
+        , animationTypeTests
+        , colorFunctionTests
+        , imageFunctionTests
+        , envFunctionTests
+        , mathFunctionFixTests
+        , blendModeKeywordTests
+        , columnKeywordTests
+        , writingModeKeywordTests
+        , containmentKeywordTests
+        , maskKeywordTests
+        , textWrapKeywordTests
         ]
 
 
@@ -727,7 +740,7 @@ modernColorTests =
         , test "oklab" <| \_ ->
             Expect.equal (value (oklab 0.5 0.1 -0.1)) "oklab(0.5 0.1 -0.1)"
         , test "colorMix" <| \_ ->
-            Expect.equal (value (colorMix "srgb" (rgb 255 0 0) (rgb 0 0 255))) "color-mix(in srgb, rgb(255, 0, 0), rgb(0, 0, 255))"
+            Expect.equal (value (colorMix Srgb (rgb 255 0 0) (rgb 0 0 255))) "color-mix(in srgb, rgb(255, 0, 0), rgb(0, 0, 255))"
         ]
 
 
@@ -782,4 +795,328 @@ displayExtraKeywordTests =
             Expect.equal (value flowRoot) "flow-root"
         , test "listItem" <| \_ ->
             Expect.equal (value listItem) "list-item"
+        ]
+
+
+mathFunctionTests : Test
+mathFunctionTests =
+    describe "Math functions"
+        [ test "cssMin" <| \_ ->
+            Expect.equal (value (cssMin (px 100) (pct 50))) "min(100px, 50%)"
+        , test "cssMax" <| \_ ->
+            Expect.equal (value (cssMax (px 100) (pct 50))) "max(100px, 50%)"
+        , test "clamp_" <| \_ ->
+            Expect.equal (value (clamp_ (px 10) (pct 50) (px 200))) "clamp(10px, 50%, 200px)"
+        , test "round_" <| \_ ->
+            Expect.equal (value (round_ (px 15) (px 10))) "round(15px, 10px)"
+        , test "cssMod" <| \_ ->
+            Expect.equal (value (cssMod (px 18) (px 5))) "mod(18px, 5px)"
+        , test "cssRem" <| \_ ->
+            Expect.equal (value (cssRem (px 18) (px 5))) "rem(18px, 5px)"
+        , test "abs_" <| \_ ->
+            Expect.equal (value (abs_ (px 10))) "abs(10px)"
+        , test "sign_" <| \_ ->
+            Expect.equal (value (sign_ (px 10))) "sign(10px)"
+        , test "sin_" <| \_ ->
+            Expect.equal (value (sin_ (deg 45))) "sin(45deg)"
+        , test "cos_" <| \_ ->
+            Expect.equal (value (cos_ (deg 90))) "cos(90deg)"
+        , test "tan_" <| \_ ->
+            Expect.equal (value (tan_ (deg 45))) "tan(45deg)"
+        , test "asin_" <| \_ ->
+            Expect.equal (value (asin_ (num 0.5))) "asin(0.5)"
+        , test "acos_" <| \_ ->
+            Expect.equal (value (acos_ (num 0.5))) "acos(0.5)"
+        , test "atan_" <| \_ ->
+            Expect.equal (value (atan_ (num 1))) "atan(1)"
+        , test "atan2_" <| \_ ->
+            Expect.equal (value (atan2_ (px 10) (px 20))) "atan2(10px, 20px)"
+        , test "exp_" <| \_ ->
+            Expect.equal (value (exp_ (num 1))) "exp(1)"
+        , test "log_" <| \_ ->
+            Expect.equal (value (log_ (num 10))) "log(10)"
+        , test "pow_" <| \_ ->
+            Expect.equal (value (pow_ (num 2) (num 3))) "pow(2, 3)"
+        , test "sqrt_" <| \_ ->
+            Expect.equal (value (sqrt_ (num 16))) "sqrt(16)"
+        , test "hypot_" <| \_ ->
+            Expect.equal (value (hypot_ (px 3) (px 4))) "hypot(3px, 4px)"
+        ]
+
+
+gradientExtensionTests : Test
+gradientExtensionTests =
+    describe "Gradient extensions"
+        [ test "conicGradient" <| \_ ->
+            let
+                g =
+                    conicGradient (deg 0)
+                        [ stop (rgb 255 0 0)
+                        , stop (rgb 0 0 255)
+                        ]
+            in
+            Expect.equal (gradientToString g) "conic-gradient(from 0deg, rgb(255, 0, 0), rgb(0, 0, 255))"
+        , test "repeatingLinearGradient" <| \_ ->
+            let
+                g =
+                    repeatingLinearGradient (deg 45)
+                        [ stopAt (rgb 255 0 0) (px 0)
+                        , stopAt (rgb 0 0 255) (px 20)
+                        ]
+            in
+            Expect.equal (gradientToString g) "repeating-linear-gradient(45deg, rgb(255, 0, 0) 0px, rgb(0, 0, 255) 20px)"
+        , test "repeatingRadialGradient" <| \_ ->
+            let
+                g =
+                    repeatingRadialGradient
+                        [ stop (rgb 255 255 0)
+                        , stopAt (rgb 0 128 0) (px 50)
+                        ]
+            in
+            Expect.equal (gradientToString g) "repeating-radial-gradient(rgb(255, 255, 0), rgb(0, 128, 0) 50px)"
+        , test "repeatingConicGradient" <| \_ ->
+            let
+                g =
+                    repeatingConicGradient (deg 0)
+                        [ stop (rgb 255 0 0)
+                        , stop (rgb 0 255 0)
+                        ]
+            in
+            Expect.equal (gradientToString g) "repeating-conic-gradient(from 0deg, rgb(255, 0, 0), rgb(0, 255, 0))"
+        ]
+
+
+animationTypeTests : Test
+animationTypeTests =
+    describe "Animation type keywords"
+        [ test "normalDirection" <| \_ ->
+            Expect.equal (value normalDirection) "normal"
+        , test "reverseDirection" <| \_ ->
+            Expect.equal (value reverseDirection) "reverse"
+        , test "alternate" <| \_ ->
+            Expect.equal (value alternate) "alternate"
+        , test "alternateReverse" <| \_ ->
+            Expect.equal (value alternateReverse) "alternate-reverse"
+        , test "fillNone" <| \_ ->
+            Expect.equal (value fillNone) "none"
+        , test "forwards" <| \_ ->
+            Expect.equal (value forwards) "forwards"
+        , test "backwards" <| \_ ->
+            Expect.equal (value backwards) "backwards"
+        , test "fillBoth" <| \_ ->
+            Expect.equal (value fillBoth) "both"
+        , test "running" <| \_ ->
+            Expect.equal (value running) "running"
+        , test "paused" <| \_ ->
+            Expect.equal (value paused) "paused"
+        , test "infinite_" <| \_ ->
+            Expect.equal (value infinite_) "infinite"
+        , test "iterationCount" <| \_ ->
+            Expect.equal (value (iterationCount 3)) "3"
+        ]
+
+
+colorFunctionTests : Test
+colorFunctionTests =
+    describe "Color functions"
+        [ test "hwb" <| \_ ->
+            Expect.equal (value (hwb 180 0.1 0.2)) "hwb(180 10% 20%)"
+        , test "hwba" <| \_ ->
+            Expect.equal (value (hwba 180 0.1 0.2 0.5)) "hwb(180 10% 20% / 0.5)"
+        , test "lab" <| \_ ->
+            Expect.equal (value (lab 50 20 -30)) "lab(50 20 -30)"
+        , test "lch" <| \_ ->
+            Expect.equal (value (lch 50 100 270)) "lch(50 100 270)"
+        , test "colorContrast" <| \_ ->
+            Expect.equal (value (colorContrast (rgb 0 0 0) [ rgb 255 255 255, rgb 128 128 128 ])) "color-contrast(rgb(0, 0, 0) vs rgb(255, 255, 255), rgb(128, 128, 128))"
+        , test "colorMixPercent" <| \_ ->
+            Expect.equal (value (colorMixPercent Srgb (rgb 255 0 0) 70 (rgb 0 0 255) 30)) "color-mix(in srgb, rgb(255, 0, 0) 70%, rgb(0, 0, 255) 30%)"
+        , test "colorSpaceToString Srgb" <| \_ ->
+            Expect.equal (colorSpaceToString Srgb) "srgb"
+        , test "colorSpaceToString SrgbLinear" <| \_ ->
+            Expect.equal (colorSpaceToString SrgbLinear) "srgb-linear"
+        , test "colorSpaceToString LabSpace" <| \_ ->
+            Expect.equal (colorSpaceToString LabSpace) "lab"
+        , test "colorSpaceToString LchSpace" <| \_ ->
+            Expect.equal (colorSpaceToString LchSpace) "lch"
+        , test "colorSpaceToString OklchSpace" <| \_ ->
+            Expect.equal (colorSpaceToString OklchSpace) "oklch"
+        , test "colorSpaceToString OklabSpace" <| \_ ->
+            Expect.equal (colorSpaceToString OklabSpace) "oklab"
+        , test "colorSpaceToString HslSpace" <| \_ ->
+            Expect.equal (colorSpaceToString HslSpace) "hsl"
+        , test "colorSpaceToString HwbSpace" <| \_ ->
+            Expect.equal (colorSpaceToString HwbSpace) "hwb"
+        ]
+
+
+imageFunctionTests : Test
+imageFunctionTests =
+    describe "Image functions"
+        [ test "imageSet" <| \_ ->
+            Expect.equal
+                (imageSet
+                    [ { url = "photo.png", resolution = "1x" }
+                    , { url = "photo-2x.png", resolution = "2x" }
+                    ]
+                )
+                "image-set(url(\"photo.png\") 1x, url(\"photo-2x.png\") 2x)"
+        , test "crossFade" <| \_ ->
+            Expect.equal (crossFade 0.5 "a.png" "b.png") "cross-fade(50% url(a.png), url(b.png))"
+        ]
+
+
+envFunctionTests : Test
+envFunctionTests =
+    describe "Env functions"
+        [ test "env" <| \_ ->
+            Expect.equal (value (env "safe-area-inset-top")) "env(safe-area-inset-top)"
+        , test "envWithFallback" <| \_ ->
+            Expect.equal (value (envWithFallback "safe-area-inset-top" (px 20))) "env(safe-area-inset-top, 20px)"
+        ]
+
+
+mathFunctionFixTests : Test
+mathFunctionFixTests =
+    describe "Math function fixes"
+        [ test "roundNearest" <| \_ ->
+            Expect.equal (value (roundNearest (px 15) (px 10))) "round(nearest, 15px, 10px)"
+        , test "roundUp" <| \_ ->
+            Expect.equal (value (roundUp (px 15) (px 10))) "round(up, 15px, 10px)"
+        , test "roundDown" <| \_ ->
+            Expect.equal (value (roundDown (px 15) (px 10))) "round(down, 15px, 10px)"
+        , test "roundToZero" <| \_ ->
+            Expect.equal (value (roundToZero (px 15) (px 10))) "round(to-zero, 15px, 10px)"
+        , test "logBase_" <| \_ ->
+            Expect.equal (value (logBase_ (num 100) (num 10))) "log(100, 10)"
+        ]
+
+
+blendModeKeywordTests : Test
+blendModeKeywordTests =
+    describe "Blend mode keywords"
+        [ test "multiply" <| \_ ->
+            Expect.equal (value multiply) "multiply"
+        , test "screen_" <| \_ ->
+            Expect.equal (value screen_) "screen"
+        , test "overlay_" <| \_ ->
+            Expect.equal (value overlay_) "overlay"
+        , test "darken" <| \_ ->
+            Expect.equal (value darken) "darken"
+        , test "lighten" <| \_ ->
+            Expect.equal (value lighten) "lighten"
+        , test "colorDodge" <| \_ ->
+            Expect.equal (value colorDodge) "color-dodge"
+        , test "colorBurn" <| \_ ->
+            Expect.equal (value colorBurn) "color-burn"
+        , test "hardLight" <| \_ ->
+            Expect.equal (value hardLight) "hard-light"
+        , test "softLight" <| \_ ->
+            Expect.equal (value softLight) "soft-light"
+        , test "difference" <| \_ ->
+            Expect.equal (value difference) "difference"
+        , test "exclusion" <| \_ ->
+            Expect.equal (value exclusion) "exclusion"
+        , test "hueBlend" <| \_ ->
+            Expect.equal (value hueBlend) "hue"
+        , test "saturationBlend" <| \_ ->
+            Expect.equal (value saturationBlend) "saturation"
+        , test "colorBlend" <| \_ ->
+            Expect.equal (value colorBlend) "color"
+        , test "luminosity" <| \_ ->
+            Expect.equal (value luminosity) "luminosity"
+        ]
+
+
+columnKeywordTests : Test
+columnKeywordTests =
+    describe "Column keywords"
+        [ test "balance" <| \_ ->
+            Expect.equal (value balance) "balance"
+        , test "balanceAll" <| \_ ->
+            Expect.equal (value balanceAll) "balance-all"
+        , test "spanAll" <| \_ ->
+            Expect.equal (value spanAll) "all"
+        ]
+
+
+writingModeKeywordTests : Test
+writingModeKeywordTests =
+    describe "Writing mode keywords"
+        [ test "horizontalTb" <| \_ ->
+            Expect.equal (value horizontalTb) "horizontal-tb"
+        , test "verticalRl" <| \_ ->
+            Expect.equal (value verticalRl) "vertical-rl"
+        , test "verticalLr" <| \_ ->
+            Expect.equal (value verticalLr) "vertical-lr"
+        , test "sidewaysRl" <| \_ ->
+            Expect.equal (value sidewaysRl) "sideways-rl"
+        , test "sidewaysLr" <| \_ ->
+            Expect.equal (value sidewaysLr) "sideways-lr"
+        , test "ltr" <| \_ ->
+            Expect.equal (value ltr) "ltr"
+        , test "rtl" <| \_ ->
+            Expect.equal (value rtl) "rtl"
+        , test "mixed" <| \_ ->
+            Expect.equal (value mixed) "mixed"
+        , test "upright" <| \_ ->
+            Expect.equal (value upright) "upright"
+        , test "sideways" <| \_ ->
+            Expect.equal (value sideways) "sideways"
+        ]
+
+
+containmentKeywordTests : Test
+containmentKeywordTests =
+    describe "Containment keywords"
+        [ test "strict" <| \_ ->
+            Expect.equal (value strict) "strict"
+        , test "containContent" <| \_ ->
+            Expect.equal (value containContent) "content"
+        , test "containSize" <| \_ ->
+            Expect.equal (value containSize) "size"
+        , test "containLayout" <| \_ ->
+            Expect.equal (value containLayout) "layout"
+        , test "containStyle" <| \_ ->
+            Expect.equal (value containStyle) "style"
+        , test "containPaint" <| \_ ->
+            Expect.equal (value containPaint) "paint"
+        , test "containInlineSize" <| \_ ->
+            Expect.equal (value containInlineSize) "inline-size"
+        , test "isolate" <| \_ ->
+            Expect.equal (value isolate) "isolate"
+        ]
+
+
+maskKeywordTests : Test
+maskKeywordTests =
+    describe "Mask keywords"
+        [ test "add_" <| \_ ->
+            Expect.equal (value add_) "add"
+        , test "subtract" <| \_ ->
+            Expect.equal (value subtract) "subtract"
+        , test "intersect" <| \_ ->
+            Expect.equal (value intersect) "intersect"
+        , test "exclude" <| \_ ->
+            Expect.equal (value exclude) "exclude"
+        , test "alpha" <| \_ ->
+            Expect.equal (value alpha) "alpha"
+        , test "luminanceMode" <| \_ ->
+            Expect.equal (value luminanceMode) "luminance"
+        , test "matchSource" <| \_ ->
+            Expect.equal (value matchSource) "match-source"
+        ]
+
+
+textWrapKeywordTests : Test
+textWrapKeywordTests =
+    describe "Text wrap keywords"
+        [ test "balanceWrap" <| \_ ->
+            Expect.equal (value balanceWrap) "balance"
+        , test "prettyWrap" <| \_ ->
+            Expect.equal (value prettyWrap) "pretty"
+        , test "stableWrap" <| \_ ->
+            Expect.equal (value stableWrap) "stable"
+        , test "wrapText" <| \_ ->
+            Expect.equal (value wrapText) "wrap"
         ]

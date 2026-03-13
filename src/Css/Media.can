@@ -4,11 +4,16 @@ module Css.Media exposing
     , ColorScheme(..)
     , MediaHover(..)
     , MediaPointer(..)
+    , ContrastPreference(..)
+    , ForcedColorsMode(..)
+    , ColorGamutRange(..)
     , MediaType(..)
     , withMedia, withMediaQuery
     , minWidth, maxWidth, minHeight, maxHeight
     , atMinWidth, atMaxWidth
     , onPrint, prefersDark, prefersLight, prefersReducedMotion
+    , prefersMoreContrast, prefersLessContrast
+    , forcedColorsActive
     , portrait, landscape
     , mediaOr, mediaNot
     , mediaFeatureToString, mediaTypeToString
@@ -18,12 +23,14 @@ module Css.Media exposing
 
 # Types
 @docs MediaFeature, MediaOrientation, ColorScheme, MediaHover, MediaPointer, MediaType
+@docs ContrastPreference, ForcedColorsMode, ColorGamutRange
 
 # Media Queries
 @docs withMedia, withMediaQuery
 @docs minWidth, maxWidth, minHeight, maxHeight
 @docs atMinWidth, atMaxWidth, onPrint
 @docs prefersDark, prefersLight, prefersReducedMotion
+@docs prefersMoreContrast, prefersLessContrast, forcedColorsActive
 @docs portrait, landscape
 
 # Rendering
@@ -55,6 +62,9 @@ type MediaFeature
     | MaxResolution Float
     | Hover MediaHover
     | Pointer MediaPointer
+    | PrefersContrast ContrastPreference
+    | ForcedColors ForcedColorsMode
+    | ColorGamut ColorGamutRange
 
 
 {-| Screen orientation values. -}
@@ -80,6 +90,26 @@ type MediaPointer
     = FinePointer
     | CoarsePointer
     | NoPointer
+
+
+{-| Contrast preference values. -}
+type ContrastPreference
+    = MoreContrast
+    | LessContrast
+    | CustomContrast
+
+
+{-| Forced colors mode values. -}
+type ForcedColorsMode
+    = ForcedColorsActive
+    | ForcedColorsNone
+
+
+{-| Color gamut range values. -}
+type ColorGamutRange
+    = SrgbGamut
+    | P3Gamut
+    | Rec2020Gamut
 
 
 {-| A media type. -}
@@ -126,6 +156,15 @@ mediaFeatureToString feature =
         Pointer p ->
             pointerToString p
 
+        PrefersContrast pref ->
+            contrastToString pref
+
+        ForcedColors mode ->
+            forcedColorsToString mode
+
+        ColorGamut gamut ->
+            colorGamutToString gamut
+
 
 orientationToString : MediaOrientation -> String
 orientationToString orient =
@@ -168,6 +207,42 @@ pointerToString p =
 
         NoPointer ->
             "(pointer: none)"
+
+
+contrastToString : ContrastPreference -> String
+contrastToString pref =
+    case pref of
+        MoreContrast ->
+            "(prefers-contrast: more)"
+
+        LessContrast ->
+            "(prefers-contrast: less)"
+
+        CustomContrast ->
+            "(prefers-contrast: custom)"
+
+
+forcedColorsToString : ForcedColorsMode -> String
+forcedColorsToString mode =
+    case mode of
+        ForcedColorsActive ->
+            "(forced-colors: active)"
+
+        ForcedColorsNone ->
+            "(forced-colors: none)"
+
+
+colorGamutToString : ColorGamutRange -> String
+colorGamutToString gamut =
+    case gamut of
+        SrgbGamut ->
+            "(color-gamut: srgb)"
+
+        P3Gamut ->
+            "(color-gamut: p3)"
+
+        Rec2020Gamut ->
+            "(color-gamut: rec2020)"
 
 
 {-| Render a MediaType to its CSS string representation. -}
@@ -291,3 +366,21 @@ with `not`, producing `@media not query { ... }`.
 mediaNot : String -> List Style -> Style
 mediaNot query styles =
     MediaQuery ("not " ++ query) styles
+
+
+{-| Apply styles only when the user prefers more contrast. -}
+prefersMoreContrast : List Style -> Style
+prefersMoreContrast styles =
+    MediaQuery "(prefers-contrast: more)" styles
+
+
+{-| Apply styles only when the user prefers less contrast. -}
+prefersLessContrast : List Style -> Style
+prefersLessContrast styles =
+    MediaQuery "(prefers-contrast: less)" styles
+
+
+{-| Apply styles only when forced colors mode is active. -}
+forcedColorsActive : List Style -> Style
+forcedColorsActive styles =
+    MediaQuery "(forced-colors: active)" styles

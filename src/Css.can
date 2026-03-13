@@ -74,12 +74,22 @@ module Css exposing
     , nthOfType, nthLastOfType
     , not_, has_, is_, where_
     , marker, backdrop_
-    , batch, property, setVariable, variable
+    , batch, property, setVariable, setTypedVariable, variable
     , css, inlineStyle, styled
     , compile, toStylesheet, toStyleNode
     , styleToString
     , layer, layerOrder
     , supports, fontFace
+    , scope, propertyRule
+    , clipPath, clipPathUrl, clipPathWithBox, shapeOutside
+    , columnCount, columnWidth, columns, columnRule, columnRuleColor, columnRuleStyle, columnRuleWidth, columnFill, columnSpan
+    , maskImage, maskSize, maskPosition, maskRepeat, maskOrigin, maskClip, maskComposite, maskMode
+    , mixBlendMode, backgroundBlendMode
+    , writingMode, textDirection, textOrientation
+    , contain, contentVisibility, isolation
+    , placeItems, placeContent, placeSelf, justifyItems, justifySelf
+    , textWrap
+    , shapeMargin, shapeImageThreshold
     )
 
 {-| Type-safe CSS in Canopy. Define stylesheets using phantom-typed functions
@@ -199,7 +209,7 @@ requires.
 @docs marker, backdrop_
 
 # Composition
-@docs batch, property, setVariable, variable
+@docs batch, property, setVariable, setTypedVariable, variable
 
 # Integration
 @docs css, inlineStyle, styled, compile, toStylesheet, toStyleNode, styleToString
@@ -208,10 +218,41 @@ requires.
 @docs layer, layerOrder
 
 # At-Rules
-@docs supports, fontFace
+@docs supports, fontFace, scope, propertyRule
+
+# Shapes
+@docs clipPath, shapeOutside
+@docs clipPathUrl, clipPathWithBox
+
+# Columns
+@docs columnCount, columnWidth, columns, columnRule
+@docs columnRuleColor, columnRuleStyle, columnRuleWidth, columnFill, columnSpan
+
+# Mask
+@docs maskImage, maskSize, maskPosition, maskRepeat, maskOrigin, maskClip
+@docs maskComposite, maskMode
+
+# Blend Modes
+@docs mixBlendMode, backgroundBlendMode
+
+# Writing Modes
+@docs writingMode, textDirection, textOrientation
+
+# Containment
+@docs contain, contentVisibility, isolation
+
+# Place Properties
+@docs placeItems, placeContent, placeSelf, justifyItems, justifySelf
+
+# Text Wrap
+@docs textWrap
+
+# Shape Properties
+@docs shapeMargin, shapeImageThreshold
 -}
 
 import Basics exposing (..)
+import Css.Shape as Shape exposing (ShapeValue)
 import Css.Value as Value exposing (Value)
 import Html
 import Html.Attributes
@@ -255,6 +296,8 @@ type Rule
     | LayerOrder (List String)
     | SupportsRule String (List Rule)
     | FontFaceRule (List Style)
+    | ScopeRule String String (List Rule)
+    | PropertyRule { name : String, syntax : String, inherits : Bool, initialValue : String }
 
 
 
@@ -634,6 +677,9 @@ isGenericFamily name =
         || name == "ui-sans-serif"
         || name == "ui-monospace"
         || name == "ui-rounded"
+        || name == "emoji"
+        || name == "math"
+        || name == "fangsong"
 
 
 {-| Set the font-size. Accepts lengths and keyword sizes (xxSmall through xxLarge). -}
@@ -1941,6 +1987,14 @@ setVariable name val =
     Property ("--" ++ name) val
 
 
+{-| Define a CSS custom property using a phantom-typed value. Accepts any
+typed value, allowing you to set variables with compile-time checked values.
+-}
+setTypedVariable : String -> Value a -> Style
+setTypedVariable name val =
+    Property ("--" ++ name) (Value.value val)
+
+
 {-| Reference a CSS variable as a property value. -}
 variable : String -> String -> Style
 variable prop name =
@@ -2134,6 +2188,12 @@ ruleToString rule =
         FontFaceRule styles ->
             "@font-face {\n" ++ stylesToDeclarations "  " "" styles ++ "}"
 
+        ScopeRule from_ to_ rules ->
+            "@scope (" ++ from_ ++ ") to (" ++ to_ ++ ") {\n" ++ String.join "\n" (List.map (\r -> indentRule "  " r) rules) ++ "\n}"
+
+        PropertyRule config ->
+            "@property --" ++ config.name ++ " {\n  syntax: \"" ++ config.syntax ++ "\";\n  inherits: " ++ boolToString config.inherits ++ ";\n  initial-value: " ++ config.initialValue ++ ";\n}"
+
 
 indentRule : String -> Rule -> String
 indentRule indent rule =
@@ -2161,6 +2221,12 @@ indentRule indent rule =
 
         FontFaceRule styles ->
             indent ++ "@font-face {\n" ++ stylesToDeclarations (indent ++ "  ") "" styles ++ indent ++ "}"
+
+        ScopeRule from_ to_ rules ->
+            indent ++ "@scope (" ++ from_ ++ ") to (" ++ to_ ++ ") {\n" ++ String.join "\n" (List.map (\r -> indentRule (indent ++ "  ") r) rules) ++ "\n" ++ indent ++ "}"
+
+        PropertyRule config ->
+            indent ++ "@property --" ++ config.name ++ " {\n" ++ indent ++ "  syntax: \"" ++ config.syntax ++ "\";\n" ++ indent ++ "  inherits: " ++ boolToString config.inherits ++ ";\n" ++ indent ++ "  initial-value: " ++ config.initialValue ++ ";\n" ++ indent ++ "}"
 
 
 stylesToDeclarations : String -> String -> List Style -> String
@@ -2248,6 +2314,291 @@ font descriptor properties like font-family, src, font-weight, etc.
 fontFace : List Style -> Rule
 fontFace =
     FontFaceRule
+
+
+{-| Create a `@scope` rule. Scopes the contained rules to elements matching
+the `from` selector, excluding descendants matching the `to` selector.
+Emits `@scope (from) to (to) { ... }`.
+-}
+scope : String -> String -> List Rule -> Rule
+scope =
+    ScopeRule
+
+
+{-| Create a `@property` rule for registering custom CSS properties.
+Specifies the syntax, inheritance behavior, and initial value.
+Emits `@property --name { syntax: "..."; inherits: ...; initial-value: ...; }`.
+-}
+propertyRule : { name : String, syntax : String, inherits : Bool, initialValue : String } -> Rule
+propertyRule =
+    PropertyRule
+
+
+{-| Set the clip-path property using a shape value. -}
+clipPath : ShapeValue -> Style
+clipPath shape =
+    Property "clip-path" (Shape.shapeToString shape)
+
+
+{-| Set the shape-outside property using a shape value.
+Defines the shape around which inline content wraps.
+-}
+shapeOutside : ShapeValue -> Style
+shapeOutside shape =
+    Property "shape-outside" (Shape.shapeToString shape)
+
+
+{-| Set the clip-path property using a URL reference (e.g., an SVG clipPath element).
+Renders as `clip-path: url(#id)`.
+-}
+clipPathUrl : String -> Style
+clipPathUrl url =
+    Property "clip-path" ("url(" ++ url ++ ")")
+
+
+{-| Set the clip-path property using a shape value with a geometry box.
+Renders as `clip-path: shape box`, e.g., `clip-path: circle(50%) margin-box`.
+-}
+clipPathWithBox : ShapeValue -> String -> Style
+clipPathWithBox shape box =
+    Property "clip-path" (Shape.shapeToString shape ++ " " ++ box)
+
+
+
+-- COLUMNS
+
+
+{-| Set the column-count property. Accepts integers and auto. -}
+columnCount : Value.ColumnCountValue -> Style
+columnCount v =
+    Property "column-count" (Value.value v)
+
+
+{-| Set the column-width property. Accepts lengths and auto. -}
+columnWidth : Value.ColumnWidthValue -> Style
+columnWidth v =
+    Property "column-width" (Value.value v)
+
+
+{-| Set the columns shorthand property. Accepts a raw string for flexibility. -}
+columns : String -> Style
+columns v =
+    Property "columns" v
+
+
+{-| Set the column-rule shorthand property combining width, style, and color. -}
+columnRule : Value (Value.LengthSupported {}) -> Value.BorderStyleValue -> Value.ColorValue -> Style
+columnRule w s c =
+    Property "column-rule" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
+
+
+{-| Set the column-rule-color property. -}
+columnRuleColor : Value.ColorValue -> Style
+columnRuleColor v =
+    Property "column-rule-color" (Value.value v)
+
+
+{-| Set the column-rule-style property. -}
+columnRuleStyle : Value.BorderStyleValue -> Style
+columnRuleStyle v =
+    Property "column-rule-style" (Value.value v)
+
+
+{-| Set the column-rule-width property. -}
+columnRuleWidth : Value.BorderWidthValue -> Style
+columnRuleWidth v =
+    Property "column-rule-width" (Value.value v)
+
+
+{-| Set the column-fill property. Accepts balance, balance-all, and auto. -}
+columnFill : Value.ColumnFillValue -> Style
+columnFill v =
+    Property "column-fill" (Value.value v)
+
+
+{-| Set the column-span property. Accepts none and all. -}
+columnSpan : Value.ColumnSpanValue -> Style
+columnSpan v =
+    Property "column-span" (Value.value v)
+
+
+
+-- MASK
+
+
+{-| Set the mask-image property. Accepts a URL string. -}
+maskImage : String -> Style
+maskImage url =
+    Property "mask-image" ("url(" ++ url ++ ")")
+
+
+{-| Set the mask-size property. -}
+maskSize : Value.BackgroundSizeValue -> Style
+maskSize v =
+    Property "mask-size" (Value.value v)
+
+
+{-| Set the mask-position property. -}
+maskPosition : Value.BackgroundPositionValue -> Style
+maskPosition v =
+    Property "mask-position" (Value.value v)
+
+
+{-| Set the mask-repeat property. -}
+maskRepeat : Value.BackgroundRepeatValue -> Style
+maskRepeat v =
+    Property "mask-repeat" (Value.value v)
+
+
+{-| Set the mask-origin property. -}
+maskOrigin : Value.BackgroundBoxValue -> Style
+maskOrigin v =
+    Property "mask-origin" (Value.value v)
+
+
+{-| Set the mask-clip property. -}
+maskClip : Value.BackgroundBoxValue -> Style
+maskClip v =
+    Property "mask-clip" (Value.value v)
+
+
+{-| Set the mask-composite property. Accepts add, subtract, intersect, exclude. -}
+maskComposite : Value.MaskCompositeValue -> Style
+maskComposite v =
+    Property "mask-composite" (Value.value v)
+
+
+{-| Set the mask-mode property. Accepts alpha, luminance, match-source. -}
+maskMode : Value.MaskModeValue -> Style
+maskMode v =
+    Property "mask-mode" (Value.value v)
+
+
+
+-- BLEND MODES
+
+
+{-| Set the mix-blend-mode property. Controls how an element blends with its backdrop. -}
+mixBlendMode : Value.BlendModeValue -> Style
+mixBlendMode v =
+    Property "mix-blend-mode" (Value.value v)
+
+
+{-| Set the background-blend-mode property. Controls how background layers blend. -}
+backgroundBlendMode : Value.BlendModeValue -> Style
+backgroundBlendMode v =
+    Property "background-blend-mode" (Value.value v)
+
+
+
+-- WRITING MODES
+
+
+{-| Set the writing-mode property. Controls the direction of text flow. -}
+writingMode : Value.WritingModeValue -> Style
+writingMode v =
+    Property "writing-mode" (Value.value v)
+
+
+{-| Set the CSS direction property. Controls inline base direction (ltr/rtl).
+Named textDirection to avoid conflict with Canopy's direction type.
+-}
+textDirection : Value.DirectionValue -> Style
+textDirection v =
+    Property "direction" (Value.value v)
+
+
+{-| Set the text-orientation property. Controls orientation of text in vertical writing modes. -}
+textOrientation : Value.TextOrientationValue -> Style
+textOrientation v =
+    Property "text-orientation" (Value.value v)
+
+
+
+-- CONTAINMENT
+
+
+{-| Set the contain property. Controls CSS containment on the element. -}
+contain : Value.ContainValue -> Style
+contain v =
+    Property "contain" (Value.value v)
+
+
+{-| Set the content-visibility property. Controls whether content is rendered. -}
+contentVisibility : Value.ContentVisibilityValue -> Style
+contentVisibility v =
+    Property "content-visibility" (Value.value v)
+
+
+{-| Set the isolation property. Controls whether a new stacking context is created. -}
+isolation : Value.IsolationValue -> Style
+isolation v =
+    Property "isolation" (Value.value v)
+
+
+
+-- PLACE PROPERTIES
+
+
+{-| Set the place-items shorthand (align-items / justify-items). -}
+placeItems : Value.AlignmentValue -> Value.AlignmentValue -> Style
+placeItems align justify =
+    Property "place-items" (Value.value align ++ " " ++ Value.value justify)
+
+
+{-| Set the place-content shorthand (align-content / justify-content). -}
+placeContent : Value.AlignmentValue -> Value.AlignmentValue -> Style
+placeContent align justify =
+    Property "place-content" (Value.value align ++ " " ++ Value.value justify)
+
+
+{-| Set the place-self shorthand (align-self / justify-self). -}
+placeSelf : Value.AlignSelfValue -> Value.AlignSelfValue -> Style
+placeSelf align justify =
+    Property "place-self" (Value.value align ++ " " ++ Value.value justify)
+
+
+{-| Set the justify-items property. Aligns items along the inline axis. -}
+justifyItems : Value.AlignmentValue -> Style
+justifyItems v =
+    Property "justify-items" (Value.value v)
+
+
+{-| Set the justify-self property. Aligns a single item along the inline axis. -}
+justifySelf : Value.AlignSelfValue -> Style
+justifySelf v =
+    Property "justify-self" (Value.value v)
+
+
+
+-- TEXT WRAP
+
+
+{-| Set the text-wrap property. Controls how text wraps inside an element. -}
+textWrap : Value.TextWrapValue -> Style
+textWrap v =
+    Property "text-wrap" (Value.value v)
+
+
+
+-- SHAPE PROPERTIES
+
+
+{-| Set the shape-margin property. Defines margin around a shape-outside. -}
+shapeMargin : Value (Value.LengthSupported {}) -> Style
+shapeMargin v =
+    Property "shape-margin" (Value.value v)
+
+
+{-| Set the shape-image-threshold property. Defines the alpha threshold for shape extraction. -}
+shapeImageThreshold : Value.OpacityValue -> Style
+shapeImageThreshold v =
+    Property "shape-image-threshold" (Value.value v)
+
+
+boolToString : Bool -> String
+boolToString b =
+    if b then "true" else "false"
 
 
 {-| Render a single style to its CSS string representation for testing. -}

@@ -27,6 +27,14 @@ module Css.Value exposing
     , BackgroundBoxValue
     , TableLayoutValue, BorderCollapseValue
     , ListStyleTypeValue, ListStylePositionValue
+    , AnimationDirectionValue, AnimationFillModeValue
+    , AnimationPlayStateValue, IterationCountValue
+    , BlendModeValue
+    , ColumnCountValue, ColumnWidthValue, ColumnFillValue, ColumnSpanValue
+    , WritingModeValue, DirectionValue, TextOrientationValue
+    , ContainValue, ContentVisibilityValue, IsolationValue
+    , MaskCompositeValue, MaskModeValue
+    , TextWrapValue
     , manipulation, panX, panY, pinchZoom
     , horizontal, vertical
     , wavy, manual, smooth
@@ -41,6 +49,9 @@ module Css.Value exposing
     , cqi, cqw, cqb, cqh
     , lh_, rlh
     , oklch, oklab, colorMix
+    , ColorSpace(..), colorSpaceToString
+    , hwb, hwba, lab, lch
+    , colorContrast, colorMixPercent
     , px, em, rem, pct, vh, vw, vmin, vmax, ch, ex, pt, cm, mm
     , zero, auto, none, normal_
     , inherit_, initial_, unset_, revert, revertLayer
@@ -81,9 +92,33 @@ module Css.Value exposing
     , skewX, skewY, perspective, matrix, transformToString
     , Shadow, shadow, simpleShadow, shadowToString
     , Gradient(..), ColorStop
-    , linearGradient, radialGradient, stop, stopAt, gradientToString
+    , linearGradient, radialGradient
+    , conicGradient, repeatingLinearGradient, repeatingRadialGradient, repeatingConicGradient
+    , stop, stopAt, gradientToString
     , CalcOp(..), calc, calcMul, calcDiv
+    , cssMin, cssMax, clamp_, round_, cssMod, cssRem
+    , abs_, sign_, sin_, cos_, tan_, asin_, acos_, atan_, atan2_
+    , exp_, log_, logBase_, pow_, sqrt_, hypot_
+    , roundNearest, roundUp, roundDown, roundToZero
+    , normalDirection, reverseDirection, alternate, alternateReverse
+    , fillNone, forwards, backwards, fillBoth
+    , running, paused
+    , infinite_, iterationCount
+    , imageSet, crossFade
+    , env, envWithFallback
     , var, varValue, varWithDefault
+    , multiply, screen_, overlay_, darken, lighten
+    , colorDodge, colorBurn, hardLight, softLight
+    , difference, exclusion, hueBlend, saturationBlend, colorBlend, luminosity
+    , balance, balanceAll, spanAll
+    , horizontalTb, verticalRl, verticalLr, sidewaysRl, sidewaysLr
+    , ltr, rtl
+    , mixed, upright, sideways
+    , strict, containContent, containSize, containLayout, containStyle, containPaint, containInlineSize
+    , isolate
+    , add_, subtract, intersect, exclude
+    , alpha, luminanceMode, matchSource
+    , balanceWrap, prettyWrap, stableWrap, wrapText
     )
 
 {-| Phantom-typed CSS values for compile-time type safety.
@@ -170,7 +205,59 @@ overhead. All formatting happens eagerly in the constructor.
 @docs lh_, rlh
 
 # Modern Color Functions
-@docs oklch, oklab, colorMix
+@docs oklch, oklab, colorMix, ColorSpace, colorSpaceToString
+@docs hwb, hwba, lab, lch, colorContrast, colorMixPercent
+
+# Animation Type Aliases
+@docs AnimationDirectionValue, AnimationFillModeValue
+@docs AnimationPlayStateValue, IterationCountValue
+
+# Animation Keywords
+@docs normalDirection, reverseDirection, alternate, alternateReverse
+@docs fillNone, forwards, backwards, fillBoth
+@docs running, paused, infinite_, iterationCount
+
+# Math Functions
+@docs cssMin, cssMax, clamp_, round_, cssMod, cssRem
+@docs abs_, sign_, sin_, cos_, tan_, asin_, acos_, atan_, atan2_
+@docs exp_, log_, logBase_, pow_, sqrt_, hypot_
+@docs roundNearest, roundUp, roundDown, roundToZero
+
+# Blend Mode Type Aliases & Keywords
+@docs BlendModeValue
+@docs multiply, screen_, overlay_, darken, lighten
+@docs colorDodge, colorBurn, hardLight, softLight
+@docs difference, exclusion, hueBlend, saturationBlend, colorBlend, luminosity
+
+# Column Type Aliases & Keywords
+@docs ColumnCountValue, ColumnWidthValue, ColumnFillValue, ColumnSpanValue
+@docs balance, balanceAll, spanAll
+
+# Writing Mode Type Aliases & Keywords
+@docs WritingModeValue, DirectionValue, TextOrientationValue
+@docs horizontalTb, verticalRl, verticalLr, sidewaysRl, sidewaysLr
+@docs ltr, rtl
+@docs mixed, upright, sideways
+
+# Containment Type Aliases & Keywords
+@docs ContainValue, ContentVisibilityValue, IsolationValue
+@docs strict, containContent, containSize, containLayout, containStyle, containPaint, containInlineSize
+@docs isolate
+
+# Mask Type Aliases & Keywords
+@docs MaskCompositeValue, MaskModeValue
+@docs add_, subtract, intersect, exclude
+@docs alpha, luminanceMode, matchSource
+
+# Text Wrap Type Aliases & Keywords
+@docs TextWrapValue
+@docs balanceWrap, prettyWrap, stableWrap, wrapText
+
+# Image Functions
+@docs imageSet, crossFade
+
+# Environment Functions
+@docs env, envWithFallback
 
 # Length
 @docs px, em, rem, pct, vh, vw, vmin, vmax, ch, ex, pt, cm, mm, zero
@@ -254,13 +341,21 @@ overhead. All formatting happens eagerly in the constructor.
 @docs Shadow, shadow, simpleShadow, shadowToString
 
 # Gradient
-@docs Gradient, ColorStop, linearGradient, radialGradient, stop, stopAt, gradientToString
+@docs Gradient, ColorStop, linearGradient, radialGradient
+@docs conicGradient, repeatingLinearGradient, repeatingRadialGradient, repeatingConicGradient
+@docs stop, stopAt, gradientToString
 
 # Calc
 @docs CalcOp, calc, calcMul, calcDiv
 
 # CSS Variables
 @docs var, varValue, varWithDefault
+
+# Image Functions
+@docs imageSet, crossFade
+
+# Environment Functions
+@docs env, envWithFallback
 -}
 
 import Basics exposing (..)
@@ -713,6 +808,115 @@ type alias ListStyleTypeValue =
 {-| Value type for list-style-position property. Accepts inside/outside keywords. -}
 type alias ListStylePositionValue =
     BaseValue { listStylePosition_ : Supported }
+
+
+{-| Value type for animation-direction property. Accepts direction keywords. -}
+type alias AnimationDirectionValue =
+    BaseValue { animationDirection_ : Supported }
+
+
+{-| Value type for animation-fill-mode property. Accepts fill mode keywords. -}
+type alias AnimationFillModeValue =
+    BaseValue { animationFillMode_ : Supported }
+
+
+{-| Value type for animation-play-state property. Accepts running/paused. -}
+type alias AnimationPlayStateValue =
+    BaseValue { animationPlayState_ : Supported }
+
+
+{-| Value type for animation-iteration-count. Accepts infinite, numeric values, and calc. -}
+type alias IterationCountValue =
+    BaseValue { iterationCount_ : Supported, num_ : Supported, zero_ : Supported, calc_ : Supported }
+
+
+
+-- BLEND MODE
+
+
+{-| Value type for mix-blend-mode and background-blend-mode properties. -}
+type alias BlendModeValue =
+    BaseValue { blendMode_ : Supported, normal_ : Supported }
+
+
+-- COLUMN PROPERTIES
+
+
+{-| Value type for column-count property. Accepts integers and auto. -}
+type alias ColumnCountValue =
+    BaseValue (IntSupported { auto_ : Supported })
+
+
+{-| Value type for column-width property. Accepts lengths and auto. -}
+type alias ColumnWidthValue =
+    BaseValue (LengthSupported { auto_ : Supported })
+
+
+{-| Value type for column-fill property. Accepts balance and auto. -}
+type alias ColumnFillValue =
+    BaseValue { columnFill_ : Supported, auto_ : Supported }
+
+
+{-| Value type for column-span property. Accepts none and all. -}
+type alias ColumnSpanValue =
+    BaseValue { none_ : Supported, columnSpan_ : Supported }
+
+
+-- WRITING MODE
+
+
+{-| Value type for writing-mode property. -}
+type alias WritingModeValue =
+    BaseValue { writingMode_ : Supported }
+
+
+{-| Value type for direction property. -}
+type alias DirectionValue =
+    BaseValue { direction_ : Supported }
+
+
+{-| Value type for text-orientation property. -}
+type alias TextOrientationValue =
+    BaseValue { textOrientation_ : Supported }
+
+
+-- CONTAINMENT
+
+
+{-| Value type for contain property. Accepts strict, content, size, layout, style, paint, and none/normal. -}
+type alias ContainValue =
+    BaseValue { contain_ : Supported, none_ : Supported, normal_ : Supported }
+
+
+{-| Value type for content-visibility property. Accepts visible, hidden, and auto. -}
+type alias ContentVisibilityValue =
+    BaseValue { visible_ : Supported, hidden_ : Supported, auto_ : Supported }
+
+
+{-| Value type for isolation property. Accepts auto and isolate. -}
+type alias IsolationValue =
+    BaseValue { auto_ : Supported, isolation_ : Supported }
+
+
+-- MASK PROPERTIES
+
+
+{-| Value type for mask-composite property. -}
+type alias MaskCompositeValue =
+    BaseValue { maskComposite_ : Supported }
+
+
+{-| Value type for mask-mode property. -}
+type alias MaskModeValue =
+    BaseValue { maskMode_ : Supported }
+
+
+-- TEXT WRAP
+
+
+{-| Value type for text-wrap property. Accepts balance, pretty, stable, wrap, and nowrap. -}
+type alias TextWrapValue =
+    BaseValue { textWrap_ : Supported, nowrap_ : Supported }
 
 
 
@@ -1950,6 +2154,10 @@ shadowToString s =
 type Gradient
     = LinearGradient String (List ColorStop)
     | RadialGradient (List ColorStop)
+    | ConicGradient String (List ColorStop)
+    | RepeatingLinearGradient String (List ColorStop)
+    | RepeatingRadialGradient (List ColorStop)
+    | RepeatingConicGradient String (List ColorStop)
 
 
 {-| A color stop within a gradient. Stores pre-rendered strings. -}
@@ -1969,6 +2177,30 @@ linearGradient a stops =
 radialGradient : List ColorStop -> Gradient
 radialGradient stops =
     RadialGradient stops
+
+
+{-| Create a conic gradient at a given angle with color stops. -}
+conicGradient : Value (AngleSupported {}) -> List ColorStop -> Gradient
+conicGradient a stops =
+    ConicGradient (value a) stops
+
+
+{-| Create a repeating linear gradient at a given angle with color stops. -}
+repeatingLinearGradient : Value (AngleSupported {}) -> List ColorStop -> Gradient
+repeatingLinearGradient a stops =
+    RepeatingLinearGradient (value a) stops
+
+
+{-| Create a repeating radial gradient with color stops. -}
+repeatingRadialGradient : List ColorStop -> Gradient
+repeatingRadialGradient stops =
+    RepeatingRadialGradient stops
+
+
+{-| Create a repeating conic gradient at a given angle with color stops. -}
+repeatingConicGradient : Value (AngleSupported {}) -> List ColorStop -> Gradient
+repeatingConicGradient a stops =
+    RepeatingConicGradient (value a) stops
 
 
 {-| Create a color stop at a natural position. -}
@@ -1992,6 +2224,18 @@ gradientToString g =
 
         RadialGradient stops ->
             "radial-gradient(" ++ colorStopsToString stops ++ ")"
+
+        ConicGradient angleStr stops ->
+            "conic-gradient(from " ++ angleStr ++ ", " ++ colorStopsToString stops ++ ")"
+
+        RepeatingLinearGradient angleStr stops ->
+            "repeating-linear-gradient(" ++ angleStr ++ ", " ++ colorStopsToString stops ++ ")"
+
+        RepeatingRadialGradient stops ->
+            "repeating-radial-gradient(" ++ colorStopsToString stops ++ ")"
+
+        RepeatingConicGradient angleStr stops ->
+            "repeating-conic-gradient(from " ++ angleStr ++ ", " ++ colorStopsToString stops ++ ")"
 
 
 colorStopsToString : List ColorStop -> String
@@ -2046,6 +2290,164 @@ calcMul a n =
 calcDiv : Value { a | calc_ : Supported } -> Float -> Value { a | calc_ : Supported }
 calcDiv a n =
     Value ("calc(" ++ value a ++ " / " ++ String.fromFloat n ++ ")")
+
+
+
+-- MATH FUNCTIONS
+
+
+{-| CSS min() function. Returns the smallest of two values. -}
+cssMin : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+cssMin a b =
+    Value ("min(" ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS max() function. Returns the largest of two values. -}
+cssMax : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+cssMax a b =
+    Value ("max(" ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS clamp() function. Clamps a value between a minimum and maximum.
+Renders as `clamp(min, preferred, max)`.
+-}
+clamp_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+clamp_ min preferred max =
+    Value ("clamp(" ++ value min ++ ", " ++ value preferred ++ ", " ++ value max ++ ")")
+
+
+{-| CSS round() function. Rounds a value to the nearest multiple of another. -}
+round_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+round_ a b =
+    Value ("round(" ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS round(nearest, ...) function. Rounds to nearest multiple. -}
+roundNearest : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+roundNearest a b =
+    Value ("round(nearest, " ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS round(up, ...) function. Rounds up to next multiple. -}
+roundUp : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+roundUp a b =
+    Value ("round(up, " ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS round(down, ...) function. Rounds down to previous multiple. -}
+roundDown : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+roundDown a b =
+    Value ("round(down, " ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS round(to-zero, ...) function. Rounds toward zero. -}
+roundToZero : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+roundToZero a b =
+    Value ("round(to-zero, " ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS mod() function. Returns the modulus of two values. -}
+cssMod : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+cssMod a b =
+    Value ("mod(" ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS rem() function. Returns the remainder of dividing two values. -}
+cssRem : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+cssRem a b =
+    Value ("rem(" ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS abs() function. Returns the absolute value. -}
+abs_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+abs_ a =
+    Value ("abs(" ++ value a ++ ")")
+
+
+{-| CSS sign() function. Returns -1, 0, or 1 indicating the sign. -}
+sign_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+sign_ a =
+    Value ("sign(" ++ value a ++ ")")
+
+
+{-| CSS sin() trigonometric function. -}
+sin_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+sin_ a =
+    Value ("sin(" ++ value a ++ ")")
+
+
+{-| CSS cos() trigonometric function. -}
+cos_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+cos_ a =
+    Value ("cos(" ++ value a ++ ")")
+
+
+{-| CSS tan() trigonometric function. -}
+tan_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+tan_ a =
+    Value ("tan(" ++ value a ++ ")")
+
+
+{-| CSS asin() inverse trigonometric function. -}
+asin_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+asin_ a =
+    Value ("asin(" ++ value a ++ ")")
+
+
+{-| CSS acos() inverse trigonometric function. -}
+acos_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+acos_ a =
+    Value ("acos(" ++ value a ++ ")")
+
+
+{-| CSS atan() inverse trigonometric function. -}
+atan_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+atan_ a =
+    Value ("atan(" ++ value a ++ ")")
+
+
+{-| CSS atan2() function. Returns the angle between the positive x-axis and the
+point given by the two values.
+-}
+atan2_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+atan2_ a b =
+    Value ("atan2(" ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS exp() exponential function. -}
+exp_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+exp_ a =
+    Value ("exp(" ++ value a ++ ")")
+
+
+{-| CSS log() logarithmic function. -}
+log_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+log_ a =
+    Value ("log(" ++ value a ++ ")")
+
+
+{-| CSS log() with base parameter. Computes logarithm with the given base. -}
+logBase_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+logBase_ a b =
+    Value ("log(" ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS pow() power function. Raises the first value to the power of the second. -}
+pow_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+pow_ a b =
+    Value ("pow(" ++ value a ++ ", " ++ value b ++ ")")
+
+
+{-| CSS sqrt() square root function. -}
+sqrt_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+sqrt_ a =
+    Value ("sqrt(" ++ value a ++ ")")
+
+
+{-| CSS hypot() function. Returns the square root of the sum of squares of its arguments. -}
+hypot_ : Value { a | calc_ : Supported } -> Value { a | calc_ : Supported } -> Value { a | calc_ : Supported }
+hypot_ a b =
+    Value ("hypot(" ++ value a ++ ", " ++ value b ++ ")")
 
 
 
@@ -2346,12 +2748,86 @@ oklab l a_ b_ =
     Value ("oklab(" ++ String.fromFloat l ++ " " ++ String.fromFloat a_ ++ " " ++ String.fromFloat b_ ++ ")")
 
 
-{-| Mix two colors using the CSS color-mix() function. The method string
-specifies the color space (e.g., "srgb", "oklch", "hsl").
+{-| Mix two colors using the CSS color-mix() function. The color space
+specifies the interpolation method.
 -}
-colorMix : String -> Value (ColorSupported {}) -> Value (ColorSupported {}) -> Value { a | color_ : Supported }
-colorMix method c1 c2 =
-    Value ("color-mix(in " ++ method ++ ", " ++ value c1 ++ ", " ++ value c2 ++ ")")
+colorMix : ColorSpace -> Value (ColorSupported {}) -> Value (ColorSupported {}) -> Value { a | color_ : Supported }
+colorMix cs c1 c2 =
+    Value ("color-mix(in " ++ colorSpaceToString cs ++ ", " ++ value c1 ++ ", " ++ value c2 ++ ")")
+
+
+{-| CSS color spaces for color-mix() and other color interpolation functions. -}
+type ColorSpace
+    = Srgb
+    | SrgbLinear
+    | LabSpace
+    | LchSpace
+    | OklchSpace
+    | OklabSpace
+    | HslSpace
+    | HwbSpace
+
+
+{-| Render a ColorSpace to its CSS string representation. -}
+colorSpaceToString : ColorSpace -> String
+colorSpaceToString cs =
+    case cs of
+        Srgb -> "srgb"
+        SrgbLinear -> "srgb-linear"
+        LabSpace -> "lab"
+        LchSpace -> "lch"
+        OklchSpace -> "oklch"
+        OklabSpace -> "oklab"
+        HslSpace -> "hsl"
+        HwbSpace -> "hwb"
+
+
+{-| Create a color in the HWB color space (hue, whiteness, blackness).
+Hue is 0-360, whiteness and blackness are 0-1.
+-}
+hwb : Float -> Float -> Float -> Value { a | color_ : Supported }
+hwb h w b =
+    Value ("hwb(" ++ String.fromFloat h ++ " " ++ String.fromFloat (w * 100) ++ "% " ++ String.fromFloat (b * 100) ++ "%)")
+
+
+{-| Create a color in the HWB color space with alpha (hue, whiteness, blackness, alpha).
+Hue is 0-360, whiteness, blackness, and alpha are 0-1.
+-}
+hwba : Float -> Float -> Float -> Float -> Value { a | color_ : Supported }
+hwba h w b a =
+    Value ("hwb(" ++ String.fromFloat h ++ " " ++ String.fromFloat (w * 100) ++ "% " ++ String.fromFloat (b * 100) ++ "% / " ++ String.fromFloat a ++ ")")
+
+
+{-| Create a color in the CIE Lab color space (lightness, a-axis, b-axis).
+Lightness is 0-100, a and b axes are typically -125 to 125.
+-}
+lab : Float -> Float -> Float -> Value { a | color_ : Supported }
+lab l a_ b_ =
+    Value ("lab(" ++ String.fromFloat l ++ " " ++ String.fromFloat a_ ++ " " ++ String.fromFloat b_ ++ ")")
+
+
+{-| Create a color in the CIE LCH color space (lightness, chroma, hue).
+Lightness is 0-100, chroma is 0-230+, hue is 0-360.
+-}
+lch : Float -> Float -> Float -> Value { a | color_ : Supported }
+lch l c h =
+    Value ("lch(" ++ String.fromFloat l ++ " " ++ String.fromFloat c ++ " " ++ String.fromFloat h ++ ")")
+
+
+{-| CSS color-contrast() function. Selects the color from the list with the
+highest contrast ratio against the base color.
+-}
+colorContrast : Value (ColorSupported {}) -> List (Value (ColorSupported {})) -> Value { a | color_ : Supported }
+colorContrast base candidates =
+    Value ("color-contrast(" ++ value base ++ " vs " ++ String.join ", " (List.map value candidates) ++ ")")
+
+
+{-| Mix two colors with explicit percentages using CSS color-mix().
+Renders as `color-mix(in colorspace, color1 pct1%, color2 pct2%)`.
+-}
+colorMixPercent : ColorSpace -> Value (ColorSupported {}) -> Float -> Value (ColorSupported {}) -> Float -> Value { a | color_ : Supported }
+colorMixPercent cs c1 p1 c2 p2 =
+    Value ("color-mix(in " ++ colorSpaceToString cs ++ ", " ++ value c1 ++ " " ++ String.fromFloat p1 ++ "%, " ++ value c2 ++ " " ++ String.fromFloat p2 ++ "%)")
 
 
 
@@ -2381,3 +2857,437 @@ varValue name =
 varWithDefault : String -> String -> String
 varWithDefault name fallback =
     "var(--" ++ name ++ ", " ++ fallback ++ ")"
+
+
+
+-- ANIMATION DIRECTION KEYWORDS
+
+
+{-| CSS animation-direction: normal. Plays the animation forward each cycle. -}
+normalDirection : Value { a | animationDirection_ : Supported }
+normalDirection =
+    Value "normal"
+
+
+{-| CSS animation-direction: reverse. Plays the animation backward each cycle. -}
+reverseDirection : Value { a | animationDirection_ : Supported }
+reverseDirection =
+    Value "reverse"
+
+
+{-| CSS animation-direction: alternate. Alternates between forward and backward. -}
+alternate : Value { a | animationDirection_ : Supported }
+alternate =
+    Value "alternate"
+
+
+{-| CSS animation-direction: alternate-reverse. Alternates starting backward. -}
+alternateReverse : Value { a | animationDirection_ : Supported }
+alternateReverse =
+    Value "alternate-reverse"
+
+
+
+-- ANIMATION FILL MODE KEYWORDS
+
+
+{-| CSS animation-fill-mode: none. No fill applied. -}
+fillNone : Value { a | animationFillMode_ : Supported }
+fillNone =
+    Value "none"
+
+
+{-| CSS animation-fill-mode: forwards. Retains the computed value of the last keyframe. -}
+forwards : Value { a | animationFillMode_ : Supported }
+forwards =
+    Value "forwards"
+
+
+{-| CSS animation-fill-mode: backwards. Applies the first keyframe values during delay. -}
+backwards : Value { a | animationFillMode_ : Supported }
+backwards =
+    Value "backwards"
+
+
+{-| CSS animation-fill-mode: both. Applies both forwards and backwards fill. -}
+fillBoth : Value { a | animationFillMode_ : Supported }
+fillBoth =
+    Value "both"
+
+
+
+-- ANIMATION PLAY STATE KEYWORDS
+
+
+{-| CSS animation-play-state: running. The animation is currently running. -}
+running : Value { a | animationPlayState_ : Supported }
+running =
+    Value "running"
+
+
+{-| CSS animation-play-state: paused. The animation is currently paused. -}
+paused : Value { a | animationPlayState_ : Supported }
+paused =
+    Value "paused"
+
+
+
+-- ANIMATION ITERATION COUNT
+
+
+{-| CSS animation-iteration-count: infinite. The animation repeats forever. -}
+infinite_ : Value { a | iterationCount_ : Supported }
+infinite_ =
+    Value "infinite"
+
+
+{-| Create a numeric iteration count value for animation-iteration-count. -}
+iterationCount : Float -> Value { a | iterationCount_ : Supported, num_ : Supported, zero_ : Supported, calc_ : Supported }
+iterationCount n =
+    Value (String.fromFloat n)
+
+
+
+-- IMAGE FUNCTIONS
+
+
+{-| CSS image-set() function. Creates a set of images at different resolutions.
+Each entry specifies a URL and resolution descriptor (e.g., "1x", "2x", "300dpi").
+-}
+imageSet : List { url : String, resolution : String } -> String
+imageSet entries =
+    "image-set(" ++ String.join ", " (List.map (\e -> "url(\"" ++ e.url ++ "\") " ++ e.resolution) entries) ++ ")"
+
+
+{-| CSS cross-fade() function. Blends two images at the given percentage.
+The percentage (0-1) controls the blend ratio of the first image URL.
+-}
+crossFade : Float -> String -> String -> String
+crossFade ratio url1 url2 =
+    "cross-fade(" ++ String.fromFloat (ratio * 100) ++ "% url(" ++ url1 ++ "), url(" ++ url2 ++ "))"
+
+
+
+-- ENVIRONMENT FUNCTIONS
+
+
+{-| CSS env() function. References an environment variable defined by the user agent
+(e.g., safe-area-inset-top, safe-area-inset-bottom).
+-}
+env : String -> Value { a | length_ : Supported, calc_ : Supported }
+env name =
+    Value ("env(" ++ name ++ ")")
+
+
+{-| CSS env() function with a fallback value. References an environment variable
+with a fallback if it's not defined.
+-}
+envWithFallback : String -> Value (LengthSupported {}) -> Value { a | length_ : Supported, calc_ : Supported }
+envWithFallback name fallback =
+    Value ("env(" ++ name ++ ", " ++ value fallback ++ ")")
+
+
+
+-- BLEND MODE KEYWORDS
+
+
+{-| CSS blend-mode: multiply. -}
+multiply : Value { a | blendMode_ : Supported }
+multiply =
+    Value "multiply"
+
+
+{-| CSS blend-mode: screen. -}
+screen_ : Value { a | blendMode_ : Supported }
+screen_ =
+    Value "screen"
+
+
+{-| CSS blend-mode: overlay. -}
+overlay_ : Value { a | blendMode_ : Supported }
+overlay_ =
+    Value "overlay"
+
+
+{-| CSS blend-mode: darken. -}
+darken : Value { a | blendMode_ : Supported }
+darken =
+    Value "darken"
+
+
+{-| CSS blend-mode: lighten. -}
+lighten : Value { a | blendMode_ : Supported }
+lighten =
+    Value "lighten"
+
+
+{-| CSS blend-mode: color-dodge. -}
+colorDodge : Value { a | blendMode_ : Supported }
+colorDodge =
+    Value "color-dodge"
+
+
+{-| CSS blend-mode: color-burn. -}
+colorBurn : Value { a | blendMode_ : Supported }
+colorBurn =
+    Value "color-burn"
+
+
+{-| CSS blend-mode: hard-light. -}
+hardLight : Value { a | blendMode_ : Supported }
+hardLight =
+    Value "hard-light"
+
+
+{-| CSS blend-mode: soft-light. -}
+softLight : Value { a | blendMode_ : Supported }
+softLight =
+    Value "soft-light"
+
+
+{-| CSS blend-mode: difference. -}
+difference : Value { a | blendMode_ : Supported }
+difference =
+    Value "difference"
+
+
+{-| CSS blend-mode: exclusion. -}
+exclusion : Value { a | blendMode_ : Supported }
+exclusion =
+    Value "exclusion"
+
+
+{-| CSS blend-mode: hue. Uses hueBlend to avoid conflicts with hue in filter context. -}
+hueBlend : Value { a | blendMode_ : Supported }
+hueBlend =
+    Value "hue"
+
+
+{-| CSS blend-mode: saturation. -}
+saturationBlend : Value { a | blendMode_ : Supported }
+saturationBlend =
+    Value "saturation"
+
+
+{-| CSS blend-mode: color. Uses colorBlend to avoid conflicts with the color property function. -}
+colorBlend : Value { a | blendMode_ : Supported }
+colorBlend =
+    Value "color"
+
+
+{-| CSS blend-mode: luminosity. -}
+luminosity : Value { a | blendMode_ : Supported }
+luminosity =
+    Value "luminosity"
+
+
+
+-- COLUMN KEYWORDS
+
+
+{-| CSS column-fill: balance. Distributes content evenly between columns. -}
+balance : Value { a | columnFill_ : Supported }
+balance =
+    Value "balance"
+
+
+{-| CSS column-fill: balance-all. Distributes content evenly between all columns. -}
+balanceAll : Value { a | columnFill_ : Supported }
+balanceAll =
+    Value "balance-all"
+
+
+{-| CSS column-span: all. Element spans across all columns. -}
+spanAll : Value { a | columnSpan_ : Supported }
+spanAll =
+    Value "all"
+
+
+
+-- WRITING MODE KEYWORDS
+
+
+{-| CSS writing-mode: horizontal-tb. Text flows horizontally, top to bottom. -}
+horizontalTb : Value { a | writingMode_ : Supported }
+horizontalTb =
+    Value "horizontal-tb"
+
+
+{-| CSS writing-mode: vertical-rl. Text flows vertically, right to left. -}
+verticalRl : Value { a | writingMode_ : Supported }
+verticalRl =
+    Value "vertical-rl"
+
+
+{-| CSS writing-mode: vertical-lr. Text flows vertically, left to right. -}
+verticalLr : Value { a | writingMode_ : Supported }
+verticalLr =
+    Value "vertical-lr"
+
+
+{-| CSS writing-mode: sideways-rl. Text flows sideways, right to left. -}
+sidewaysRl : Value { a | writingMode_ : Supported }
+sidewaysRl =
+    Value "sideways-rl"
+
+
+{-| CSS writing-mode: sideways-lr. Text flows sideways, left to right. -}
+sidewaysLr : Value { a | writingMode_ : Supported }
+sidewaysLr =
+    Value "sideways-lr"
+
+
+{-| CSS direction: ltr. Left-to-right text direction. -}
+ltr : Value { a | direction_ : Supported }
+ltr =
+    Value "ltr"
+
+
+{-| CSS direction: rtl. Right-to-left text direction. -}
+rtl : Value { a | direction_ : Supported }
+rtl =
+    Value "rtl"
+
+
+{-| CSS text-orientation: mixed. Characters in vertical text rotate based on their orientation. -}
+mixed : Value { a | textOrientation_ : Supported }
+mixed =
+    Value "mixed"
+
+
+{-| CSS text-orientation: upright. Characters in vertical text are set upright. -}
+upright : Value { a | textOrientation_ : Supported }
+upright =
+    Value "upright"
+
+
+{-| CSS text-orientation: sideways. Characters in vertical text are rotated 90 degrees. -}
+sideways : Value { a | textOrientation_ : Supported }
+sideways =
+    Value "sideways"
+
+
+
+-- CONTAINMENT KEYWORDS
+
+
+{-| CSS contain: strict. Applies all containment types. -}
+strict : Value { a | contain_ : Supported }
+strict =
+    Value "strict"
+
+
+{-| CSS contain: content. Applies layout, style, and paint containment. -}
+containContent : Value { a | contain_ : Supported }
+containContent =
+    Value "content"
+
+
+{-| CSS contain: size. Applies size containment. -}
+containSize : Value { a | contain_ : Supported }
+containSize =
+    Value "size"
+
+
+{-| CSS contain: layout. Applies layout containment. -}
+containLayout : Value { a | contain_ : Supported }
+containLayout =
+    Value "layout"
+
+
+{-| CSS contain: style. Applies style containment. -}
+containStyle : Value { a | contain_ : Supported }
+containStyle =
+    Value "style"
+
+
+{-| CSS contain: paint. Applies paint containment. -}
+containPaint : Value { a | contain_ : Supported }
+containPaint =
+    Value "paint"
+
+
+{-| CSS contain: inline-size. Applies inline-size containment. -}
+containInlineSize : Value { a | contain_ : Supported }
+containInlineSize =
+    Value "inline-size"
+
+
+{-| CSS isolation: isolate. Creates a new stacking context. -}
+isolate : Value { a | isolation_ : Supported }
+isolate =
+    Value "isolate"
+
+
+
+-- MASK KEYWORDS
+
+
+{-| CSS mask-composite: add. -}
+add_ : Value { a | maskComposite_ : Supported }
+add_ =
+    Value "add"
+
+
+{-| CSS mask-composite: subtract. -}
+subtract : Value { a | maskComposite_ : Supported }
+subtract =
+    Value "subtract"
+
+
+{-| CSS mask-composite: intersect. -}
+intersect : Value { a | maskComposite_ : Supported }
+intersect =
+    Value "intersect"
+
+
+{-| CSS mask-composite: exclude. -}
+exclude : Value { a | maskComposite_ : Supported }
+exclude =
+    Value "exclude"
+
+
+{-| CSS mask-mode: alpha. Mask is based on alpha channel. -}
+alpha : Value { a | maskMode_ : Supported }
+alpha =
+    Value "alpha"
+
+
+{-| CSS mask-mode: luminance. Mask is based on luminance values. -}
+luminanceMode : Value { a | maskMode_ : Supported }
+luminanceMode =
+    Value "luminance"
+
+
+{-| CSS mask-mode: match-source. Mask mode inferred from source type. -}
+matchSource : Value { a | maskMode_ : Supported }
+matchSource =
+    Value "match-source"
+
+
+
+-- TEXT WRAP KEYWORDS
+
+
+{-| CSS text-wrap: balance. Balances text across lines for even line lengths. -}
+balanceWrap : Value { a | textWrap_ : Supported }
+balanceWrap =
+    Value "balance"
+
+
+{-| CSS text-wrap: pretty. Optimizes line breaking for better typography. -}
+prettyWrap : Value { a | textWrap_ : Supported }
+prettyWrap =
+    Value "pretty"
+
+
+{-| CSS text-wrap: stable. Keeps line breaks stable during editing. -}
+stableWrap : Value { a | textWrap_ : Supported }
+stableWrap =
+    Value "stable"
+
+
+{-| CSS text-wrap: wrap. Standard text wrapping behavior. -}
+wrapText : Value { a | textWrap_ : Supported }
+wrapText =
+    Value "wrap"

@@ -3,6 +3,7 @@ module Test.Css exposing (main)
 import Basics exposing (..)
 import Css exposing (..)
 import Css.Media as Media
+import Css.Shape as Shape
 import Css.Value as Value exposing (..)
 import Test exposing (Test, describe, test)
 import Expect
@@ -46,6 +47,20 @@ main =
         , logicalPropertyValueTests
         , additionalCompilationTests
         , additionalValueTests
+        , shapePropertyTests
+        , scopeRuleTests
+        , propertyRuleTests
+        , setTypedVariableTests
+        , genericFamilyTests
+        , columnPropertyTests
+        , maskPropertyTests
+        , blendModeTests
+        , writingModeTests
+        , containmentTests
+        , placePropertyTests
+        , textWrapTests
+        , shapeMarginTests
+        , clipPathVariantTests
         ]
 
 
@@ -517,7 +532,7 @@ objectFitTests =
         [ test "objectFit cover" <| \_ ->
             Expect.equal (styleToString (objectFit cover)) "object-fit: cover"
         , test "objectFit contain" <| \_ ->
-            Expect.equal (styleToString (objectFit contain)) "object-fit: contain"
+            Expect.equal (styleToString (objectFit Value.contain)) "object-fit: contain"
         , test "objectFit fill_" <| \_ ->
             Expect.equal (styleToString (objectFit fill_)) "object-fit: fill"
         , test "objectFit scaleDown" <| \_ ->
@@ -1342,4 +1357,216 @@ additionalValueTests =
             Expect.equal (styleToString (top auto)) "top: auto"
         , test "top pct" <| \_ ->
             Expect.equal (styleToString (top (pct 50))) "top: 50%"
+        ]
+
+
+shapePropertyTests : Test
+shapePropertyTests =
+    describe "Shape properties"
+        [ test "clipPath circle" <| \_ ->
+            Expect.equal (styleToString (clipPath (Shape.circle (px 50)))) "clip-path: circle(50px)"
+        , test "clipPath polygon" <| \_ ->
+            Expect.equal
+                (styleToString (clipPath (Shape.polygon [ ( pct 50, pct 0 ), ( pct 100, pct 100 ), ( pct 0, pct 100 ) ])))
+                "clip-path: polygon(50% 0%, 100% 100%, 0% 100%)"
+        , test "shapeOutside circle" <| \_ ->
+            Expect.equal (styleToString (shapeOutside (Shape.circle (px 100)))) "shape-outside: circle(100px)"
+        , test "shapeOutside inset" <| \_ ->
+            Expect.equal (styleToString (shapeOutside (Shape.insetShape (px 10)))) "shape-outside: inset(10px)"
+        ]
+
+
+scopeRuleTests : Test
+scopeRuleTests =
+    describe "Scope rule"
+        [ test "scope renders correctly" <| \_ ->
+            let
+                stylesheet =
+                    toStylesheet (Stylesheet [ scope ".card" ".card-footer" [ Rule "h2" [ fontSize (px 20) ] ] ])
+            in
+            Expect.equal stylesheet "@scope (.card) to (.card-footer) {\n  h2 {\n    font-size: 20px;\n  }\n}"
+        ]
+
+
+propertyRuleTests : Test
+propertyRuleTests =
+    describe "Property rule"
+        [ test "propertyRule renders correctly" <| \_ ->
+            let
+                stylesheet =
+                    toStylesheet (Stylesheet [ propertyRule { name = "my-color", syntax = "<color>", inherits = True, initialValue = "red" } ])
+            in
+            Expect.equal stylesheet "@property --my-color {\n  syntax: \"<color>\";\n  inherits: true;\n  initial-value: red;\n}"
+        , test "propertyRule inherits false" <| \_ ->
+            let
+                stylesheet =
+                    toStylesheet (Stylesheet [ propertyRule { name = "gap-size", syntax = "<length>", inherits = False, initialValue = "0px" } ])
+            in
+            Expect.equal stylesheet "@property --gap-size {\n  syntax: \"<length>\";\n  inherits: false;\n  initial-value: 0px;\n}"
+        ]
+
+
+setTypedVariableTests : Test
+setTypedVariableTests =
+    describe "setTypedVariable"
+        [ test "setTypedVariable with px" <| \_ ->
+            Expect.equal (styleToString (setTypedVariable "spacing" (px 16))) "--spacing: 16px"
+        , test "setTypedVariable with color" <| \_ ->
+            Expect.equal (styleToString (setTypedVariable "primary" (rgb 255 0 0))) "--primary: rgb(255, 0, 0)"
+        ]
+
+
+genericFamilyTests : Test
+genericFamilyTests =
+    describe "fontFamily generic families"
+        [ test "emoji is generic" <| \_ ->
+            Expect.equal (styleToString (fontFamily [ "emoji" ])) "font-family: emoji"
+        , test "math is generic" <| \_ ->
+            Expect.equal (styleToString (fontFamily [ "math" ])) "font-family: math"
+        , test "fangsong is generic" <| \_ ->
+            Expect.equal (styleToString (fontFamily [ "fangsong" ])) "font-family: fangsong"
+        , test "serif is generic" <| \_ ->
+            Expect.equal (styleToString (fontFamily [ "serif" ])) "font-family: serif"
+        , test "non-generic with spaces is quoted" <| \_ ->
+            Expect.equal (styleToString (fontFamily [ "Fira Code", "monospace" ])) "font-family: \"Fira Code\", monospace"
+        ]
+
+
+columnPropertyTests : Test
+columnPropertyTests =
+    describe "Column properties"
+        [ test "columnCount" <| \_ ->
+            Expect.equal (styleToString (columnCount (int_ 3))) "column-count: 3"
+        , test "columnCount auto" <| \_ ->
+            Expect.equal (styleToString (columnCount auto)) "column-count: auto"
+        , test "columnWidth" <| \_ ->
+            Expect.equal (styleToString (columnWidth (px 200))) "column-width: 200px"
+        , test "columnWidth auto" <| \_ ->
+            Expect.equal (styleToString (columnWidth auto)) "column-width: auto"
+        , test "columns" <| \_ ->
+            Expect.equal (styleToString (columns "3 200px")) "columns: 3 200px"
+        , test "columnRule" <| \_ ->
+            Expect.equal (styleToString (columnRule (px 1) solid (rgb 0 0 0))) "column-rule: 1px solid rgb(0, 0, 0)"
+        , test "columnRuleColor" <| \_ ->
+            Expect.equal (styleToString (columnRuleColor (rgb 255 0 0))) "column-rule-color: rgb(255, 0, 0)"
+        , test "columnRuleStyle" <| \_ ->
+            Expect.equal (styleToString (columnRuleStyle dashed)) "column-rule-style: dashed"
+        , test "columnRuleWidth" <| \_ ->
+            Expect.equal (styleToString (columnRuleWidth (px 2))) "column-rule-width: 2px"
+        , test "columnFill" <| \_ ->
+            Expect.equal (styleToString (columnFill balance)) "column-fill: balance"
+        , test "columnSpan" <| \_ ->
+            Expect.equal (styleToString (columnSpan spanAll)) "column-span: all"
+        ]
+
+
+maskPropertyTests : Test
+maskPropertyTests =
+    describe "Mask properties"
+        [ test "maskImage" <| \_ ->
+            Expect.equal (styleToString (maskImage "mask.svg")) "mask-image: url(mask.svg)"
+        , test "maskSize" <| \_ ->
+            Expect.equal (styleToString (maskSize cover)) "mask-size: cover"
+        , test "maskPosition" <| \_ ->
+            Expect.equal (styleToString (maskPosition center)) "mask-position: center"
+        , test "maskRepeat" <| \_ ->
+            Expect.equal (styleToString (maskRepeat noRepeat)) "mask-repeat: no-repeat"
+        , test "maskOrigin" <| \_ ->
+            Expect.equal (styleToString (maskOrigin borderBox)) "mask-origin: border-box"
+        , test "maskClip" <| \_ ->
+            Expect.equal (styleToString (maskClip paddingBox)) "mask-clip: padding-box"
+        , test "maskComposite" <| \_ ->
+            Expect.equal (styleToString (maskComposite add_)) "mask-composite: add"
+        , test "maskMode" <| \_ ->
+            Expect.equal (styleToString (maskMode alpha)) "mask-mode: alpha"
+        ]
+
+
+blendModeTests : Test
+blendModeTests =
+    describe "Blend mode properties"
+        [ test "mixBlendMode" <| \_ ->
+            Expect.equal (styleToString (mixBlendMode multiply)) "mix-blend-mode: multiply"
+        , test "backgroundBlendMode" <| \_ ->
+            Expect.equal (styleToString (backgroundBlendMode screen_)) "background-blend-mode: screen"
+        , test "mixBlendMode normal_" <| \_ ->
+            Expect.equal (styleToString (mixBlendMode normal_)) "mix-blend-mode: normal"
+        ]
+
+
+writingModeTests : Test
+writingModeTests =
+    describe "Writing mode properties"
+        [ test "writingMode" <| \_ ->
+            Expect.equal (styleToString (writingMode verticalRl)) "writing-mode: vertical-rl"
+        , test "textDirection" <| \_ ->
+            Expect.equal (styleToString (textDirection rtl)) "direction: rtl"
+        , test "textOrientation" <| \_ ->
+            Expect.equal (styleToString (textOrientation upright)) "text-orientation: upright"
+        ]
+
+
+containmentTests : Test
+containmentTests =
+    describe "Containment properties"
+        [ test "contain strict" <| \_ ->
+            Expect.equal (styleToString (Css.contain strict)) "contain: strict"
+        , test "contain none" <| \_ ->
+            Expect.equal (styleToString (Css.contain none)) "contain: none"
+        , test "contentVisibility auto" <| \_ ->
+            Expect.equal (styleToString (contentVisibility auto)) "content-visibility: auto"
+        , test "contentVisibility hidden" <| \_ ->
+            Expect.equal (styleToString (contentVisibility hidden)) "content-visibility: hidden"
+        , test "isolation isolate" <| \_ ->
+            Expect.equal (styleToString (isolation isolate)) "isolation: isolate"
+        , test "isolation auto" <| \_ ->
+            Expect.equal (styleToString (isolation auto)) "isolation: auto"
+        ]
+
+
+placePropertyTests : Test
+placePropertyTests =
+    describe "Place properties"
+        [ test "placeItems" <| \_ ->
+            Expect.equal (styleToString (placeItems center stretch)) "place-items: center stretch"
+        , test "placeContent" <| \_ ->
+            Expect.equal (styleToString (placeContent spaceBetween center)) "place-content: space-between center"
+        , test "placeSelf" <| \_ ->
+            Expect.equal (styleToString (placeSelf center stretch)) "place-self: center stretch"
+        , test "justifyItems" <| \_ ->
+            Expect.equal (styleToString (justifyItems center)) "justify-items: center"
+        , test "justifySelf" <| \_ ->
+            Expect.equal (styleToString (justifySelf auto)) "justify-self: auto"
+        ]
+
+
+textWrapTests : Test
+textWrapTests =
+    describe "Text wrap properties"
+        [ test "textWrap balance" <| \_ ->
+            Expect.equal (styleToString (textWrap balanceWrap)) "text-wrap: balance"
+        , test "textWrap pretty" <| \_ ->
+            Expect.equal (styleToString (textWrap prettyWrap)) "text-wrap: pretty"
+        , test "textWrap nowrap" <| \_ ->
+            Expect.equal (styleToString (textWrap nowrap)) "text-wrap: nowrap"
+        ]
+
+
+shapeMarginTests : Test
+shapeMarginTests =
+    describe "Shape margin properties"
+        [ test "shapeMargin" <| \_ ->
+            Expect.equal (styleToString (shapeMargin (px 10))) "shape-margin: 10px"
+        , test "shapeImageThreshold" <| \_ ->
+            Expect.equal (styleToString (shapeImageThreshold (num 0.5))) "shape-image-threshold: 0.5"
+        ]
+
+
+clipPathVariantTests : Test
+clipPathVariantTests =
+    describe "Clip path variants"
+        [ test "clipPathUrl" <| \_ ->
+            Expect.equal (styleToString (clipPathUrl "#myClip")) "clip-path: url(#myClip)"
+        , test "clipPathWithBox" <| \_ ->
+            Expect.equal (styleToString (clipPathWithBox (Shape.circle (pct 50)) "margin-box")) "clip-path: circle(50%) margin-box"
         ]

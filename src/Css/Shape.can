@@ -1,0 +1,192 @@
+module Css.Shape exposing
+    ( ShapeValue
+    , FillRule, nonzero, evenodd, fillRuleToString
+    , circle, circleAt
+    , ellipse, ellipseAt
+    , insetShape, insetShape4, insetRound, insetShape4Round
+    , polygon, polygonWithRule
+    , pathShape
+    , xywh, rectShape
+    , shapeToString
+    )
+
+{-| CSS shape functions for clip-path and shape-outside properties.
+
+Provides type-safe constructors for CSS basic shape functions. Each
+function produces a `ShapeValue` that can be passed to `clipPath` or
+`shapeOutside` in the main Css module.
+
+# Shape Type
+@docs ShapeValue, shapeToString
+
+# Circle
+@docs circle, circleAt
+
+# Ellipse
+@docs ellipse, ellipseAt
+
+# Fill Rule
+@docs FillRule, nonzero, evenodd, fillRuleToString
+
+# Inset
+@docs insetShape, insetShape4, insetRound, insetShape4Round
+
+# Polygon
+@docs polygon, polygonWithRule
+
+# Rectangle
+@docs xywh, rectShape
+
+# Path
+@docs pathShape
+-}
+
+import Basics exposing (..)
+import Css.Value as Value exposing (Value)
+import List
+import String
+
+
+{-| An opaque CSS basic shape value. Construct using the shape functions
+and pass to `Css.clipPath` or `Css.shapeOutside`.
+-}
+type ShapeValue
+    = ShapeValue String
+
+
+{-| Render a ShapeValue to its CSS string representation. -}
+shapeToString : ShapeValue -> String
+shapeToString (ShapeValue s) =
+    s
+
+
+{-| Fill rule for polygon shapes. Determines how the interior of a polygon is calculated. -}
+type FillRule
+    = FillRule String
+
+
+{-| Nonzero fill rule (default). A point is inside if a ray from it crosses more
+path segments going one direction than the other.
+-}
+nonzero : FillRule
+nonzero =
+    FillRule "nonzero"
+
+
+{-| Evenodd fill rule. A point is inside if a ray from it crosses an odd number
+of path segments.
+-}
+evenodd : FillRule
+evenodd =
+    FillRule "evenodd"
+
+
+{-| Render a FillRule to its CSS string representation. -}
+fillRuleToString : FillRule -> String
+fillRuleToString (FillRule s) =
+    s
+
+
+{-| Create a circle shape with the given radius.
+Renders as `circle(radius)`.
+-}
+circle : Value (Value.LengthSupported {}) -> ShapeValue
+circle radius =
+    ShapeValue ("circle(" ++ Value.value radius ++ ")")
+
+
+{-| Create a circle shape with a radius and center position.
+Renders as `circle(radius at x y)`.
+-}
+circleAt : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> ShapeValue
+circleAt radius x y =
+    ShapeValue ("circle(" ++ Value.value radius ++ " at " ++ Value.value x ++ " " ++ Value.value y ++ ")")
+
+
+{-| Create an ellipse shape with x and y radii.
+Renders as `ellipse(rx ry)`.
+-}
+ellipse : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> ShapeValue
+ellipse rx ry =
+    ShapeValue ("ellipse(" ++ Value.value rx ++ " " ++ Value.value ry ++ ")")
+
+
+{-| Create an ellipse shape with radii and center position.
+Renders as `ellipse(rx ry at x y)`.
+-}
+ellipseAt : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> ShapeValue
+ellipseAt rx ry x y =
+    ShapeValue ("ellipse(" ++ Value.value rx ++ " " ++ Value.value ry ++ " at " ++ Value.value x ++ " " ++ Value.value y ++ ")")
+
+
+{-| Create an inset rectangle with uniform inset on all sides.
+Renders as `inset(value)`.
+-}
+insetShape : Value (Value.LengthSupported {}) -> ShapeValue
+insetShape v =
+    ShapeValue ("inset(" ++ Value.value v ++ ")")
+
+
+{-| Create an inset rectangle with individual insets for top, right, bottom, left.
+Renders as `inset(top right bottom left)`.
+-}
+insetShape4 : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> ShapeValue
+insetShape4 t r b l =
+    ShapeValue ("inset(" ++ Value.value t ++ " " ++ Value.value r ++ " " ++ Value.value b ++ " " ++ Value.value l ++ ")")
+
+
+{-| Create a polygon shape from a list of (x, y) coordinate pairs.
+Each pair is a length value for the x and y positions.
+Renders as `polygon(x1 y1, x2 y2, ...)`.
+-}
+polygon : List ( Value (Value.LengthSupported {}), Value (Value.LengthSupported {}) ) -> ShapeValue
+polygon points =
+    ShapeValue ("polygon(" ++ String.join ", " (List.map (\( x, y ) -> Value.value x ++ " " ++ Value.value y) points) ++ ")")
+
+
+{-| Create a path shape from an SVG path string.
+Renders as `path("d")`.
+-}
+pathShape : String -> ShapeValue
+pathShape d =
+    ShapeValue ("path(\"" ++ d ++ "\")")
+
+
+{-| Create an inset rectangle with uniform inset and border radius.
+Renders as `inset(value round radius)`.
+-}
+insetRound : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> ShapeValue
+insetRound v r =
+    ShapeValue ("inset(" ++ Value.value v ++ " round " ++ Value.value r ++ ")")
+
+
+{-| Create an inset rectangle with individual insets and border radius.
+Renders as `inset(top right bottom left round radius)`.
+-}
+insetShape4Round : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> ShapeValue
+insetShape4Round t r b l radius =
+    ShapeValue ("inset(" ++ Value.value t ++ " " ++ Value.value r ++ " " ++ Value.value b ++ " " ++ Value.value l ++ " round " ++ Value.value radius ++ ")")
+
+
+{-| Create a polygon shape with an explicit fill rule.
+Renders as `polygon(fill-rule, x1 y1, x2 y2, ...)`.
+-}
+polygonWithRule : FillRule -> List ( Value (Value.LengthSupported {}), Value (Value.LengthSupported {}) ) -> ShapeValue
+polygonWithRule rule points =
+    ShapeValue ("polygon(" ++ fillRuleToString rule ++ ", " ++ String.join ", " (List.map (\( x, y ) -> Value.value x ++ " " ++ Value.value y) points) ++ ")")
+
+
+{-| Create an xywh rectangle shape.
+Renders as `xywh(x y w h)`.
+-}
+xywh : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> ShapeValue
+xywh x y w h =
+    ShapeValue ("xywh(" ++ Value.value x ++ " " ++ Value.value y ++ " " ++ Value.value w ++ " " ++ Value.value h ++ ")")
+
+
+{-| Create a rect shape with insets from each edge.
+Renders as `rect(top right bottom left)`.
+-}
+rectShape : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> ShapeValue
+rectShape t r b l =
+    ShapeValue ("rect(" ++ Value.value t ++ " " ++ Value.value r ++ " " ++ Value.value b ++ " " ++ Value.value l ++ ")")
