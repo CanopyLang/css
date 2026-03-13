@@ -1,0 +1,97 @@
+module Css.Grid exposing
+    ( fr, minmax, repeat, repeatAutoFill, repeatAutoFit, span_
+    , trackList
+    )
+
+{-| Typed CSS Grid track constructors.
+
+Grid track definitions compose as strings in a `List String` and are passed
+to `Css.gridTemplateColumns` or `Css.gridTemplateRows`. This pragmatic
+approach handles grid's complex syntax while providing named constructors
+for the most common patterns.
+
+    import Css
+    import Css.Grid as Grid
+
+    Css.gridTemplateColumns
+        [ Grid.fr 1, Grid.fr 2, Grid.fr 1 ]
+
+    Css.gridTemplateColumns
+        [ Grid.repeatAutoFill (Grid.minmax "200px" (Grid.fr 1)) ]
+
+# Track Constructors
+@docs fr, minmax, repeat, repeatAutoFill, repeatAutoFit, span_, trackList
+-}
+
+import Basics exposing (..)
+import String
+
+
+{-| Create a fractional unit track size. `fr 1` → `"1fr"`. -}
+fr : Float -> String
+fr n =
+    String.fromFloat n ++ "fr"
+
+
+{-| Create a minmax() track size. Takes minimum and maximum as strings.
+
+    minmax "200px" (fr 1)  -- "minmax(200px, 1fr)"
+    minmax "0" "1fr"       -- "minmax(0, 1fr)"
+-}
+minmax : String -> String -> String
+minmax minVal maxVal =
+    "minmax(" ++ minVal ++ ", " ++ maxVal ++ ")"
+
+
+{-| Create a repeat() track definition with an explicit count.
+
+    repeat 3 (fr 1)  -- "repeat(3, 1fr)"
+-}
+repeat : Int -> String -> String
+repeat count track =
+    "repeat(" ++ String.fromInt count ++ ", " ++ track ++ ")"
+
+
+{-| Create a repeat(auto-fill, ...) track definition. Fills the container
+with as many tracks as will fit without overflowing.
+
+    repeatAutoFill (minmax "200px" (fr 1))
+    -- "repeat(auto-fill, minmax(200px, 1fr))"
+-}
+repeatAutoFill : String -> String
+repeatAutoFill track =
+    "repeat(auto-fill, " ++ track ++ ")"
+
+
+{-| Create a repeat(auto-fit, ...) track definition. Like auto-fill but
+collapses empty tracks to zero, allowing remaining tracks to grow.
+
+    repeatAutoFit (minmax "200px" (fr 1))
+    -- "repeat(auto-fit, minmax(200px, 1fr))"
+-}
+repeatAutoFit : String -> String
+repeatAutoFit track =
+    "repeat(auto-fit, " ++ track ++ ")"
+
+
+{-| Create a span value for grid-column or grid-row placement.
+
+    span_ 2  -- "span 2"
+
+Use with `Css.gridColumn`:
+
+    Css.gridColumn (span_ 2 ++ " / " ++ span_ 3)
+-}
+span_ : Int -> String
+span_ n =
+    "span " ++ String.fromInt n
+
+
+{-| Join track sizes into a single string for grid-auto-columns or
+grid-auto-rows when a simple space-separated list is needed.
+
+    trackList [ fr 1, fr 2 ]  -- "1fr 2fr"
+-}
+trackList : List String -> String
+trackList tracks =
+    String.join " " tracks

@@ -53,4 +53,13 @@ main =
                     toStylesheet smoothScroll
             in
             Expect.true "contains scroll-behavior" (String.contains "scroll-behavior: smooth" result)
+        , test "smoothScroll respects reduced motion" <| \_ ->
+            let
+                result =
+                    toStylesheet smoothScroll
+            in
+            Expect.true "contains prefers-reduced-motion media query"
+                (String.contains "@media (prefers-reduced-motion: reduce)" result
+                    && String.contains "scroll-behavior: auto" result
+                )
         ]

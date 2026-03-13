@@ -20,14 +20,14 @@ main =
 mediaFeatureTests : Test
 mediaFeatureTests =
     describe "Media feature rendering"
-        [ test "MinWidth" <| \_ ->
-            Expect.equal (mediaFeatureToString (MinWidth (px 768))) "(min-width: 768px)"
-        , test "MaxWidth" <| \_ ->
-            Expect.equal (mediaFeatureToString (MaxWidth (px 1024))) "(max-width: 1024px)"
-        , test "MinHeight" <| \_ ->
-            Expect.equal (mediaFeatureToString (MinHeight (px 600))) "(min-height: 600px)"
-        , test "MaxHeight" <| \_ ->
-            Expect.equal (mediaFeatureToString (MaxHeight (px 800))) "(max-height: 800px)"
+        [ test "minWidth" <| \_ ->
+            Expect.equal (mediaFeatureToString (minWidth (px 768))) "(min-width: 768px)"
+        , test "maxWidth" <| \_ ->
+            Expect.equal (mediaFeatureToString (maxWidth (px 1024))) "(max-width: 1024px)"
+        , test "minHeight" <| \_ ->
+            Expect.equal (mediaFeatureToString (minHeight (px 600))) "(min-height: 600px)"
+        , test "maxHeight" <| \_ ->
+            Expect.equal (mediaFeatureToString (maxHeight (px 800))) "(max-height: 800px)"
         , test "Orientation Portrait" <| \_ ->
             Expect.equal (mediaFeatureToString (Orientation Portrait)) "(orientation: portrait)"
         , test "Orientation Landscape" <| \_ ->
@@ -72,11 +72,11 @@ mediaQueryTests =
     describe "Media query style wrappers"
         [ test "withMedia single feature" <| \_ ->
             Expect.equal
-                (styleToString (withMedia [ MinWidth (px 768) ] [ Css.display Value.Flex ]))
+                (styleToString (withMedia [ minWidth (px 768) ] [ Css.display Value.flex_ ]))
                 "@media (min-width: 768px) { display: flex }"
         , test "withMedia multiple features" <| \_ ->
             Expect.equal
-                (styleToString (withMedia [ MinWidth (px 768), MaxWidth (px 1024) ] [ Css.padding (px 16) ]))
+                (styleToString (withMedia [ minWidth (px 768), maxWidth (px 1024) ] [ Css.padding (px 16) ]))
                 "@media (min-width: 768px) and (max-width: 1024px) { padding: 16px }"
         , test "withMediaQuery custom" <| \_ ->
             Expect.equal
@@ -84,7 +84,7 @@ mediaQueryTests =
                 "@media screen and (color) { color: rgb(0, 0, 0) }"
         , test "atMinWidth" <| \_ ->
             Expect.equal
-                (styleToString (atMinWidth (px 768) [ Css.display Value.Flex ]))
+                (styleToString (atMinWidth (px 768) [ Css.display Value.flex_ ]))
                 "@media (min-width: 768px) { display: flex }"
         , test "atMaxWidth" <| \_ ->
             Expect.equal
@@ -92,7 +92,7 @@ mediaQueryTests =
                 "@media (max-width: 480px) { padding: 8px }"
         , test "onPrint" <| \_ ->
             Expect.equal
-                (styleToString (onPrint [ Css.display Value.DisplayNone ]))
+                (styleToString (onPrint [ Css.display Value.none ]))
                 "@media print { display: none }"
         , test "prefersDark" <| \_ ->
             Expect.equal

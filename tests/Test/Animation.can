@@ -23,27 +23,27 @@ keyframeTests =
             let
                 kf =
                     keyframes "spin"
-                        [ from [ Css.opacity 0 ]
-                        , to [ Css.opacity 1 ]
+                        [ from [ Css.opacity (Value.num 0) ]
+                        , to [ Css.opacity (Value.num 1) ]
                         ]
             in
             Expect.equal kf.name "spin"
         , test "at creates block at percentage" <| \_ ->
             let
                 block =
-                    at 50 [ Css.opacity 0.5 ]
+                    at 50 [ Css.opacity (Value.num 0.5) ]
             in
             Expect.equal block.percentage 50
         , test "from creates 0% block" <| \_ ->
             let
                 block =
-                    from [ Css.opacity 0 ]
+                    from [ Css.opacity (Value.num 0) ]
             in
             Expect.equal block.percentage 0
         , test "to creates 100% block" <| \_ ->
             let
                 block =
-                    to [ Css.opacity 1 ]
+                    to [ Css.opacity (Value.num 1) ]
             in
             Expect.equal block.percentage 100
         , test "infinite constant" <| \_ ->
@@ -59,7 +59,7 @@ animationPropertyTests =
         , test "animationDuration" <| \_ ->
             Expect.equal (styleToString (animationDuration (sec 1))) "animation-duration: 1s"
         , test "animationTimingFunction ease" <| \_ ->
-            Expect.equal (styleToString (animationTimingFunction Value.Ease)) "animation-timing-function: ease"
+            Expect.equal (styleToString (animationTimingFunction Value.ease)) "animation-timing-function: ease"
         , test "animationDelay" <| \_ ->
             Expect.equal (styleToString (animationDelay (ms 200))) "animation-delay: 200ms"
         , test "animationIterationCount" <| \_ ->
@@ -73,7 +73,7 @@ animationPropertyTests =
                 (styleToString (animation
                     { name = "fade"
                     , duration = sec 1
-                    , timing = Value.EaseInOut
+                    , timing = Value.easeInOut
                     , delay = ms 0
                     , iterationCount = "1"
                     , direction = "normal"

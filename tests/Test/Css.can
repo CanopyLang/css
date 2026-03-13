@@ -31,11 +31,11 @@ layoutTests : Test
 layoutTests =
     describe "Layout properties"
         [ test "display block" <| \_ ->
-            Expect.equal (styleToString (display Block)) "display: block"
+            Expect.equal (styleToString (display block)) "display: block"
         , test "display flex" <| \_ ->
-            Expect.equal (styleToString (display Flex)) "display: flex"
+            Expect.equal (styleToString (display flex_)) "display: flex"
         , test "position absolute" <| \_ ->
-            Expect.equal (styleToString (position Absolute)) "position: absolute"
+            Expect.equal (styleToString (position absolute)) "position: absolute"
         , test "top" <| \_ ->
             Expect.equal (styleToString (top (px 10))) "top: 10px"
         , test "right" <| \_ ->
@@ -45,21 +45,21 @@ layoutTests =
         , test "left" <| \_ ->
             Expect.equal (styleToString (left (px 40))) "left: 40px"
         , test "zIndex" <| \_ ->
-            Expect.equal (styleToString (zIndex 10)) "z-index: 10"
+            Expect.equal (styleToString (zIndex (int_ 10))) "z-index: 10"
         , test "float" <| \_ ->
-            Expect.equal (styleToString (float "left")) "float: left"
+            Expect.equal (styleToString (float left_)) "float: left"
         , test "clear" <| \_ ->
-            Expect.equal (styleToString (clear "both")) "clear: both"
+            Expect.equal (styleToString (clear both)) "clear: both"
         , test "overflow hidden" <| \_ ->
-            Expect.equal (styleToString (overflow Hidden)) "overflow: hidden"
+            Expect.equal (styleToString (overflow hidden)) "overflow: hidden"
         , test "overflowX scroll" <| \_ ->
-            Expect.equal (styleToString (overflowX Scroll)) "overflow-x: scroll"
+            Expect.equal (styleToString (overflowX scroll_)) "overflow-x: scroll"
         , test "overflowY auto" <| \_ ->
-            Expect.equal (styleToString (overflowY OverflowAuto)) "overflow-y: auto"
+            Expect.equal (styleToString (overflowY auto)) "overflow-y: auto"
         , test "visibility" <| \_ ->
-            Expect.equal (styleToString (visibility "hidden")) "visibility: hidden"
+            Expect.equal (styleToString (visibility hidden)) "visibility: hidden"
         , test "opacity" <| \_ ->
-            Expect.equal (styleToString (opacity 0.5)) "opacity: 0.5"
+            Expect.equal (styleToString (opacity (num 0.5))) "opacity: 0.5"
         ]
 
 
@@ -103,7 +103,7 @@ boxModelTests =
         , test "paddingLeft" <| \_ ->
             Expect.equal (styleToString (paddingLeft (px 16))) "padding-left: 16px"
         , test "boxSizing" <| \_ ->
-            Expect.equal (styleToString (boxSizing "border-box")) "box-sizing: border-box"
+            Expect.equal (styleToString (boxSizing borderBox)) "box-sizing: border-box"
         ]
 
 
@@ -111,15 +111,15 @@ borderTests : Test
 borderTests =
     describe "Border properties"
         [ test "border" <| \_ ->
-            Expect.equal (styleToString (border (px 1) Solid (rgb 0 0 0))) "border: 1px solid rgb(0, 0, 0)"
+            Expect.equal (styleToString (border (px 1) solid (rgb 0 0 0))) "border: 1px solid rgb(0, 0, 0)"
         , test "borderTop" <| \_ ->
-            Expect.equal (styleToString (borderTop (px 2) Dashed (rgb 255 0 0))) "border-top: 2px dashed rgb(255, 0, 0)"
+            Expect.equal (styleToString (borderTop (px 2) dashed (rgb 255 0 0))) "border-top: 2px dashed rgb(255, 0, 0)"
         , test "borderRight" <| \_ ->
-            Expect.equal (styleToString (borderRight (px 1) Solid (rgb 0 0 0))) "border-right: 1px solid rgb(0, 0, 0)"
+            Expect.equal (styleToString (borderRight (px 1) solid (rgb 0 0 0))) "border-right: 1px solid rgb(0, 0, 0)"
         , test "borderBottom" <| \_ ->
-            Expect.equal (styleToString (borderBottom (px 1) Dotted (rgb 128 128 128))) "border-bottom: 1px dotted rgb(128, 128, 128)"
+            Expect.equal (styleToString (borderBottom (px 1) dotted (rgb 128 128 128))) "border-bottom: 1px dotted rgb(128, 128, 128)"
         , test "borderLeft" <| \_ ->
-            Expect.equal (styleToString (borderLeft (px 1) Solid (rgb 0 0 0))) "border-left: 1px solid rgb(0, 0, 0)"
+            Expect.equal (styleToString (borderLeft (px 1) solid (rgb 0 0 0))) "border-left: 1px solid rgb(0, 0, 0)"
         , test "borderRadius" <| \_ ->
             Expect.equal (styleToString (borderRadius (px 8))) "border-radius: 8px"
         , test "borderRadius4" <| \_ ->
@@ -129,9 +129,9 @@ borderTests =
         , test "borderWidth" <| \_ ->
             Expect.equal (styleToString (borderWidth (px 2))) "border-width: 2px"
         , test "borderStyle" <| \_ ->
-            Expect.equal (styleToString (borderStyle Solid)) "border-style: solid"
+            Expect.equal (styleToString (borderStyle solid)) "border-style: solid"
         , test "outline" <| \_ ->
-            Expect.equal (styleToString (outline (px 2) Solid (rgb 0 0 255))) "outline: 2px solid rgb(0, 0, 255)"
+            Expect.equal (styleToString (outline (px 2) solid (rgb 0 0 255))) "outline: 2px solid rgb(0, 0, 255)"
         , test "outlineNone" <| \_ ->
             Expect.equal (styleToString outlineNone) "outline: none"
         , test "outlineOffset" <| \_ ->
@@ -153,9 +153,9 @@ typographyTests =
         , test "fontSize" <| \_ ->
             Expect.equal (styleToString (fontSize (rem 1.5))) "font-size: 1.5rem"
         , test "fontWeight bold" <| \_ ->
-            Expect.equal (styleToString (fontWeight Bold)) "font-weight: bold"
+            Expect.equal (styleToString (fontWeight bold)) "font-weight: bold"
         , test "fontStyle italic" <| \_ ->
-            Expect.equal (styleToString (fontStyle Italic)) "font-style: italic"
+            Expect.equal (styleToString (fontStyle italic)) "font-style: italic"
         , test "lineHeight" <| \_ ->
             Expect.equal (styleToString (lineHeight (rem 1.5))) "line-height: 1.5rem"
         , test "letterSpacing" <| \_ ->
@@ -163,23 +163,23 @@ typographyTests =
         , test "wordSpacing" <| \_ ->
             Expect.equal (styleToString (wordSpacing (px 2))) "word-spacing: 2px"
         , test "textAlign center" <| \_ ->
-            Expect.equal (styleToString (textAlign Center)) "text-align: center"
+            Expect.equal (styleToString (textAlign center)) "text-align: center"
         , test "textDecoration underline" <| \_ ->
-            Expect.equal (styleToString (textDecoration Underline)) "text-decoration: underline"
+            Expect.equal (styleToString (textDecoration underline)) "text-decoration: underline"
         , test "textTransform uppercase" <| \_ ->
-            Expect.equal (styleToString (textTransform Uppercase)) "text-transform: uppercase"
+            Expect.equal (styleToString (textTransform uppercase)) "text-transform: uppercase"
         , test "textIndent" <| \_ ->
             Expect.equal (styleToString (textIndent (px 24))) "text-indent: 24px"
         , test "textOverflow" <| \_ ->
-            Expect.equal (styleToString (textOverflow "ellipsis")) "text-overflow: ellipsis"
+            Expect.equal (styleToString (textOverflow ellipsis)) "text-overflow: ellipsis"
         , test "whiteSpace" <| \_ ->
-            Expect.equal (styleToString (whiteSpace "nowrap")) "white-space: nowrap"
+            Expect.equal (styleToString (whiteSpace nowrap)) "white-space: nowrap"
         , test "wordBreak" <| \_ ->
-            Expect.equal (styleToString (wordBreak "break-all")) "word-break: break-all"
+            Expect.equal (styleToString (wordBreak breakAll)) "word-break: break-all"
         , test "overflowWrap" <| \_ ->
-            Expect.equal (styleToString (overflowWrap "break-word")) "overflow-wrap: break-word"
+            Expect.equal (styleToString (overflowWrap breakWord_)) "overflow-wrap: break-word"
         , test "verticalAlign" <| \_ ->
-            Expect.equal (styleToString (verticalAlign "middle")) "vertical-align: middle"
+            Expect.equal (styleToString (verticalAlign middle)) "vertical-align: middle"
         ]
 
 
@@ -187,27 +187,27 @@ flexboxTests : Test
 flexboxTests =
     describe "Flexbox properties"
         [ test "flexDirection row" <| \_ ->
-            Expect.equal (styleToString (flexDirection Row)) "flex-direction: row"
+            Expect.equal (styleToString (flexDirection row)) "flex-direction: row"
         , test "flexWrap wrap" <| \_ ->
-            Expect.equal (styleToString (flexWrap Wrap)) "flex-wrap: wrap"
+            Expect.equal (styleToString (flexWrap wrap)) "flex-wrap: wrap"
         , test "justifyContent center" <| \_ ->
-            Expect.equal (styleToString (justifyContent AlignCenter)) "justify-content: center"
+            Expect.equal (styleToString (justifyContent center)) "justify-content: center"
         , test "alignItems stretch" <| \_ ->
-            Expect.equal (styleToString (alignItems Stretch)) "align-items: stretch"
+            Expect.equal (styleToString (alignItems stretch)) "align-items: stretch"
         , test "alignSelf flexEnd" <| \_ ->
-            Expect.equal (styleToString (alignSelf FlexEnd)) "align-self: flex-end"
+            Expect.equal (styleToString (alignSelf flexEnd)) "align-self: flex-end"
         , test "alignContent spaceBetween" <| \_ ->
-            Expect.equal (styleToString (alignContent SpaceBetween)) "align-content: space-between"
+            Expect.equal (styleToString (alignContent spaceBetween)) "align-content: space-between"
         , test "flex shorthand" <| \_ ->
-            Expect.equal (styleToString (flex 1 0 auto)) "flex: 1 0 auto"
+            Expect.equal (styleToString (flex (num 1) (num 0) auto)) "flex: 1 0 auto"
         , test "flexGrow" <| \_ ->
-            Expect.equal (styleToString (flexGrow 2)) "flex-grow: 2"
+            Expect.equal (styleToString (flexGrow (num 2))) "flex-grow: 2"
         , test "flexShrink" <| \_ ->
-            Expect.equal (styleToString (flexShrink 0)) "flex-shrink: 0"
+            Expect.equal (styleToString (flexShrink (num 0))) "flex-shrink: 0"
         , test "flexBasis" <| \_ ->
             Expect.equal (styleToString (flexBasis (px 200))) "flex-basis: 200px"
         , test "order" <| \_ ->
-            Expect.equal (styleToString (order 3)) "order: 3"
+            Expect.equal (styleToString (order (int_ 3))) "order: 3"
         , test "gap" <| \_ ->
             Expect.equal (styleToString (gap (px 16))) "gap: 16px"
         , test "rowGap" <| \_ ->
@@ -233,7 +233,7 @@ gridTests =
         , test "gridTemplateAreas" <| \_ ->
             Expect.equal (styleToString (gridTemplateAreas [ "header header", "sidebar main" ])) "grid-template-areas: \"header header\" \"sidebar main\""
         , test "gridAutoFlow" <| \_ ->
-            Expect.equal (styleToString (gridAutoFlow "dense")) "grid-auto-flow: dense"
+            Expect.equal (styleToString (gridAutoFlow row)) "grid-auto-flow: row"
         , test "gridAutoColumns" <| \_ ->
             Expect.equal (styleToString (gridAutoColumns "minmax(100px, auto)")) "grid-auto-columns: minmax(100px, auto)"
         , test "gridAutoRows" <| \_ ->
@@ -251,13 +251,13 @@ backgroundTests =
                 (styleToString (backgroundGradient (linearGradient (deg 90) [ stop (rgb 255 0 0), stop (rgb 0 0 255) ])))
                 "background-image: linear-gradient(90deg, rgb(255, 0, 0), rgb(0, 0, 255))"
         , test "backgroundSize cover" <| \_ ->
-            Expect.equal (styleToString (backgroundSize Cover)) "background-size: cover"
+            Expect.equal (styleToString (backgroundSize cover)) "background-size: cover"
         , test "backgroundPosition" <| \_ ->
-            Expect.equal (styleToString (backgroundPosition "center")) "background-position: center"
+            Expect.equal (styleToString (backgroundPosition center)) "background-position: center"
         , test "backgroundRepeat noRepeat" <| \_ ->
-            Expect.equal (styleToString (backgroundRepeat NoRepeat)) "background-repeat: no-repeat"
+            Expect.equal (styleToString (backgroundRepeat noRepeat)) "background-repeat: no-repeat"
         , test "backgroundAttachment" <| \_ ->
-            Expect.equal (styleToString (backgroundAttachment "fixed")) "background-attachment: fixed"
+            Expect.equal (styleToString (backgroundAttachment fixed)) "background-attachment: fixed"
         ]
 
 
@@ -271,16 +271,16 @@ transformTransitionTests =
                 (styleToString (transform [ translate (px 10) (px 0), rotate (deg 45) ]))
                 "transform: translate(10px, 0px) rotate(45deg)"
         , test "transformOrigin" <| \_ ->
-            Expect.equal (styleToString (transformOrigin "center center")) "transform-origin: center center"
+            Expect.equal (styleToString (transformOrigin center)) "transform-origin: center"
         , test "transition" <| \_ ->
             Expect.equal
-                (styleToString (transition "opacity" (ms 300) Ease (ms 0)))
+                (styleToString (transition "opacity" (ms 300) ease (ms 0)))
                 "transition: opacity 300ms ease 0ms"
         , test "transitions multiple" <| \_ ->
             Expect.equal
                 (styleToString (transitions
-                    [ { property = "opacity", duration = ms 300, timing = Ease, delay = ms 0 }
-                    , { property = "transform", duration = ms 200, timing = EaseOut, delay = ms 50 }
+                    [ { property = "opacity", duration = ms 300, timing = ease, delay = ms 0 }
+                    , { property = "transform", duration = ms 200, timing = easeOut, delay = ms 50 }
                     ]))
                 "transition: opacity 300ms ease 0ms, transform 200ms ease-out 50ms"
         ]
@@ -306,11 +306,11 @@ cursorUserTests : Test
 cursorUserTests =
     describe "Cursor and user interaction"
         [ test "cursor pointer" <| \_ ->
-            Expect.equal (styleToString (cursor CursorPointer)) "cursor: pointer"
+            Expect.equal (styleToString (cursor pointer)) "cursor: pointer"
         , test "pointerEvents" <| \_ ->
-            Expect.equal (styleToString (pointerEvents "none")) "pointer-events: none"
+            Expect.equal (styleToString (pointerEvents none)) "pointer-events: none"
         , test "userSelect" <| \_ ->
-            Expect.equal (styleToString (userSelect "none")) "user-select: none"
+            Expect.equal (styleToString (userSelect none)) "user-select: none"
         ]
 
 
@@ -323,11 +323,11 @@ pseudoClassTests =
                 ":hover { color: rgb(255, 0, 0) }"
         , test "focus" <| \_ ->
             Expect.equal
-                (styleToString (focus [ outline (px 2) Solid (rgb 0 0 255) ]))
+                (styleToString (focus [ outline (px 2) solid (rgb 0 0 255) ]))
                 ":focus { outline: 2px solid rgb(0, 0, 255) }"
         , test "active" <| \_ ->
             Expect.equal
-                (styleToString (active [ opacity 0.8 ]))
+                (styleToString (active [ opacity (num 0.8) ]))
                 ":active { opacity: 0.8 }"
         , test "visited" <| \_ ->
             Expect.equal
@@ -351,11 +351,11 @@ pseudoClassTests =
                 ":nth-last-child(2) { color: rgb(0, 0, 0) }"
         , test "firstOfType" <| \_ ->
             Expect.equal
-                (styleToString (firstOfType [ fontWeight Bold ]))
+                (styleToString (firstOfType [ fontWeight bold ]))
                 ":first-of-type { font-weight: bold }"
         , test "lastOfType" <| \_ ->
             Expect.equal
-                (styleToString (lastOfType [ fontWeight Bold ]))
+                (styleToString (lastOfType [ fontWeight bold ]))
                 ":last-of-type { font-weight: bold }"
         , test "focusWithin" <| \_ ->
             Expect.equal
@@ -367,11 +367,11 @@ pseudoClassTests =
                 ":focus-visible { outline: none }"
         , test "disabled" <| \_ ->
             Expect.equal
-                (styleToString (disabled [ opacity 0.5 ]))
+                (styleToString (disabled [ opacity (num 0.5) ]))
                 ":disabled { opacity: 0.5 }"
         , test "enabled" <| \_ ->
             Expect.equal
-                (styleToString (enabled [ opacity 1 ]))
+                (styleToString (enabled [ opacity (num 1) ]))
                 ":enabled { opacity: 1 }"
         , test "checked" <| \_ ->
             Expect.equal
@@ -405,7 +405,7 @@ pseudoElementTests =
                 "::selection { background-color: rgb(0, 0, 255) }"
         , test "firstLine" <| \_ ->
             Expect.equal
-                (styleToString (firstLine [ fontWeight Bold ]))
+                (styleToString (firstLine [ fontWeight bold ]))
                 "::first-line { font-weight: bold }"
         , test "firstLetter" <| \_ ->
             Expect.equal
@@ -457,8 +457,8 @@ stylesheetTests =
                 sheet =
                     compile
                         [ KeyframesRule "fade"
-                            [ { percentage = 0, styles = [ opacity 0 ] }
-                            , { percentage = 100, styles = [ opacity 1 ] }
+                            [ { percentage = 0, styles = [ opacity (num 0) ] }
+                            , { percentage = 100, styles = [ opacity (num 1) ] }
                             ]
                         ]
             in

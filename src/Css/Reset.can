@@ -114,16 +114,19 @@ borderBox =
         ]
 
 
-{-| Enable smooth scrolling on the html element. -}
+{-| Enable smooth scrolling on the html element. Respects the
+prefers-reduced-motion media query by falling back to auto scroll behavior
+for users who have requested reduced motion in their OS settings.
+-}
 smoothScroll : Stylesheet
 smoothScroll =
     Stylesheet
         [ Rule "html"
             [ Property "scroll-behavior" "smooth"
             ]
-        , Rule "@media (prefers-reduced-motion: reduce)"
-            []
-        , Rule "html"
-            [ Property "scroll-behavior" "auto"
+        , MediaRule "(prefers-reduced-motion: reduce)"
+            [ Rule "html"
+                [ Property "scroll-behavior" "auto"
+                ]
             ]
         ]

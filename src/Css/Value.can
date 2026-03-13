@@ -1,101 +1,178 @@
 module Css.Value exposing
-    ( Length(..)
-    , CalcExpr(..)
-    , Color(..)
-    , Angle(..)
-    , Time(..)
-    , Number(..)
-    , Display(..)
-    , Position(..)
-    , Overflow(..)
-    , TextAlign(..)
-    , FontWeight(..)
-    , FontStyle(..)
-    , TextDecoration(..)
-    , TextTransform(..)
-    , Cursor(..)
-    , FlexDirection(..)
-    , FlexWrap(..)
-    , Alignment(..)
-    , BorderStyle(..)
-    , BackgroundSize(..)
-    , BackgroundRepeat(..)
-    , Transform(..)
-    , TimingFunction(..)
-    , Shadow
-    , Gradient(..)
-    , ColorStop
-    , CssVariable(..)
+    ( Value, Supported
+    , value, unsafeValue
+    , BaseValue
+    , LengthSupported, ColorSupported, NumberSupported, IntSupported
+    , TimeSupported, AngleSupported, TimingFunctionSupported
+    , WidthValue, MaxWidthValue, MarginValue, PaddingValue, TopValue
+    , ColorValue, DisplayValue, PositionValue, OverflowValue
+    , VisibilityValue, BoxSizingValue, FloatValue, ClearValue
+    , TextAlignValue, FontWeightValue, FontStyleValue
+    , TextDecorationValue, TextTransformValue, CursorValue
+    , FlexDirectionValue, FlexWrapValue, AlignmentValue, AlignSelfValue
+    , BorderStyleValue, BorderWidthValue
+    , BackgroundSizeValue, BackgroundRepeatValue
+    , BackgroundAttachmentValue, BackgroundPositionValue
+    , TextOverflowValue, WhiteSpaceValue, WordBreakValue, OverflowWrapValue
+    , VerticalAlignValue, PointerEventsValue, UserSelectValue
+    , ContainerTypeValue, GridAutoFlowValue
+    , OpacityValue, ZIndexValue, FlexGrowValue, FlexBasisValue
+    , GapValue, FontSizeValue, LineHeightValue, LetterSpacingValue
+    , TransformOriginValue, TimingFunctionValue
     , px, em, rem, pct, vh, vw, vmin, vmax, ch, ex, pt, cm, mm
-    , zero, auto, inherit, initial, unset
-    , calcAdd, calcSub, calcMul, calcDiv
+    , zero, auto, none, normal_
+    , inherit_, initial_, unset_
     , rgb, rgba, hsl, hsla, hex, currentColor, transparent
-    , deg, rad, grad, turn
+    , num, int_
     , sec, ms
-    , shadow, simpleShadow
+    , deg, rad, grad, turn
+    , block, inline, inlineBlock, flex_, inlineFlex, grid_, inlineGrid
+    , table_, tableRow, tableCell, contents
+    , static_, relative, absolute, fixed, sticky
+    , visible, hidden, scroll_, clip
+    , left_, right_, center, justify, start, end_
+    , bold, bolder, lighter
+    , italic, oblique
+    , underline, overline, lineThrough
+    , uppercase, lowercase, capitalize
+    , pointer, cursorDefault, cursorText, cursorMove
+    , notAllowed, crosshair, grab, grabbing, cursorWait, cursorHelp
+    , row, rowReverse, column, columnReverse
+    , wrap, nowrap, wrapReverse
+    , flexStart, flexEnd, spaceBetween, spaceAround, spaceEvenly
+    , stretch, baseline
+    , solid, dashed, dotted, double, groove, ridge, borderInset, outset
+    , cover, contain, repeatValue, repeatX, repeatY, noRepeat
+    , contentBox, borderBox
+    , ellipsis, pre, preWrap, preLine, breakSpaces
+    , breakAll, keepAll, breakWord_
+    , anywhere
+    , fitContent, maxContent, minContent
+    , xxSmall, xSmall, small, medium, large, xLarge, xxLarge
+    , thin, thick
+    , dense, local, both, inlineStart, inlineEnd, collapse
+    , sub, super, textTop, textBottom, middle, top_, bottom_
+    , ease, linear, easeIn, easeOut, easeInOut, stepStart, stepEnd, cubicBezier, steps
+    , TransformValue
     , translate, translate3d, scale, scale3d, rotate, rotate3d
-    , skewX, skewY, perspective
-    , linearGradient, radialGradient, stop, stopAt
-    , var, varWithDefault
-    , lengthToString, colorToString, angleToString, timeToString
-    , numberToString, displayToString, positionToString
-    , overflowToString, textAlignToString, fontWeightToString
-    , fontStyleToString, textDecorationToString, textTransformToString
-    , cursorToString, flexDirectionToString, flexWrapToString
-    , alignmentToString, borderStyleToString, backgroundSizeToString
-    , backgroundRepeatToString, transformToString
-    , timingFunctionToString, shadowToString, gradientToString
+    , skewX, skewY, perspective, matrix, transformToString
+    , Shadow, shadow, simpleShadow, shadowToString
+    , Gradient(..), ColorStop
+    , linearGradient, radialGradient, stop, stopAt, gradientToString
+    , CalcOp(..), calc, calcMul, calcDiv
+    , var, varValue, varWithDefault
     )
 
-{-| CSS value types and constructors. Provides type-safe representations
-of CSS values like lengths, colors, angles, and more.
+{-| Phantom-typed CSS values for compile-time type safety.
+
+Values use phantom type parameters to ensure only compatible values can
+be passed to CSS properties. For example, `width (rgb 255 0 0)` is a
+compile error because `rgb` lacks the length capability markers that
+`width` requires, while `width (px 100)` compiles successfully.
+
+The `Value` type is a single-field wrapper over `String` — zero runtime
+overhead. All formatting happens eagerly in the constructor.
+
+# Core Types
+@docs Value, Supported, BaseValue, value, unsafeValue
+
+# Capability Groups
+@docs LengthSupported, ColorSupported, NumberSupported, IntSupported
+@docs TimeSupported, AngleSupported, TimingFunctionSupported
+
+# Property Value Types
+@docs WidthValue, MaxWidthValue, MarginValue, PaddingValue, TopValue
+@docs ColorValue, DisplayValue, PositionValue, OverflowValue
+@docs VisibilityValue, BoxSizingValue, FloatValue, ClearValue
+@docs TextAlignValue, FontWeightValue, FontStyleValue
+@docs TextDecorationValue, TextTransformValue, CursorValue
+@docs FlexDirectionValue, FlexWrapValue, AlignmentValue, AlignSelfValue
+@docs BorderStyleValue, BorderWidthValue
+@docs BackgroundSizeValue, BackgroundRepeatValue
+@docs BackgroundAttachmentValue, BackgroundPositionValue
+@docs TextOverflowValue, WhiteSpaceValue, WordBreakValue, OverflowWrapValue
+@docs VerticalAlignValue, PointerEventsValue, UserSelectValue
+@docs ContainerTypeValue, GridAutoFlowValue
+@docs OpacityValue, ZIndexValue, FlexGrowValue, FlexBasisValue
+@docs GapValue, FontSizeValue, LineHeightValue, LetterSpacingValue
+@docs TransformOriginValue, TimingFunctionValue
 
 # Length
-@docs Length, CalcExpr, px, em, rem, pct, vh, vw, vmin, vmax, ch, ex, pt, cm, mm
-@docs zero, auto, inherit, initial, unset
-@docs calcAdd, calcSub, calcMul, calcDiv, lengthToString
+@docs px, em, rem, pct, vh, vw, vmin, vmax, ch, ex, pt, cm, mm, zero
+
+# Special Values
+@docs auto, none, normal_, inherit_, initial_, unset_
 
 # Color
-@docs Color, rgb, rgba, hsl, hsla, hex, currentColor, transparent, colorToString
-
-# Angle
-@docs Angle, deg, rad, grad, turn, angleToString
-
-# Time
-@docs Time, sec, ms, timeToString
+@docs rgb, rgba, hsl, hsla, hex, currentColor, transparent
 
 # Number
-@docs Number, numberToString
+@docs num, int_
+
+# Time
+@docs sec, ms
+
+# Angle
+@docs deg, rad, grad, turn
 
 # Display
-@docs Display, displayToString
+@docs block, inline, inlineBlock, flex_, inlineFlex, grid_, inlineGrid
+@docs table_, tableRow, tableCell, contents
 
 # Position
-@docs Position, positionToString
+@docs static_, relative, absolute, fixed, sticky
 
 # Overflow
-@docs Overflow, overflowToString
+@docs visible, hidden, scroll_, clip
 
 # Text
-@docs TextAlign, FontWeight, FontStyle, TextDecoration, TextTransform
+@docs left_, right_, center, justify, start, end_
+@docs bold, bolder, lighter, italic, oblique
+@docs underline, overline, lineThrough
+@docs uppercase, lowercase, capitalize
 
 # Cursor
-@docs Cursor, cursorToString
+@docs pointer, cursorDefault, cursorText, cursorMove
+@docs notAllowed, crosshair, grab, grabbing, cursorWait, cursorHelp
 
 # Flexbox
-@docs FlexDirection, FlexWrap, Alignment
+@docs row, rowReverse, column, columnReverse
+@docs wrap, nowrap, wrapReverse
+@docs flexStart, flexEnd, spaceBetween, spaceAround, spaceEvenly
+@docs stretch, baseline
 
-# Border
-@docs BorderStyle, borderStyleToString
+# Border Style
+@docs solid, dashed, dotted, double, groove, ridge, borderInset, outset
 
 # Background
-@docs BackgroundSize, BackgroundRepeat, backgroundSizeToString, backgroundRepeatToString
+@docs cover, contain, repeatValue, repeatX, repeatY, noRepeat
+
+# Box Sizing
+@docs contentBox, borderBox
+
+# Text Overflow & Whitespace
+@docs ellipsis, pre, preWrap, preLine, breakSpaces
+@docs breakAll, keepAll, breakWord_, anywhere
+
+# Sizing
+@docs fitContent, maxContent, minContent
+
+# Font Size Keywords
+@docs xxSmall, xSmall, small, medium, large, xLarge, xxLarge
+
+# Border Width Keywords
+@docs thin, thick
+
+# Misc Keywords
+@docs dense, local, both, inlineStart, inlineEnd, collapse
+@docs sub, super, textTop, textBottom, middle, top_, bottom_
+
+# Timing Functions
+@docs ease, linear, easeIn, easeOut, easeInOut, stepStart, stepEnd, cubicBezier, steps
 
 # Transform
-@docs Transform, transformToString
-
-# Timing
-@docs TimingFunction, timingFunctionToString
+@docs TransformValue, translate, translate3d, scale, scale3d, rotate, rotate3d
+@docs skewX, skewY, perspective, matrix, transformToString
 
 # Shadow
 @docs Shadow, shadow, simpleShadow, shadowToString
@@ -103,8 +180,11 @@ of CSS values like lengths, colors, angles, and more.
 # Gradient
 @docs Gradient, ColorStop, linearGradient, radialGradient, stop, stopAt, gradientToString
 
+# Calc
+@docs CalcOp, calc, calcMul, calcDiv
+
 # CSS Variables
-@docs CssVariable, var, varWithDefault
+@docs var, varValue, varWithDefault
 -}
 
 import Basics exposing (..)
@@ -113,1371 +193,1512 @@ import Maybe exposing (Maybe(..))
 import String
 
 
--- LENGTH
+
+-- CORE TYPES
 
 
-{-| A CSS length value. Encompasses px, em, rem, %, vh, vw, and other
-length units. Used by properties like padding, margin, width, height.
+{-| A CSS value with phantom type parameter for compile-time type safety.
+The phantom parameter `supports` encodes which CSS contexts accept this
+value. At runtime, this is just a String wrapper with zero overhead.
 -}
-type Length
-    = Px Float
-    | Em Float
-    | Rem Float
-    | Pct Float
-    | Vh Float
-    | Vw Float
-    | Vmin Float
-    | Vmax Float
-    | Ch Float
-    | Ex Float
-    | Pt Float
-    | Cm Float
-    | Mm Float
-    | LengthZero
-    | LengthAuto
-    | LengthCalc CalcExpr
-    | LengthInherit
-    | LengthInitial
-    | LengthUnset
+type Value supports
+    = Value String
 
 
-{-| Arithmetic expressions for CSS calc(). Allows combining lengths with
-different units at runtime.
+{-| Marker type used in phantom type records. Never constructed at runtime. -}
+type Supported
+    = Supported
+
+
+{-| Extract the CSS string from a Value. Used by property functions to
+unwrap the phantom-typed value into a raw string for the Style tree.
 -}
-type CalcExpr
-    = CalcLength Length
-    | CalcAdd CalcExpr CalcExpr
-    | CalcSub CalcExpr CalcExpr
-    | CalcMul CalcExpr Float
-    | CalcDiv CalcExpr Float
+value : Value a -> String
+value (Value str) =
+    str
+
+
+{-| Construct a Value that bypasses phantom type checking. Use as an escape
+hatch when the type system is too restrictive. Prefer typed constructors.
+-}
+unsafeValue : String -> Value a
+unsafeValue str =
+    Value str
+
+
+
+-- CAPABILITY GROUP TYPE ALIASES
+
+
+{-| Adds CSS-wide keywords (inherit, initial, unset) to any value type.
+Property functions use this to accept both specific values and global
+keywords. Shorthand variants (margin4, padding4) omit BaseValue to
+prevent nonsensical `margin: 5px inherit 10px auto`.
+-}
+type alias BaseValue supported =
+    Value { supported | inherit_ : Supported, initial_ : Supported, unset_ : Supported }
+
+
+{-| Capability group for all CSS length units, zero, and calc. -}
+type alias LengthSupported supported =
+    { supported | length_ : Supported, zero_ : Supported, calc_ : Supported }
+
+
+{-| Capability group for CSS color values. -}
+type alias ColorSupported supported =
+    { supported | color_ : Supported, currentColor_ : Supported, transparent_ : Supported }
+
+
+{-| Capability group for CSS number values (unitless). -}
+type alias NumberSupported supported =
+    { supported | num_ : Supported, zero_ : Supported, calc_ : Supported }
+
+
+{-| Capability group for CSS integer values. -}
+type alias IntSupported supported =
+    { supported | int_ : Supported, zero_ : Supported, calc_ : Supported }
+
+
+{-| Capability group for CSS time values (s, ms). -}
+type alias TimeSupported supported =
+    { supported | time_ : Supported, calc_ : Supported }
+
+
+{-| Capability group for CSS angle values (deg, rad, grad, turn). -}
+type alias AngleSupported supported =
+    { supported | angle_ : Supported, calc_ : Supported }
+
+
+{-| Capability group for CSS timing function values. -}
+type alias TimingFunctionSupported supported =
+    { supported | timing_ : Supported }
+
+
+
+-- PROPERTY-SPECIFIC TYPE ALIASES
+
+
+{-| Value type for width, height. Accepts lengths, auto, fit-content, min/max-content. -}
+type alias WidthValue =
+    BaseValue (LengthSupported { auto_ : Supported, sizing_ : Supported })
+
+
+{-| Value type for max-width, max-height. Accepts lengths, none, fit-content, min/max-content. -}
+type alias MaxWidthValue =
+    BaseValue (LengthSupported { none_ : Supported, sizing_ : Supported })
+
+
+{-| Value type for margin properties. Accepts lengths and auto. -}
+type alias MarginValue =
+    BaseValue (LengthSupported { auto_ : Supported })
+
+
+{-| Value type for padding properties. Accepts lengths only. -}
+type alias PaddingValue =
+    BaseValue (LengthSupported {})
+
+
+{-| Value type for top, right, bottom, left offsets. Accepts lengths and auto. -}
+type alias TopValue =
+    BaseValue (LengthSupported { auto_ : Supported })
+
+
+{-| Value type for color and background-color. Accepts all color formats. -}
+type alias ColorValue =
+    BaseValue (ColorSupported {})
+
+
+{-| Value type for display property. -}
+type alias DisplayValue =
+    BaseValue { display_ : Supported, none_ : Supported }
+
+
+{-| Value type for position property. -}
+type alias PositionValue =
+    BaseValue { position_ : Supported, fixed_ : Supported }
+
+
+{-| Value type for overflow, overflow-x, overflow-y. -}
+type alias OverflowValue =
+    BaseValue { visible_ : Supported, hidden_ : Supported, scroll_ : Supported, clip_ : Supported, auto_ : Supported }
+
+
+{-| Value type for visibility property. -}
+type alias VisibilityValue =
+    BaseValue { visible_ : Supported, hidden_ : Supported, collapse_ : Supported }
+
+
+{-| Value type for box-sizing property. -}
+type alias BoxSizingValue =
+    BaseValue { boxSizing_ : Supported }
+
+
+{-| Value type for float property. -}
+type alias FloatValue =
+    BaseValue { left_ : Supported, right_ : Supported, none_ : Supported, inlineStart_ : Supported, inlineEnd_ : Supported }
+
+
+{-| Value type for clear property. -}
+type alias ClearValue =
+    BaseValue { left_ : Supported, right_ : Supported, both_ : Supported, none_ : Supported, inlineStart_ : Supported, inlineEnd_ : Supported }
+
+
+{-| Value type for text-align property. -}
+type alias TextAlignValue =
+    BaseValue { left_ : Supported, right_ : Supported, center_ : Supported, textAlign_ : Supported, start_ : Supported, end_ : Supported }
+
+
+{-| Value type for font-weight property. Accepts keywords and numeric values. -}
+type alias FontWeightValue =
+    BaseValue { fontWeight_ : Supported, normal_ : Supported, int_ : Supported }
+
+
+{-| Value type for font-style property. -}
+type alias FontStyleValue =
+    BaseValue { fontStyle_ : Supported, normal_ : Supported }
+
+
+{-| Value type for text-decoration property. -}
+type alias TextDecorationValue =
+    BaseValue { textDecoration_ : Supported, none_ : Supported }
+
+
+{-| Value type for text-transform property. -}
+type alias TextTransformValue =
+    BaseValue { textTransform_ : Supported, none_ : Supported }
+
+
+{-| Value type for cursor property. -}
+type alias CursorValue =
+    BaseValue { cursor_ : Supported, auto_ : Supported, none_ : Supported }
+
+
+{-| Value type for flex-direction property. Accepts `row`, `rowReverse`,
+`column`, `columnReverse`.
+-}
+type alias FlexDirectionValue =
+    BaseValue { flexDirection_ : Supported, row_ : Supported, column_ : Supported }
+
+
+{-| Value type for flex-wrap property. Accepts `wrap`, `nowrap`,
+`wrapReverse`.
+-}
+type alias FlexWrapValue =
+    BaseValue { flexWrap_ : Supported, nowrap_ : Supported }
+
+
+{-| Value type for justify-content and align-items. -}
+type alias AlignmentValue =
+    BaseValue { alignment_ : Supported, center_ : Supported, normal_ : Supported, start_ : Supported, end_ : Supported }
+
+
+{-| Value type for align-self (adds auto to alignment). -}
+type alias AlignSelfValue =
+    BaseValue { alignment_ : Supported, center_ : Supported, auto_ : Supported, normal_ : Supported, start_ : Supported, end_ : Supported }
+
+
+{-| Value type for border-style property. -}
+type alias BorderStyleValue =
+    BaseValue { borderStyle_ : Supported, none_ : Supported, hidden_ : Supported }
+
+
+{-| Value type for border-width property. Accepts lengths and keywords. -}
+type alias BorderWidthValue =
+    BaseValue (LengthSupported { borderWidth_ : Supported })
+
+
+{-| Value type for background-size property. -}
+type alias BackgroundSizeValue =
+    BaseValue { backgroundSize_ : Supported, auto_ : Supported, length_ : Supported }
+
+
+{-| Value type for background-repeat property. -}
+type alias BackgroundRepeatValue =
+    BaseValue { backgroundRepeat_ : Supported }
+
+
+{-| Value type for background-attachment property. -}
+type alias BackgroundAttachmentValue =
+    BaseValue { backgroundAttachment_ : Supported, scroll_ : Supported, fixed_ : Supported }
+
+
+{-| Value type for background-position property. -}
+type alias BackgroundPositionValue =
+    BaseValue { left_ : Supported, right_ : Supported, center_ : Supported, top_ : Supported, bottom_ : Supported, length_ : Supported }
+
+
+{-| Value type for text-overflow property. -}
+type alias TextOverflowValue =
+    BaseValue { textOverflow_ : Supported, clip_ : Supported }
+
+
+{-| Value type for white-space property. Accepts `normal_`, `nowrap`, `pre`,
+`preWrap`, `preLine`, `breakSpaces`.
+-}
+type alias WhiteSpaceValue =
+    BaseValue { whiteSpace_ : Supported, normal_ : Supported, nowrap_ : Supported }
+
+
+{-| Value type for word-break property. -}
+type alias WordBreakValue =
+    BaseValue { wordBreak_ : Supported, normal_ : Supported }
+
+
+{-| Value type for overflow-wrap property. -}
+type alias OverflowWrapValue =
+    BaseValue { overflowWrap_ : Supported, normal_ : Supported }
+
+
+{-| Value type for vertical-align property. -}
+type alias VerticalAlignValue =
+    BaseValue { verticalAlign_ : Supported, top_ : Supported, bottom_ : Supported, middle_ : Supported, length_ : Supported }
+
+
+{-| Value type for pointer-events property. -}
+type alias PointerEventsValue =
+    BaseValue { pointerEvents_ : Supported, auto_ : Supported, none_ : Supported }
+
+
+{-| Value type for user-select property. -}
+type alias UserSelectValue =
+    BaseValue { userSelect_ : Supported, auto_ : Supported, none_ : Supported }
+
+
+{-| Value type for container-type property. -}
+type alias ContainerTypeValue =
+    BaseValue { containerType_ : Supported, normal_ : Supported }
+
+
+{-| Value type for grid-auto-flow property. Accepts `row`, `column`,
+and grid-specific keywords.
+-}
+type alias GridAutoFlowValue =
+    BaseValue { gridAutoFlow_ : Supported, row_ : Supported, column_ : Supported }
+
+
+{-| Value type for opacity property. -}
+type alias OpacityValue =
+    BaseValue (NumberSupported {})
+
+
+{-| Value type for z-index property. -}
+type alias ZIndexValue =
+    BaseValue (IntSupported { auto_ : Supported })
+
+
+{-| Value type for flex-grow and flex-shrink. -}
+type alias FlexGrowValue =
+    BaseValue (NumberSupported {})
+
+
+{-| Value type for flex-basis property. -}
+type alias FlexBasisValue =
+    BaseValue (LengthSupported { auto_ : Supported })
+
+
+{-| Value type for gap, row-gap, column-gap. -}
+type alias GapValue =
+    BaseValue (LengthSupported { normal_ : Supported })
+
+
+{-| Value type for font-size property. -}
+type alias FontSizeValue =
+    BaseValue (LengthSupported { fontSize_ : Supported })
+
+
+{-| Value type for line-height property. -}
+type alias LineHeightValue =
+    BaseValue (LengthSupported { normal_ : Supported, num_ : Supported })
+
+
+{-| Value type for letter-spacing and word-spacing. -}
+type alias LetterSpacingValue =
+    BaseValue (LengthSupported { normal_ : Supported })
+
+
+{-| Value type for transform-origin property. -}
+type alias TransformOriginValue =
+    BaseValue { left_ : Supported, right_ : Supported, center_ : Supported, top_ : Supported, bottom_ : Supported, length_ : Supported }
+
+
+{-| Value type for timing functions (transition/animation). -}
+type alias TimingFunctionValue =
+    BaseValue (TimingFunctionSupported {})
+
+
+
+-- LENGTH CONSTRUCTORS
 
 
 {-| Create a pixel length value. -}
-px : Float -> Length
+px : Float -> Value { a | length_ : Supported, calc_ : Supported }
 px n =
-    Px n
+    Value (String.fromFloat n ++ "px")
 
 
 {-| Create an em length value (relative to parent font size). -}
-em : Float -> Length
+em : Float -> Value { a | length_ : Supported, calc_ : Supported }
 em n =
-    Em n
+    Value (String.fromFloat n ++ "em")
 
 
 {-| Create a rem length value (relative to root font size). -}
-rem : Float -> Length
+rem : Float -> Value { a | length_ : Supported, calc_ : Supported }
 rem n =
-    Rem n
+    Value (String.fromFloat n ++ "rem")
 
 
 {-| Create a percentage length value. -}
-pct : Float -> Length
+pct : Float -> Value { a | length_ : Supported, calc_ : Supported }
 pct n =
-    Pct n
+    Value (String.fromFloat n ++ "%")
 
 
 {-| Create a viewport-height length value. -}
-vh : Float -> Length
+vh : Float -> Value { a | length_ : Supported, calc_ : Supported }
 vh n =
-    Vh n
+    Value (String.fromFloat n ++ "vh")
 
 
 {-| Create a viewport-width length value. -}
-vw : Float -> Length
+vw : Float -> Value { a | length_ : Supported, calc_ : Supported }
 vw n =
-    Vw n
+    Value (String.fromFloat n ++ "vw")
 
 
 {-| Create a viewport-minimum length value. -}
-vmin : Float -> Length
+vmin : Float -> Value { a | length_ : Supported, calc_ : Supported }
 vmin n =
-    Vmin n
+    Value (String.fromFloat n ++ "vmin")
 
 
 {-| Create a viewport-maximum length value. -}
-vmax : Float -> Length
+vmax : Float -> Value { a | length_ : Supported, calc_ : Supported }
 vmax n =
-    Vmax n
+    Value (String.fromFloat n ++ "vmax")
 
 
 {-| Create a character-width length value. -}
-ch : Float -> Length
+ch : Float -> Value { a | length_ : Supported, calc_ : Supported }
 ch n =
-    Ch n
+    Value (String.fromFloat n ++ "ch")
 
 
 {-| Create an x-height length value. -}
-ex : Float -> Length
+ex : Float -> Value { a | length_ : Supported, calc_ : Supported }
 ex n =
-    Ex n
+    Value (String.fromFloat n ++ "ex")
 
 
 {-| Create a point length value. -}
-pt : Float -> Length
+pt : Float -> Value { a | length_ : Supported, calc_ : Supported }
 pt n =
-    Pt n
+    Value (String.fromFloat n ++ "pt")
 
 
 {-| Create a centimeter length value. -}
-cm : Float -> Length
+cm : Float -> Value { a | length_ : Supported, calc_ : Supported }
 cm n =
-    Cm n
+    Value (String.fromFloat n ++ "cm")
 
 
 {-| Create a millimeter length value. -}
-mm : Float -> Length
+mm : Float -> Value { a | length_ : Supported, calc_ : Supported }
 mm n =
-    Mm n
+    Value (String.fromFloat n ++ "mm")
 
 
-{-| Zero length (unitless). Compatible with any length context. -}
-zero : Length
+{-| Zero length (unitless). Compatible with any length or number context. -}
+zero : Value { a | zero_ : Supported, calc_ : Supported }
 zero =
-    LengthZero
+    Value "0"
 
 
-{-| Auto length. Lets the browser calculate the value. -}
-auto : Length
+
+-- SPECIAL VALUES
+
+
+{-| Auto value. Used by width, height, margin, overflow, cursor, etc. -}
+auto : Value { a | auto_ : Supported }
 auto =
-    LengthAuto
+    Value "auto"
 
 
-{-| Inherit the value from the parent element. -}
-inherit : Length
-inherit =
-    LengthInherit
+{-| None value. Used by display, text-decoration, border, cursor, etc. -}
+none : Value { a | none_ : Supported }
+none =
+    Value "none"
 
 
-{-| Reset to the property's initial value. -}
-initial : Length
-initial =
-    LengthInitial
+{-| Normal value. Used by font-weight, font-style, line-height, white-space, etc. -}
+normal_ : Value { a | normal_ : Supported }
+normal_ =
+    Value "normal"
+
+
+
+-- CSS-WIDE KEYWORDS
+
+
+{-| Inherit the value from the parent element. Works with any property. -}
+inherit_ : Value { a | inherit_ : Supported }
+inherit_ =
+    Value "inherit"
+
+
+{-| Reset to the property's initial value. Works with any property. -}
+initial_ : Value { a | initial_ : Supported }
+initial_ =
+    Value "initial"
 
 
 {-| Unset the property (acts as inherit or initial depending on context). -}
-unset : Length
-unset =
-    LengthUnset
+unset_ : Value { a | unset_ : Supported }
+unset_ =
+    Value "unset"
 
 
-{-| Build a calc() expression by adding two lengths. -}
-calcAdd : Length -> Length -> Length
-calcAdd a b =
-    LengthCalc (CalcAdd (CalcLength a) (CalcLength b))
 
-
-{-| Build a calc() expression by subtracting two lengths. -}
-calcSub : Length -> Length -> Length
-calcSub a b =
-    LengthCalc (CalcSub (CalcLength a) (CalcLength b))
-
-
-{-| Build a calc() expression by multiplying a length by a number. -}
-calcMul : Length -> Float -> Length
-calcMul a n =
-    LengthCalc (CalcMul (CalcLength a) n)
-
-
-{-| Build a calc() expression by dividing a length by a number. -}
-calcDiv : Length -> Float -> Length
-calcDiv a n =
-    LengthCalc (CalcDiv (CalcLength a) n)
-
-
-{-| Render a Length to its CSS string representation. -}
-lengthToString : Length -> String
-lengthToString length =
-    case length of
-        Px n ->
-            String.fromFloat n ++ "px"
-
-        Em n ->
-            String.fromFloat n ++ "em"
-
-        Rem n ->
-            String.fromFloat n ++ "rem"
-
-        Pct n ->
-            String.fromFloat n ++ "%"
-
-        Vh n ->
-            String.fromFloat n ++ "vh"
-
-        Vw n ->
-            String.fromFloat n ++ "vw"
-
-        Vmin n ->
-            String.fromFloat n ++ "vmin"
-
-        Vmax n ->
-            String.fromFloat n ++ "vmax"
-
-        Ch n ->
-            String.fromFloat n ++ "ch"
-
-        Ex n ->
-            String.fromFloat n ++ "ex"
-
-        Pt n ->
-            String.fromFloat n ++ "pt"
-
-        Cm n ->
-            String.fromFloat n ++ "cm"
-
-        Mm n ->
-            String.fromFloat n ++ "mm"
-
-        LengthZero ->
-            "0"
-
-        LengthAuto ->
-            "auto"
-
-        LengthCalc expr ->
-            "calc(" ++ calcExprToString expr ++ ")"
-
-        LengthInherit ->
-            "inherit"
-
-        LengthInitial ->
-            "initial"
-
-        LengthUnset ->
-            "unset"
-
-
-calcExprToString : CalcExpr -> String
-calcExprToString expr =
-    case expr of
-        CalcLength l ->
-            lengthToString l
-
-        CalcAdd a b ->
-            calcExprToString a ++ " + " ++ calcExprToString b
-
-        CalcSub a b ->
-            calcExprToString a ++ " - " ++ calcExprToString b
-
-        CalcMul a n ->
-            calcExprToString a ++ " * " ++ String.fromFloat n
-
-        CalcDiv a n ->
-            calcExprToString a ++ " / " ++ String.fromFloat n
-
-
--- COLOR
-
-
-{-| A CSS color value supporting all standard color formats. -}
-type Color
-    = Rgba Float Float Float Float
-    | Hsla Float Float Float Float
-    | Hex String
-    | ColorCurrentColor
-    | ColorTransparent
-    | ColorInherit
-    | ColorInitial
-    | ColorUnset
+-- COLOR CONSTRUCTORS
 
 
 {-| Create a color from red, green, blue components (0-255). -}
-rgb : Int -> Int -> Int -> Color
+rgb : Int -> Int -> Int -> Value { a | color_ : Supported }
 rgb r g b =
-    Rgba (Basics.toFloat r) (Basics.toFloat g) (Basics.toFloat b) 1.0
+    Value ("rgb(" ++ String.fromInt r ++ ", " ++ String.fromInt g ++ ", " ++ String.fromInt b ++ ")")
 
 
 {-| Create a color from red, green, blue, alpha components (0-255, 0.0-1.0). -}
-rgba : Int -> Int -> Int -> Float -> Color
+rgba : Int -> Int -> Int -> Float -> Value { a | color_ : Supported }
 rgba r g b a =
-    Rgba (Basics.toFloat r) (Basics.toFloat g) (Basics.toFloat b) a
+    Value ("rgba(" ++ String.fromInt r ++ ", " ++ String.fromInt g ++ ", " ++ String.fromInt b ++ ", " ++ String.fromFloat a ++ ")")
 
 
 {-| Create a color from hue (0-360), saturation (0-1), lightness (0-1). -}
-hsl : Float -> Float -> Float -> Color
+hsl : Float -> Float -> Float -> Value { a | color_ : Supported }
 hsl h s l =
-    Hsla h s l 1.0
+    Value ("hsl(" ++ String.fromFloat h ++ ", " ++ String.fromFloat (s * 100) ++ "%, " ++ String.fromFloat (l * 100) ++ "%)")
 
 
 {-| Create a color from hue, saturation, lightness, alpha (0-360, 0-1, 0-1, 0-1). -}
-hsla : Float -> Float -> Float -> Float -> Color
+hsla : Float -> Float -> Float -> Float -> Value { a | color_ : Supported }
 hsla h s l a =
-    Hsla h s l a
+    Value ("hsla(" ++ String.fromFloat h ++ ", " ++ String.fromFloat (s * 100) ++ "%, " ++ String.fromFloat (l * 100) ++ "%, " ++ String.fromFloat a ++ ")")
 
 
-{-| Create a color from a hex string. Supports 3, 4, 6, and 8 character
-formats (with or without leading #). Returns Nothing for invalid input.
+{-| Create a color from a hex string. Accepts formats like "#fff", "#ffffff",
+"fff", "ffffff" (with or without #). No validation — invalid input produces
+invalid CSS. Use `rgb` for guaranteed-correct color values.
 -}
-hex : String -> Maybe Color
+hex : String -> Value { a | color_ : Supported }
 hex str =
-    let
-        cleaned =
-            if String.startsWith "#" str then
-                String.dropLeft 1 str
-            else
-                str
-
-        len =
-            String.length cleaned
-
-        validChars =
-            String.all isHexChar cleaned
-    in
-    if validChars && (len == 3 || len == 4 || len == 6 || len == 8) then
-        Just (Hex cleaned)
+    if String.startsWith "#" str then
+        Value str
     else
-        Nothing
-
-
-isHexChar : Char -> Bool
-isHexChar c =
-    Char.isAlphaNum c
-        && (Char.isDigit c
-            || c == 'a' || c == 'b' || c == 'c' || c == 'd' || c == 'e' || c == 'f'
-            || c == 'A' || c == 'B' || c == 'C' || c == 'D' || c == 'E' || c == 'F'
-           )
+        Value ("#" ++ str)
 
 
 {-| The currentColor keyword. Inherits the element's color property. -}
-currentColor : Color
+currentColor : Value { a | currentColor_ : Supported }
 currentColor =
-    ColorCurrentColor
+    Value "currentColor"
 
 
-{-| Fully transparent. -}
-transparent : Color
+{-| Fully transparent color. -}
+transparent : Value { a | transparent_ : Supported }
 transparent =
-    ColorTransparent
+    Value "transparent"
 
 
-{-| Render a Color to its CSS string representation. -}
-colorToString : Color -> String
-colorToString clr =
-    case clr of
-        Rgba r g b a ->
-            if a == 1.0 then
-                "rgb(" ++ String.fromFloat r ++ ", " ++ String.fromFloat g ++ ", " ++ String.fromFloat b ++ ")"
-            else
-                "rgba(" ++ String.fromFloat r ++ ", " ++ String.fromFloat g ++ ", " ++ String.fromFloat b ++ ", " ++ String.fromFloat a ++ ")"
 
-        Hsla h s l a ->
-            if a == 1.0 then
-                "hsl(" ++ String.fromFloat h ++ ", " ++ String.fromFloat (s * 100) ++ "%, " ++ String.fromFloat (l * 100) ++ "%)"
-            else
-                "hsla(" ++ String.fromFloat h ++ ", " ++ String.fromFloat (s * 100) ++ "%, " ++ String.fromFloat (l * 100) ++ "%, " ++ String.fromFloat a ++ ")"
-
-        Hex str ->
-            "#" ++ str
-
-        ColorCurrentColor ->
-            "currentColor"
-
-        ColorTransparent ->
-            "transparent"
-
-        ColorInherit ->
-            "inherit"
-
-        ColorInitial ->
-            "initial"
-
-        ColorUnset ->
-            "unset"
+-- NUMBER CONSTRUCTORS
 
 
--- ANGLE
+{-| Create a unitless number value. Used for opacity, flex-grow, line-height, etc. -}
+num : Float -> Value { a | num_ : Supported, calc_ : Supported }
+num n =
+    Value (String.fromFloat n)
 
 
-{-| A CSS angle value for transforms and gradients. -}
-type Angle
-    = Deg Float
-    | Rad Float
-    | Grad Float
-    | Turn Float
+{-| Create an integer value. Used for z-index, font-weight, order, etc. -}
+int_ : Int -> Value { a | int_ : Supported, calc_ : Supported }
+int_ n =
+    Value (String.fromInt n)
 
 
-{-| Create a degree angle value. -}
-deg : Float -> Angle
-deg n =
-    Deg n
 
-
-{-| Create a radian angle value. -}
-rad : Float -> Angle
-rad n =
-    Rad n
-
-
-{-| Create a gradian angle value. -}
-grad : Float -> Angle
-grad n =
-    Grad n
-
-
-{-| Create a turn angle value (1 turn = 360 degrees). -}
-turn : Float -> Angle
-turn n =
-    Turn n
-
-
-{-| Render an Angle to its CSS string representation. -}
-angleToString : Angle -> String
-angleToString angle =
-    case angle of
-        Deg n ->
-            String.fromFloat n ++ "deg"
-
-        Rad n ->
-            String.fromFloat n ++ "rad"
-
-        Grad n ->
-            String.fromFloat n ++ "grad"
-
-        Turn n ->
-            String.fromFloat n ++ "turn"
-
-
--- TIME
-
-
-{-| A CSS time value for transitions and animations. -}
-type Time
-    = Sec Float
-    | Ms Float
+-- TIME CONSTRUCTORS
 
 
 {-| Create a seconds time value. -}
-sec : Float -> Time
+sec : Float -> Value { a | time_ : Supported, calc_ : Supported }
 sec n =
-    Sec n
+    Value (String.fromFloat n ++ "s")
 
 
 {-| Create a milliseconds time value. -}
-ms : Float -> Time
+ms : Float -> Value { a | time_ : Supported, calc_ : Supported }
 ms n =
-    Ms n
+    Value (String.fromFloat n ++ "ms")
 
 
-{-| Render a Time to its CSS string representation. -}
-timeToString : Time -> String
-timeToString time =
-    case time of
-        Sec n ->
-            String.fromFloat n ++ "s"
 
-        Ms n ->
-            String.fromFloat n ++ "ms"
+-- ANGLE CONSTRUCTORS
 
 
--- NUMBER
+{-| Create a degree angle value. -}
+deg : Float -> Value { a | angle_ : Supported, calc_ : Supported }
+deg n =
+    Value (String.fromFloat n ++ "deg")
 
 
-{-| A CSS number value (unitless). -}
-type Number
-    = Num Float
-    | NumInherit
-    | NumInitial
-    | NumUnset
+{-| Create a radian angle value. -}
+rad : Float -> Value { a | angle_ : Supported, calc_ : Supported }
+rad n =
+    Value (String.fromFloat n ++ "rad")
 
 
-{-| Render a Number to its CSS string representation. -}
-numberToString : Number -> String
-numberToString num =
-    case num of
-        Num n ->
-            String.fromFloat n
+{-| Create a gradian angle value. -}
+grad : Float -> Value { a | angle_ : Supported, calc_ : Supported }
+grad n =
+    Value (String.fromFloat n ++ "grad")
 
-        NumInherit ->
-            "inherit"
 
-        NumInitial ->
-            "initial"
+{-| Create a turn angle value (1 turn = 360 degrees). -}
+turn : Float -> Value { a | angle_ : Supported, calc_ : Supported }
+turn n =
+    Value (String.fromFloat n ++ "turn")
 
-        NumUnset ->
-            "unset"
 
 
--- DISPLAY
+-- DISPLAY CONSTRUCTORS
 
 
-{-| CSS display values as a closed set. -}
-type Display
-    = Block
-    | Inline
-    | InlineBlock
-    | Flex
-    | InlineFlex
-    | Grid
-    | InlineGrid
-    | Table
-    | TableRow
-    | TableCell
-    | DisplayNone
-    | Contents
-    | DisplayInherit
-    | DisplayInitial
-    | DisplayUnset
+{-| CSS display: block. -}
+block : Value { a | display_ : Supported }
+block =
+    Value "block"
 
 
-{-| Render a Display to its CSS string representation. -}
-displayToString : Display -> String
-displayToString d =
-    case d of
-        Block ->
-            "block"
+{-| CSS display: inline. -}
+inline : Value { a | display_ : Supported }
+inline =
+    Value "inline"
 
-        Inline ->
-            "inline"
 
-        InlineBlock ->
-            "inline-block"
+{-| CSS display: inline-block. -}
+inlineBlock : Value { a | display_ : Supported }
+inlineBlock =
+    Value "inline-block"
 
-        Flex ->
-            "flex"
 
-        InlineFlex ->
-            "inline-flex"
+{-| CSS display: flex. Trailing underscore avoids conflict with the flex shorthand. -}
+flex_ : Value { a | display_ : Supported }
+flex_ =
+    Value "flex"
 
-        Grid ->
-            "grid"
 
-        InlineGrid ->
-            "inline-grid"
+{-| CSS display: inline-flex. -}
+inlineFlex : Value { a | display_ : Supported }
+inlineFlex =
+    Value "inline-flex"
 
-        Table ->
-            "table"
 
-        TableRow ->
-            "table-row"
+{-| CSS display: grid. Trailing underscore avoids conflict with grid properties. -}
+grid_ : Value { a | display_ : Supported }
+grid_ =
+    Value "grid"
 
-        TableCell ->
-            "table-cell"
 
-        DisplayNone ->
-            "none"
+{-| CSS display: inline-grid. -}
+inlineGrid : Value { a | display_ : Supported }
+inlineGrid =
+    Value "inline-grid"
 
-        Contents ->
-            "contents"
 
-        DisplayInherit ->
-            "inherit"
+{-| CSS display: table. -}
+table_ : Value { a | display_ : Supported }
+table_ =
+    Value "table"
 
-        DisplayInitial ->
-            "initial"
 
-        DisplayUnset ->
-            "unset"
+{-| CSS display: table-row. -}
+tableRow : Value { a | display_ : Supported }
+tableRow =
+    Value "table-row"
 
 
--- POSITION
+{-| CSS display: table-cell. -}
+tableCell : Value { a | display_ : Supported }
+tableCell =
+    Value "table-cell"
 
 
-{-| CSS position values. -}
-type Position
-    = Static
-    | Relative
-    | Absolute
-    | Fixed
-    | Sticky
-    | PositionInherit
-    | PositionInitial
-    | PositionUnset
+{-| CSS display: contents. -}
+contents : Value { a | display_ : Supported }
+contents =
+    Value "contents"
 
 
-{-| Render a Position to its CSS string representation. -}
-positionToString : Position -> String
-positionToString p =
-    case p of
-        Static ->
-            "static"
 
-        Relative ->
-            "relative"
+-- POSITION CONSTRUCTORS
 
-        Absolute ->
-            "absolute"
 
-        Fixed ->
-            "fixed"
+{-| CSS position: static. -}
+static_ : Value { a | position_ : Supported }
+static_ =
+    Value "static"
 
-        Sticky ->
-            "sticky"
 
-        PositionInherit ->
-            "inherit"
+{-| CSS position: relative. -}
+relative : Value { a | position_ : Supported }
+relative =
+    Value "relative"
 
-        PositionInitial ->
-            "initial"
 
-        PositionUnset ->
-            "unset"
+{-| CSS position: absolute. -}
+absolute : Value { a | position_ : Supported }
+absolute =
+    Value "absolute"
 
 
--- OVERFLOW
+{-| CSS position: fixed. Also valid for background-attachment. -}
+fixed : Value { a | fixed_ : Supported }
+fixed =
+    Value "fixed"
 
 
-{-| CSS overflow values. -}
-type Overflow
-    = Visible
-    | Hidden
-    | Scroll
-    | OverflowAuto
-    | OverflowInherit
-    | OverflowInitial
-    | OverflowUnset
+{-| CSS position: sticky. -}
+sticky : Value { a | position_ : Supported }
+sticky =
+    Value "sticky"
 
 
-{-| Render an Overflow to its CSS string representation. -}
-overflowToString : Overflow -> String
-overflowToString o =
-    case o of
-        Visible ->
-            "visible"
 
-        Hidden ->
-            "hidden"
+-- OVERFLOW CONSTRUCTORS
 
-        Scroll ->
-            "scroll"
 
-        OverflowAuto ->
-            "auto"
+{-| CSS overflow/visibility: visible. -}
+visible : Value { a | visible_ : Supported }
+visible =
+    Value "visible"
 
-        OverflowInherit ->
-            "inherit"
 
-        OverflowInitial ->
-            "initial"
+{-| CSS overflow/visibility: hidden. -}
+hidden : Value { a | hidden_ : Supported }
+hidden =
+    Value "hidden"
 
-        OverflowUnset ->
-            "unset"
 
+{-| CSS overflow: scroll. Also valid for background-attachment. -}
+scroll_ : Value { a | scroll_ : Supported }
+scroll_ =
+    Value "scroll"
 
--- TEXT ALIGN
 
+{-| CSS overflow: clip. Also valid for text-overflow. -}
+clip : Value { a | clip_ : Supported }
+clip =
+    Value "clip"
 
-{-| CSS text-align values. -}
-type TextAlign
-    = Left
-    | Right
-    | Center
-    | Justify
-    | TextAlignInherit
-    | TextAlignInitial
-    | TextAlignUnset
 
 
-{-| Render a TextAlign to its CSS string representation. -}
-textAlignToString : TextAlign -> String
-textAlignToString ta =
-    case ta of
-        Left ->
-            "left"
+-- TEXT / ALIGNMENT CONSTRUCTORS
 
-        Right ->
-            "right"
 
-        Center ->
-            "center"
+{-| CSS keyword: left. Used by text-align, float, clear, background-position. -}
+left_ : Value { a | left_ : Supported }
+left_ =
+    Value "left"
 
-        Justify ->
-            "justify"
 
-        TextAlignInherit ->
-            "inherit"
+{-| CSS keyword: right. Used by text-align, float, clear, background-position. -}
+right_ : Value { a | right_ : Supported }
+right_ =
+    Value "right"
 
-        TextAlignInitial ->
-            "initial"
 
-        TextAlignUnset ->
-            "unset"
+{-| CSS keyword: center. Used by text-align, alignment, background-position. -}
+center : Value { a | center_ : Supported }
+center =
+    Value "center"
 
 
--- FONT WEIGHT
+{-| CSS text-align: justify. -}
+justify : Value { a | textAlign_ : Supported }
+justify =
+    Value "justify"
 
 
-{-| CSS font-weight values. -}
-type FontWeight
-    = Bold
-    | Bolder
-    | Lighter
-    | FontWeightNum Int
-    | FontWeightNormal
-    | FontWeightInherit
-    | FontWeightInitial
-    | FontWeightUnset
+{-| CSS keyword: start. Used by text-align, alignment. -}
+start : Value { a | start_ : Supported }
+start =
+    Value "start"
 
 
-{-| Render a FontWeight to its CSS string representation. -}
-fontWeightToString : FontWeight -> String
-fontWeightToString fw =
-    case fw of
-        Bold ->
-            "bold"
+{-| CSS keyword: end. Used by text-align, alignment. -}
+end_ : Value { a | end_ : Supported }
+end_ =
+    Value "end"
 
-        Bolder ->
-            "bolder"
 
-        Lighter ->
-            "lighter"
 
-        FontWeightNum n ->
-            String.fromInt n
+-- FONT WEIGHT CONSTRUCTORS
 
-        FontWeightNormal ->
-            "normal"
 
-        FontWeightInherit ->
-            "inherit"
+{-| CSS font-weight: bold. -}
+bold : Value { a | fontWeight_ : Supported }
+bold =
+    Value "bold"
 
-        FontWeightInitial ->
-            "initial"
 
-        FontWeightUnset ->
-            "unset"
+{-| CSS font-weight: bolder. -}
+bolder : Value { a | fontWeight_ : Supported }
+bolder =
+    Value "bolder"
 
 
--- FONT STYLE
+{-| CSS font-weight: lighter. -}
+lighter : Value { a | fontWeight_ : Supported }
+lighter =
+    Value "lighter"
 
 
-{-| CSS font-style values. -}
-type FontStyle
-    = Italic
-    | Oblique
-    | FontStyleNormal
-    | FontStyleInherit
-    | FontStyleInitial
-    | FontStyleUnset
 
+-- FONT STYLE CONSTRUCTORS
 
-{-| Render a FontStyle to its CSS string representation. -}
-fontStyleToString : FontStyle -> String
-fontStyleToString fs =
-    case fs of
-        Italic ->
-            "italic"
 
-        Oblique ->
-            "oblique"
+{-| CSS font-style: italic. -}
+italic : Value { a | fontStyle_ : Supported }
+italic =
+    Value "italic"
 
-        FontStyleNormal ->
-            "normal"
 
-        FontStyleInherit ->
-            "inherit"
+{-| CSS font-style: oblique. -}
+oblique : Value { a | fontStyle_ : Supported }
+oblique =
+    Value "oblique"
 
-        FontStyleInitial ->
-            "initial"
 
-        FontStyleUnset ->
-            "unset"
 
+-- TEXT DECORATION CONSTRUCTORS
 
--- TEXT DECORATION
 
+{-| CSS text-decoration: underline. -}
+underline : Value { a | textDecoration_ : Supported }
+underline =
+    Value "underline"
 
-{-| CSS text-decoration values. -}
-type TextDecoration
-    = Underline
-    | Overline
-    | LineThrough
-    | TextDecorationNone
-    | TextDecorationInherit
-    | TextDecorationInitial
-    | TextDecorationUnset
 
+{-| CSS text-decoration: overline. -}
+overline : Value { a | textDecoration_ : Supported }
+overline =
+    Value "overline"
 
-{-| Render a TextDecoration to its CSS string representation. -}
-textDecorationToString : TextDecoration -> String
-textDecorationToString td =
-    case td of
-        Underline ->
-            "underline"
 
-        Overline ->
-            "overline"
+{-| CSS text-decoration: line-through. -}
+lineThrough : Value { a | textDecoration_ : Supported }
+lineThrough =
+    Value "line-through"
 
-        LineThrough ->
-            "line-through"
 
-        TextDecorationNone ->
-            "none"
 
-        TextDecorationInherit ->
-            "inherit"
+-- TEXT TRANSFORM CONSTRUCTORS
 
-        TextDecorationInitial ->
-            "initial"
 
-        TextDecorationUnset ->
-            "unset"
+{-| CSS text-transform: uppercase. -}
+uppercase : Value { a | textTransform_ : Supported }
+uppercase =
+    Value "uppercase"
 
 
--- TEXT TRANSFORM
+{-| CSS text-transform: lowercase. -}
+lowercase : Value { a | textTransform_ : Supported }
+lowercase =
+    Value "lowercase"
 
 
-{-| CSS text-transform values. -}
-type TextTransform
-    = Uppercase
-    | Lowercase
-    | Capitalize
-    | TextTransformNone
-    | TextTransformInherit
-    | TextTransformInitial
-    | TextTransformUnset
+{-| CSS text-transform: capitalize. -}
+capitalize : Value { a | textTransform_ : Supported }
+capitalize =
+    Value "capitalize"
 
 
-{-| Render a TextTransform to its CSS string representation. -}
-textTransformToString : TextTransform -> String
-textTransformToString tt =
-    case tt of
-        Uppercase ->
-            "uppercase"
 
-        Lowercase ->
-            "lowercase"
+-- CURSOR CONSTRUCTORS
 
-        Capitalize ->
-            "capitalize"
 
-        TextTransformNone ->
-            "none"
+{-| CSS cursor: pointer. -}
+pointer : Value { a | cursor_ : Supported }
+pointer =
+    Value "pointer"
 
-        TextTransformInherit ->
-            "inherit"
 
-        TextTransformInitial ->
-            "initial"
+{-| CSS cursor: default. -}
+cursorDefault : Value { a | cursor_ : Supported }
+cursorDefault =
+    Value "default"
 
-        TextTransformUnset ->
-            "unset"
 
+{-| CSS cursor: text. -}
+cursorText : Value { a | cursor_ : Supported }
+cursorText =
+    Value "text"
 
--- CURSOR
 
+{-| CSS cursor: move. -}
+cursorMove : Value { a | cursor_ : Supported }
+cursorMove =
+    Value "move"
 
-{-| CSS cursor values. -}
-type Cursor
-    = CursorPointer
-    | CursorDefault
-    | CursorText
-    | CursorMove
-    | CursorNotAllowed
-    | CursorCrosshair
-    | CursorGrab
-    | CursorGrabbing
-    | CursorWait
-    | CursorHelp
-    | CursorNone
-    | CursorInherit
-    | CursorInitial
-    | CursorUnset
 
+{-| CSS cursor: not-allowed. -}
+notAllowed : Value { a | cursor_ : Supported }
+notAllowed =
+    Value "not-allowed"
 
-{-| Render a Cursor to its CSS string representation. -}
-cursorToString : Cursor -> String
-cursorToString c =
-    case c of
-        CursorPointer ->
-            "pointer"
 
-        CursorDefault ->
-            "default"
+{-| CSS cursor: crosshair. -}
+crosshair : Value { a | cursor_ : Supported }
+crosshair =
+    Value "crosshair"
 
-        CursorText ->
-            "text"
 
-        CursorMove ->
-            "move"
+{-| CSS cursor: grab. -}
+grab : Value { a | cursor_ : Supported }
+grab =
+    Value "grab"
 
-        CursorNotAllowed ->
-            "not-allowed"
 
-        CursorCrosshair ->
-            "crosshair"
+{-| CSS cursor: grabbing. -}
+grabbing : Value { a | cursor_ : Supported }
+grabbing =
+    Value "grabbing"
 
-        CursorGrab ->
-            "grab"
 
-        CursorGrabbing ->
-            "grabbing"
+{-| CSS cursor: wait. -}
+cursorWait : Value { a | cursor_ : Supported }
+cursorWait =
+    Value "wait"
 
-        CursorWait ->
-            "wait"
 
-        CursorHelp ->
-            "help"
+{-| CSS cursor: help. -}
+cursorHelp : Value { a | cursor_ : Supported }
+cursorHelp =
+    Value "help"
 
-        CursorNone ->
-            "none"
 
-        CursorInherit ->
-            "inherit"
 
-        CursorInitial ->
-            "initial"
+-- FLEX DIRECTION CONSTRUCTORS
 
-        CursorUnset ->
-            "unset"
 
+{-| CSS row keyword. Used in flex-direction and grid-auto-flow. -}
+row : Value { a | row_ : Supported }
+row =
+    Value "row"
 
--- FLEX DIRECTION
 
+{-| CSS flex-direction: row-reverse. -}
+rowReverse : Value { a | flexDirection_ : Supported }
+rowReverse =
+    Value "row-reverse"
 
-{-| CSS flex-direction values. -}
-type FlexDirection
-    = Row
-    | RowReverse
-    | Column
-    | ColumnReverse
-    | FlexDirectionInherit
-    | FlexDirectionInitial
-    | FlexDirectionUnset
 
+{-| CSS column keyword. Used in flex-direction and grid-auto-flow. -}
+column : Value { a | column_ : Supported }
+column =
+    Value "column"
 
-{-| Render a FlexDirection to its CSS string representation. -}
-flexDirectionToString : FlexDirection -> String
-flexDirectionToString fd =
-    case fd of
-        Row ->
-            "row"
 
-        RowReverse ->
-            "row-reverse"
+{-| CSS flex-direction: column-reverse. -}
+columnReverse : Value { a | flexDirection_ : Supported }
+columnReverse =
+    Value "column-reverse"
 
-        Column ->
-            "column"
 
-        ColumnReverse ->
-            "column-reverse"
 
-        FlexDirectionInherit ->
-            "inherit"
+-- FLEX WRAP CONSTRUCTORS
 
-        FlexDirectionInitial ->
-            "initial"
 
-        FlexDirectionUnset ->
-            "unset"
+{-| CSS flex-wrap: wrap. -}
+wrap : Value { a | flexWrap_ : Supported }
+wrap =
+    Value "wrap"
 
 
--- FLEX WRAP
+{-| CSS nowrap keyword. Used in flex-wrap and white-space. -}
+nowrap : Value { a | nowrap_ : Supported }
+nowrap =
+    Value "nowrap"
 
 
-{-| CSS flex-wrap values. -}
-type FlexWrap
-    = Wrap
-    | Nowrap
-    | WrapReverse
-    | FlexWrapInherit
-    | FlexWrapInitial
-    | FlexWrapUnset
+{-| CSS flex-wrap: wrap-reverse. -}
+wrapReverse : Value { a | flexWrap_ : Supported }
+wrapReverse =
+    Value "wrap-reverse"
 
 
-{-| Render a FlexWrap to its CSS string representation. -}
-flexWrapToString : FlexWrap -> String
-flexWrapToString fw =
-    case fw of
-        Wrap ->
-            "wrap"
 
-        Nowrap ->
-            "nowrap"
+-- ALIGNMENT CONSTRUCTORS
 
-        WrapReverse ->
-            "wrap-reverse"
 
-        FlexWrapInherit ->
-            "inherit"
+{-| CSS alignment: flex-start. -}
+flexStart : Value { a | alignment_ : Supported }
+flexStart =
+    Value "flex-start"
 
-        FlexWrapInitial ->
-            "initial"
 
-        FlexWrapUnset ->
-            "unset"
+{-| CSS alignment: flex-end. -}
+flexEnd : Value { a | alignment_ : Supported }
+flexEnd =
+    Value "flex-end"
 
 
--- ALIGNMENT
+{-| CSS alignment: space-between. -}
+spaceBetween : Value { a | alignment_ : Supported }
+spaceBetween =
+    Value "space-between"
 
 
-{-| CSS justify-content and align-items values. -}
-type Alignment
-    = FlexStart
-    | FlexEnd
-    | AlignCenter
-    | SpaceBetween
-    | SpaceAround
-    | SpaceEvenly
-    | Stretch
-    | Baseline
-    | AlignmentInherit
-    | AlignmentInitial
-    | AlignmentUnset
+{-| CSS alignment: space-around. -}
+spaceAround : Value { a | alignment_ : Supported }
+spaceAround =
+    Value "space-around"
 
 
-{-| Render an Alignment to its CSS string representation. -}
-alignmentToString : Alignment -> String
-alignmentToString a =
-    case a of
-        FlexStart ->
-            "flex-start"
+{-| CSS alignment: space-evenly. -}
+spaceEvenly : Value { a | alignment_ : Supported }
+spaceEvenly =
+    Value "space-evenly"
 
-        FlexEnd ->
-            "flex-end"
 
-        AlignCenter ->
-            "center"
+{-| CSS alignment: stretch. -}
+stretch : Value { a | alignment_ : Supported }
+stretch =
+    Value "stretch"
 
-        SpaceBetween ->
-            "space-between"
 
-        SpaceAround ->
-            "space-around"
+{-| CSS alignment: baseline. -}
+baseline : Value { a | alignment_ : Supported }
+baseline =
+    Value "baseline"
 
-        SpaceEvenly ->
-            "space-evenly"
 
-        Stretch ->
-            "stretch"
 
-        Baseline ->
-            "baseline"
+-- BORDER STYLE CONSTRUCTORS
 
-        AlignmentInherit ->
-            "inherit"
 
-        AlignmentInitial ->
-            "initial"
+{-| CSS border-style: solid. -}
+solid : Value { a | borderStyle_ : Supported }
+solid =
+    Value "solid"
 
-        AlignmentUnset ->
-            "unset"
 
+{-| CSS border-style: dashed. -}
+dashed : Value { a | borderStyle_ : Supported }
+dashed =
+    Value "dashed"
 
--- BORDER STYLE
 
+{-| CSS border-style: dotted. -}
+dotted : Value { a | borderStyle_ : Supported }
+dotted =
+    Value "dotted"
 
-{-| CSS border-style values. -}
-type BorderStyle
-    = Solid
-    | Dashed
-    | Dotted
-    | Double
-    | Groove
-    | Ridge
-    | Inset
-    | Outset
-    | BorderStyleNone
-    | BorderStyleHidden
-    | BorderStyleInherit
-    | BorderStyleInitial
-    | BorderStyleUnset
 
+{-| CSS border-style: double. -}
+double : Value { a | borderStyle_ : Supported }
+double =
+    Value "double"
 
-{-| Render a BorderStyle to its CSS string representation. -}
-borderStyleToString : BorderStyle -> String
-borderStyleToString bs =
-    case bs of
-        Solid ->
-            "solid"
 
-        Dashed ->
-            "dashed"
+{-| CSS border-style: groove. -}
+groove : Value { a | borderStyle_ : Supported }
+groove =
+    Value "groove"
 
-        Dotted ->
-            "dotted"
 
-        Double ->
-            "double"
+{-| CSS border-style: ridge. -}
+ridge : Value { a | borderStyle_ : Supported }
+ridge =
+    Value "ridge"
 
-        Groove ->
-            "groove"
 
-        Ridge ->
-            "ridge"
+{-| CSS border-style: inset. Named borderInset to avoid Elm keyword conflict. -}
+borderInset : Value { a | borderStyle_ : Supported }
+borderInset =
+    Value "inset"
 
-        Inset ->
-            "inset"
 
-        Outset ->
-            "outset"
+{-| CSS border-style: outset. -}
+outset : Value { a | borderStyle_ : Supported }
+outset =
+    Value "outset"
 
-        BorderStyleNone ->
-            "none"
 
-        BorderStyleHidden ->
-            "hidden"
 
-        BorderStyleInherit ->
-            "inherit"
+-- BACKGROUND CONSTRUCTORS
 
-        BorderStyleInitial ->
-            "initial"
 
-        BorderStyleUnset ->
-            "unset"
+{-| CSS background-size: cover. -}
+cover : Value { a | backgroundSize_ : Supported }
+cover =
+    Value "cover"
 
 
--- BACKGROUND SIZE
+{-| CSS background-size: contain. -}
+contain : Value { a | backgroundSize_ : Supported }
+contain =
+    Value "contain"
 
 
-{-| CSS background-size values. -}
-type BackgroundSize
-    = Cover
-    | Contain
-    | BackgroundSizeLength Length Length
-    | BackgroundSizeAuto
-    | BackgroundSizeInherit
-    | BackgroundSizeInitial
-    | BackgroundSizeUnset
+{-| CSS background-repeat: repeat. -}
+repeatValue : Value { a | backgroundRepeat_ : Supported }
+repeatValue =
+    Value "repeat"
 
 
-{-| Render a BackgroundSize to its CSS string representation. -}
-backgroundSizeToString : BackgroundSize -> String
-backgroundSizeToString bs =
-    case bs of
-        Cover ->
-            "cover"
+{-| CSS background-repeat: repeat-x. -}
+repeatX : Value { a | backgroundRepeat_ : Supported }
+repeatX =
+    Value "repeat-x"
 
-        Contain ->
-            "contain"
 
-        BackgroundSizeLength w h ->
-            lengthToString w ++ " " ++ lengthToString h
+{-| CSS background-repeat: repeat-y. -}
+repeatY : Value { a | backgroundRepeat_ : Supported }
+repeatY =
+    Value "repeat-y"
 
-        BackgroundSizeAuto ->
-            "auto"
 
-        BackgroundSizeInherit ->
-            "inherit"
+{-| CSS background-repeat: no-repeat. -}
+noRepeat : Value { a | backgroundRepeat_ : Supported }
+noRepeat =
+    Value "no-repeat"
 
-        BackgroundSizeInitial ->
-            "initial"
 
-        BackgroundSizeUnset ->
-            "unset"
 
+-- BOX SIZING CONSTRUCTORS
 
--- BACKGROUND REPEAT
 
+{-| CSS box-sizing: content-box. -}
+contentBox : Value { a | boxSizing_ : Supported }
+contentBox =
+    Value "content-box"
 
-{-| CSS background-repeat values. -}
-type BackgroundRepeat
-    = Repeat
-    | RepeatX
-    | RepeatY
-    | NoRepeat
-    | BackgroundRepeatInherit
-    | BackgroundRepeatInitial
-    | BackgroundRepeatUnset
 
+{-| CSS box-sizing: border-box. -}
+borderBox : Value { a | boxSizing_ : Supported }
+borderBox =
+    Value "border-box"
 
-{-| Render a BackgroundRepeat to its CSS string representation. -}
-backgroundRepeatToString : BackgroundRepeat -> String
-backgroundRepeatToString br =
-    case br of
-        Repeat ->
-            "repeat"
 
-        RepeatX ->
-            "repeat-x"
 
-        RepeatY ->
-            "repeat-y"
+-- TEXT OVERFLOW / WHITESPACE / WORD BREAK CONSTRUCTORS
 
-        NoRepeat ->
-            "no-repeat"
 
-        BackgroundRepeatInherit ->
-            "inherit"
+{-| CSS text-overflow: ellipsis. -}
+ellipsis : Value { a | textOverflow_ : Supported }
+ellipsis =
+    Value "ellipsis"
 
-        BackgroundRepeatInitial ->
-            "initial"
 
-        BackgroundRepeatUnset ->
-            "unset"
+{-| CSS white-space: pre. -}
+pre : Value { a | whiteSpace_ : Supported }
+pre =
+    Value "pre"
+
+
+{-| CSS white-space: pre-wrap. -}
+preWrap : Value { a | whiteSpace_ : Supported }
+preWrap =
+    Value "pre-wrap"
+
+
+{-| CSS white-space: pre-line. -}
+preLine : Value { a | whiteSpace_ : Supported }
+preLine =
+    Value "pre-line"
+
+
+{-| CSS white-space: break-spaces. -}
+breakSpaces : Value { a | whiteSpace_ : Supported }
+breakSpaces =
+    Value "break-spaces"
+
+
+{-| CSS word-break: break-all. -}
+breakAll : Value { a | wordBreak_ : Supported }
+breakAll =
+    Value "break-all"
+
+
+{-| CSS word-break: keep-all. -}
+keepAll : Value { a | wordBreak_ : Supported }
+keepAll =
+    Value "keep-all"
+
+
+{-| CSS word-break: break-word. -}
+breakWord_ : Value { a | wordBreak_ : Supported }
+breakWord_ =
+    Value "break-word"
+
+
+{-| CSS overflow-wrap: anywhere. -}
+anywhere : Value { a | overflowWrap_ : Supported }
+anywhere =
+    Value "anywhere"
+
+
+
+-- SIZING CONSTRUCTORS
+
+
+{-| CSS sizing keyword: fit-content. -}
+fitContent : Value { a | sizing_ : Supported }
+fitContent =
+    Value "fit-content"
+
+
+{-| CSS sizing keyword: max-content. -}
+maxContent : Value { a | sizing_ : Supported }
+maxContent =
+    Value "max-content"
+
+
+{-| CSS sizing keyword: min-content. -}
+minContent : Value { a | sizing_ : Supported }
+minContent =
+    Value "min-content"
+
+
+
+-- FONT SIZE KEYWORD CONSTRUCTORS
+
+
+{-| CSS font-size: xx-small. -}
+xxSmall : Value { a | fontSize_ : Supported }
+xxSmall =
+    Value "xx-small"
+
+
+{-| CSS font-size: x-small. -}
+xSmall : Value { a | fontSize_ : Supported }
+xSmall =
+    Value "x-small"
+
+
+{-| CSS font-size: small. -}
+small : Value { a | fontSize_ : Supported }
+small =
+    Value "small"
+
+
+{-| CSS font-size: medium. -}
+medium : Value { a | fontSize_ : Supported }
+medium =
+    Value "medium"
+
+
+{-| CSS font-size: large. -}
+large : Value { a | fontSize_ : Supported }
+large =
+    Value "large"
+
+
+{-| CSS font-size: x-large. -}
+xLarge : Value { a | fontSize_ : Supported }
+xLarge =
+    Value "x-large"
+
+
+{-| CSS font-size: xx-large. -}
+xxLarge : Value { a | fontSize_ : Supported }
+xxLarge =
+    Value "xx-large"
+
+
+
+-- BORDER WIDTH KEYWORD CONSTRUCTORS
+
+
+{-| CSS border-width: thin. -}
+thin : Value { a | borderWidth_ : Supported }
+thin =
+    Value "thin"
+
+
+{-| CSS border-width: thick. -}
+thick : Value { a | borderWidth_ : Supported }
+thick =
+    Value "thick"
+
+
+
+-- MISC KEYWORD CONSTRUCTORS
+
+
+{-| CSS grid-auto-flow: dense. -}
+dense : Value { a | gridAutoFlow_ : Supported }
+dense =
+    Value "dense"
+
+
+{-| CSS background-attachment: local. -}
+local : Value { a | backgroundAttachment_ : Supported }
+local =
+    Value "local"
+
+
+{-| CSS clear: both. -}
+both : Value { a | both_ : Supported }
+both =
+    Value "both"
+
+
+{-| CSS float/clear: inline-start. -}
+inlineStart : Value { a | inlineStart_ : Supported }
+inlineStart =
+    Value "inline-start"
+
+
+{-| CSS float/clear: inline-end. -}
+inlineEnd : Value { a | inlineEnd_ : Supported }
+inlineEnd =
+    Value "inline-end"
+
+
+{-| CSS visibility: collapse. -}
+collapse : Value { a | collapse_ : Supported }
+collapse =
+    Value "collapse"
+
+
+{-| CSS vertical-align: sub. -}
+sub : Value { a | verticalAlign_ : Supported }
+sub =
+    Value "sub"
+
+
+{-| CSS vertical-align: super. -}
+super : Value { a | verticalAlign_ : Supported }
+super =
+    Value "super"
+
+
+{-| CSS vertical-align: text-top. -}
+textTop : Value { a | verticalAlign_ : Supported }
+textTop =
+    Value "text-top"
+
+
+{-| CSS vertical-align: text-bottom. -}
+textBottom : Value { a | verticalAlign_ : Supported }
+textBottom =
+    Value "text-bottom"
+
+
+{-| CSS keyword: middle. Used by vertical-align. -}
+middle : Value { a | middle_ : Supported }
+middle =
+    Value "middle"
+
+
+{-| CSS keyword: top. Used by vertical-align, background-position. -}
+top_ : Value { a | top_ : Supported }
+top_ =
+    Value "top"
+
+
+{-| CSS keyword: bottom. Used by vertical-align, background-position. -}
+bottom_ : Value { a | bottom_ : Supported }
+bottom_ =
+    Value "bottom"
+
+
+
+-- TIMING FUNCTION CONSTRUCTORS
+
+
+{-| CSS transition-timing-function: ease. -}
+ease : Value { a | timing_ : Supported }
+ease =
+    Value "ease"
+
+
+{-| CSS transition-timing-function: linear. -}
+linear : Value { a | timing_ : Supported }
+linear =
+    Value "linear"
+
+
+{-| CSS transition-timing-function: ease-in. -}
+easeIn : Value { a | timing_ : Supported }
+easeIn =
+    Value "ease-in"
+
+
+{-| CSS transition-timing-function: ease-out. -}
+easeOut : Value { a | timing_ : Supported }
+easeOut =
+    Value "ease-out"
+
+
+{-| CSS transition-timing-function: ease-in-out. -}
+easeInOut : Value { a | timing_ : Supported }
+easeInOut =
+    Value "ease-in-out"
+
+
+{-| CSS step-start timing function. Jumps immediately to the end state. -}
+stepStart : Value { a | timing_ : Supported }
+stepStart =
+    Value "step-start"
+
+
+{-| CSS step-end timing function. Stays at the initial state until the end. -}
+stepEnd : Value { a | timing_ : Supported }
+stepEnd =
+    Value "step-end"
+
+
+{-| CSS transition-timing-function: cubic-bezier(x1, y1, x2, y2). -}
+cubicBezier : Float -> Float -> Float -> Float -> Value { a | timing_ : Supported }
+cubicBezier x1 y1 x2 y2 =
+    Value ("cubic-bezier(" ++ String.fromFloat x1 ++ ", " ++ String.fromFloat y1 ++ ", " ++ String.fromFloat x2 ++ ", " ++ String.fromFloat y2 ++ ")")
+
+
+{-| CSS transition-timing-function: steps(n). -}
+steps : Int -> Value { a | timing_ : Supported }
+steps n =
+    Value ("steps(" ++ String.fromInt n ++ ")")
+
 
 
 -- TRANSFORM
 
 
-{-| CSS transform functions. -}
-type Transform
-    = Translate Length Length
-    | Translate3d Length Length Length
-    | Scale Float Float
-    | Scale3d Float Float Float
-    | Rotate Angle
-    | Rotate3d Float Float Float Angle
-    | SkewX Angle
-    | SkewY Angle
-    | Perspective Length
-    | Matrix Float Float Float Float Float Float
+{-| An opaque CSS transform function value. Compose with `List TransformValue`
+and pass to the `transform` property.
+-}
+type TransformValue
+    = TransformValue String
+
+
+{-| Extract the CSS string from a TransformValue. -}
+transformToString : TransformValue -> String
+transformToString (TransformValue s) =
+    s
 
 
 {-| 2D translation. -}
-translate : Length -> Length -> Transform
+translate : Value (LengthSupported {}) -> Value (LengthSupported {}) -> TransformValue
 translate x y =
-    Translate x y
+    TransformValue ("translate(" ++ value x ++ ", " ++ value y ++ ")")
 
 
 {-| 3D translation. -}
-translate3d : Length -> Length -> Length -> Transform
+translate3d : Value (LengthSupported {}) -> Value (LengthSupported {}) -> Value (LengthSupported {}) -> TransformValue
 translate3d x y z =
-    Translate3d x y z
+    TransformValue ("translate3d(" ++ value x ++ ", " ++ value y ++ ", " ++ value z ++ ")")
 
 
 {-| 2D scaling. -}
-scale : Float -> Float -> Transform
+scale : Float -> Float -> TransformValue
 scale x y =
-    Scale x y
+    TransformValue ("scale(" ++ String.fromFloat x ++ ", " ++ String.fromFloat y ++ ")")
 
 
 {-| 3D scaling. -}
-scale3d : Float -> Float -> Float -> Transform
+scale3d : Float -> Float -> Float -> TransformValue
 scale3d x y z =
-    Scale3d x y z
+    TransformValue ("scale3d(" ++ String.fromFloat x ++ ", " ++ String.fromFloat y ++ ", " ++ String.fromFloat z ++ ")")
 
 
 {-| 2D rotation. -}
-rotate : Angle -> Transform
+rotate : Value (AngleSupported {}) -> TransformValue
 rotate a =
-    Rotate a
+    TransformValue ("rotate(" ++ value a ++ ")")
 
 
 {-| 3D rotation around an axis. -}
-rotate3d : Float -> Float -> Float -> Angle -> Transform
+rotate3d : Float -> Float -> Float -> Value (AngleSupported {}) -> TransformValue
 rotate3d x y z a =
-    Rotate3d x y z a
+    TransformValue ("rotate3d(" ++ String.fromFloat x ++ ", " ++ String.fromFloat y ++ ", " ++ String.fromFloat z ++ ", " ++ value a ++ ")")
 
 
 {-| Skew along the X axis. -}
-skewX : Angle -> Transform
+skewX : Value (AngleSupported {}) -> TransformValue
 skewX a =
-    SkewX a
+    TransformValue ("skewX(" ++ value a ++ ")")
 
 
 {-| Skew along the Y axis. -}
-skewY : Angle -> Transform
+skewY : Value (AngleSupported {}) -> TransformValue
 skewY a =
-    SkewY a
+    TransformValue ("skewY(" ++ value a ++ ")")
 
 
 {-| Perspective distance. -}
-perspective : Length -> Transform
+perspective : Value (LengthSupported {}) -> TransformValue
 perspective l =
-    Perspective l
+    TransformValue ("perspective(" ++ value l ++ ")")
 
 
-{-| Render a Transform to its CSS string representation. -}
-transformToString : Transform -> String
-transformToString t =
-    case t of
-        Translate x y ->
-            "translate(" ++ lengthToString x ++ ", " ++ lengthToString y ++ ")"
+{-| 2D matrix transform. -}
+matrix : Float -> Float -> Float -> Float -> Float -> Float -> TransformValue
+matrix a b c d e f =
+    TransformValue ("matrix(" ++ String.fromFloat a ++ ", " ++ String.fromFloat b ++ ", " ++ String.fromFloat c ++ ", " ++ String.fromFloat d ++ ", " ++ String.fromFloat e ++ ", " ++ String.fromFloat f ++ ")")
 
-        Translate3d x y z ->
-            "translate3d(" ++ lengthToString x ++ ", " ++ lengthToString y ++ ", " ++ lengthToString z ++ ")"
-
-        Scale x y ->
-            "scale(" ++ String.fromFloat x ++ ", " ++ String.fromFloat y ++ ")"
-
-        Scale3d x y z ->
-            "scale3d(" ++ String.fromFloat x ++ ", " ++ String.fromFloat y ++ ", " ++ String.fromFloat z ++ ")"
-
-        Rotate a ->
-            "rotate(" ++ angleToString a ++ ")"
-
-        Rotate3d x y z a ->
-            "rotate3d(" ++ String.fromFloat x ++ ", " ++ String.fromFloat y ++ ", " ++ String.fromFloat z ++ ", " ++ angleToString a ++ ")"
-
-        SkewX a ->
-            "skewX(" ++ angleToString a ++ ")"
-
-        SkewY a ->
-            "skewY(" ++ angleToString a ++ ")"
-
-        Perspective l ->
-            "perspective(" ++ lengthToString l ++ ")"
-
-        Matrix a b c d e f ->
-            "matrix(" ++ String.fromFloat a ++ ", " ++ String.fromFloat b ++ ", " ++ String.fromFloat c ++ ", " ++ String.fromFloat d ++ ", " ++ String.fromFloat e ++ ", " ++ String.fromFloat f ++ ")"
-
-
--- TIMING FUNCTION
-
-
-{-| CSS transition-timing-function values. -}
-type TimingFunction
-    = Ease
-    | Linear
-    | EaseIn
-    | EaseOut
-    | EaseInOut
-    | CubicBezier Float Float Float Float
-    | StepStart
-    | StepEnd
-    | Steps Int
-
-
-{-| Render a TimingFunction to its CSS string representation. -}
-timingFunctionToString : TimingFunction -> String
-timingFunctionToString tf =
-    case tf of
-        Ease ->
-            "ease"
-
-        Linear ->
-            "linear"
-
-        EaseIn ->
-            "ease-in"
-
-        EaseOut ->
-            "ease-out"
-
-        EaseInOut ->
-            "ease-in-out"
-
-        CubicBezier x1 y1 x2 y2 ->
-            "cubic-bezier(" ++ String.fromFloat x1 ++ ", " ++ String.fromFloat y1 ++ ", " ++ String.fromFloat x2 ++ ", " ++ String.fromFloat y2 ++ ")"
-
-        StepStart ->
-            "step-start"
-
-        StepEnd ->
-            "step-end"
-
-        Steps n ->
-            "steps(" ++ String.fromInt n ++ ")"
 
 
 -- SHADOW
 
 
-{-| CSS box-shadow definition. -}
+{-| A pre-rendered CSS shadow definition. Construct using `shadow` or
+`simpleShadow`, which type-check the inputs at construction time.
+-}
 type alias Shadow =
-    { offsetX : Length
-    , offsetY : Length
-    , blur : Length
-    , spread : Length
-    , color : Color
+    { offsetX : String
+    , offsetY : String
+    , blur : String
+    , spread : String
+    , color : String
     , inset : Bool
     }
 
 
-{-| Create a box shadow definition. -}
-shadow : { offsetX : Length, offsetY : Length, blur : Length, spread : Length, color : Color, inset : Bool } -> Shadow
+{-| Create a box shadow definition with full control over all parameters.
+Each value is type-checked at construction time — only length values are
+accepted for offsets/blur/spread, and only color values for color.
+-}
+shadow :
+    { offsetX : Value (LengthSupported {})
+    , offsetY : Value (LengthSupported {})
+    , blur : Value (LengthSupported {})
+    , spread : Value (LengthSupported {})
+    , color : Value (ColorSupported {})
+    , inset : Bool
+    }
+    -> Shadow
 shadow config =
-    config
+    { offsetX = value config.offsetX
+    , offsetY = value config.offsetY
+    , blur = value config.blur
+    , spread = value config.spread
+    , color = value config.color
+    , inset = config.inset
+    }
 
 
 {-| Create a simple non-inset shadow with just offset, blur, and color. -}
-simpleShadow : Length -> Length -> Length -> Color -> Shadow
+simpleShadow : Value (LengthSupported {}) -> Value (LengthSupported {}) -> Value (LengthSupported {}) -> Value (ColorSupported {}) -> Shadow
 simpleShadow ox oy bl clr =
-    { offsetX = ox
-    , offsetY = oy
-    , blur = bl
-    , spread = LengthZero
-    , color = clr
+    { offsetX = value ox
+    , offsetY = value oy
+    , blur = value bl
+    , spread = "0"
+    , color = value clr
     , inset = False
     }
 
@@ -1493,33 +1714,34 @@ shadowToString s =
                 ""
     in
     insetStr
-        ++ lengthToString s.offsetX
-        ++ " " ++ lengthToString s.offsetY
-        ++ " " ++ lengthToString s.blur
-        ++ " " ++ lengthToString s.spread
-        ++ " " ++ colorToString s.color
+        ++ s.offsetX
+        ++ " " ++ s.offsetY
+        ++ " " ++ s.blur
+        ++ " " ++ s.spread
+        ++ " " ++ s.color
+
 
 
 -- GRADIENT
 
 
-{-| CSS gradient definitions for backgrounds. -}
+{-| CSS gradient definitions for backgrounds. Stores pre-rendered angle strings. -}
 type Gradient
-    = LinearGradient Angle (List ColorStop)
+    = LinearGradient String (List ColorStop)
     | RadialGradient (List ColorStop)
 
 
-{-| A color stop within a gradient. -}
+{-| A color stop within a gradient. Stores pre-rendered strings. -}
 type alias ColorStop =
-    { color : Color
-    , position : Maybe Length
+    { color : String
+    , position : Maybe String
     }
 
 
 {-| Create a linear gradient at a given angle with color stops. -}
-linearGradient : Angle -> List ColorStop -> Gradient
+linearGradient : Value (AngleSupported {}) -> List ColorStop -> Gradient
 linearGradient a stops =
-    LinearGradient a stops
+    LinearGradient (value a) stops
 
 
 {-| Create a radial gradient with color stops. -}
@@ -1529,23 +1751,23 @@ radialGradient stops =
 
 
 {-| Create a color stop at a natural position. -}
-stop : Color -> ColorStop
+stop : Value (ColorSupported {}) -> ColorStop
 stop clr =
-    { color = clr, position = Nothing }
+    { color = value clr, position = Nothing }
 
 
 {-| Create a color stop at a specific position. -}
-stopAt : Color -> Length -> ColorStop
+stopAt : Value (ColorSupported {}) -> Value (LengthSupported {}) -> ColorStop
 stopAt clr pos =
-    { color = clr, position = Just pos }
+    { color = value clr, position = Just (value pos) }
 
 
 {-| Render a Gradient to its CSS string representation. -}
 gradientToString : Gradient -> String
 gradientToString g =
     case g of
-        LinearGradient a stops ->
-            "linear-gradient(" ++ angleToString a ++ ", " ++ colorStopsToString stops ++ ")"
+        LinearGradient angleStr stops ->
+            "linear-gradient(" ++ angleStr ++ ", " ++ colorStopsToString stops ++ ")"
 
         RadialGradient stops ->
             "radial-gradient(" ++ colorStopsToString stops ++ ")"
@@ -1560,27 +1782,75 @@ colorStopToString : ColorStop -> String
 colorStopToString cs =
     case cs.position of
         Nothing ->
-            colorToString cs.color
+            cs.color
 
         Just pos ->
-            colorToString cs.color ++ " " ++ lengthToString pos
+            cs.color ++ " " ++ pos
 
 
--- CSS VARIABLE
+
+-- CALC
 
 
-{-| A CSS variable reference. -}
-type CssVariable
-    = CssVariable String
+{-| Arithmetic operators for CSS calc() expressions. -}
+type CalcOp
+    = Add
+    | Sub
 
 
-{-| Define a CSS custom property (variable). -}
-var : String -> CssVariable
+{-| Build a calc() expression combining two values with addition or subtraction.
+Both operands must support calc (lengths, numbers, times, angles do; keywords don't).
+-}
+calc : Value { a | calc_ : Supported } -> CalcOp -> Value { b | calc_ : Supported } -> Value { c | calc_ : Supported }
+calc a op b =
+    let
+        opStr =
+            case op of
+                Add ->
+                    " + "
+
+                Sub ->
+                    " - "
+    in
+    Value ("calc(" ++ value a ++ opStr ++ value b ++ ")")
+
+
+{-| Build a calc() expression multiplying a value by a number. -}
+calcMul : Value { a | calc_ : Supported } -> Float -> Value { b | calc_ : Supported }
+calcMul a n =
+    Value ("calc(" ++ value a ++ " * " ++ String.fromFloat n ++ ")")
+
+
+{-| Build a calc() expression dividing a value by a number. -}
+calcDiv : Value { a | calc_ : Supported } -> Float -> Value { b | calc_ : Supported }
+calcDiv a n =
+    Value ("calc(" ++ value a ++ " / " ++ String.fromFloat n ++ ")")
+
+
+
+-- CSS VARIABLES
+
+
+{-| Reference a CSS variable as a raw string. For use with the `property`
+escape hatch: `property "width" (var "my-width")` → `width: var(--my-width)`.
+-}
+var : String -> String
 var name =
-    CssVariable name
+    "var(--" ++ name ++ ")"
 
 
-{-| Reference a CSS variable with a fallback value. -}
+{-| Reference a CSS variable as a phantom-typed Value. Bypasses type checking
+since CSS variable values are resolved at runtime. Use with typed property
+functions: `width (varValue "my-width")`.
+-}
+varValue : String -> Value a
+varValue name =
+    Value ("var(--" ++ name ++ ")")
+
+
+{-| Reference a CSS variable with a fallback value as a raw string.
+`varWithDefault "color" "#000"` → `var(--color, #000)`.
+-}
 varWithDefault : String -> String -> String
 varWithDefault name fallback =
     "var(--" ++ name ++ ", " ++ fallback ++ ")"

@@ -24,7 +24,7 @@ module Css.Animation exposing
 
 import Basics exposing (..)
 import Css exposing (Style(..), KeyframeBlock)
-import Css.Value as Value
+import Css.Value as Value exposing (Value)
 import String
 
 
@@ -75,25 +75,29 @@ animationName name =
     Property "animation-name" name
 
 
-{-| Set the animation-duration. -}
-animationDuration : Value.Time -> Style
-animationDuration t =
-    Property "animation-duration" (Value.timeToString t)
+{-| Set the animation-duration. Accepts time values (sec, ms). -}
+animationDuration : Value.BaseValue (Value.TimeSupported {}) -> Style
+animationDuration v =
+    Property "animation-duration" (Value.value v)
 
 
-{-| Set the animation-timing-function. -}
-animationTimingFunction : Value.TimingFunction -> Style
-animationTimingFunction tf =
-    Property "animation-timing-function" (Value.timingFunctionToString tf)
+{-| Set the animation-timing-function. Accepts timing function values
+(ease, linear, easeIn, easeOut, easeInOut, cubicBezier, steps).
+-}
+animationTimingFunction : Value.TimingFunctionValue -> Style
+animationTimingFunction v =
+    Property "animation-timing-function" (Value.value v)
 
 
-{-| Set the animation-delay. -}
-animationDelay : Value.Time -> Style
-animationDelay t =
-    Property "animation-delay" (Value.timeToString t)
+{-| Set the animation-delay. Accepts time values (sec, ms). -}
+animationDelay : Value.BaseValue (Value.TimeSupported {}) -> Style
+animationDelay v =
+    Property "animation-delay" (Value.value v)
 
 
-{-| Set the animation-iteration-count. -}
+{-| Set the animation-iteration-count. Pass `infinite` for infinite looping
+or a numeric string like "3".
+-}
 animationIterationCount : String -> Style
 animationIterationCount v =
     Property "animation-iteration-count" v
@@ -105,26 +109,39 @@ infinite =
     "infinite"
 
 
-{-| Set the animation-direction. -}
+{-| Set the animation-direction. Accepts "normal", "reverse",
+"alternate", "alternate-reverse".
+-}
 animationDirection : String -> Style
 animationDirection v =
     Property "animation-direction" v
 
 
-{-| Set the animation-fill-mode. -}
+{-| Set the animation-fill-mode. Accepts "none", "forwards",
+"backwards", "both".
+-}
 animationFillMode : String -> Style
 animationFillMode v =
     Property "animation-fill-mode" v
 
 
-{-| Set the animation shorthand. -}
-animation : { name : String, duration : Value.Time, timing : Value.TimingFunction, delay : Value.Time, iterationCount : String, direction : String, fillMode : String } -> Style
+{-| Set the animation shorthand combining all animation properties. -}
+animation :
+    { name : String
+    , duration : Value (Value.TimeSupported {})
+    , timing : Value (Value.TimingFunctionSupported {})
+    , delay : Value (Value.TimeSupported {})
+    , iterationCount : String
+    , direction : String
+    , fillMode : String
+    }
+    -> Style
 animation config =
     Property "animation"
         (config.name
-            ++ " " ++ Value.timeToString config.duration
-            ++ " " ++ Value.timingFunctionToString config.timing
-            ++ " " ++ Value.timeToString config.delay
+            ++ " " ++ Value.value config.duration
+            ++ " " ++ Value.value config.timing
+            ++ " " ++ Value.value config.delay
             ++ " " ++ config.iterationCount
             ++ " " ++ config.direction
             ++ " " ++ config.fillMode

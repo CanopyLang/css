@@ -6,6 +6,7 @@ module Css.Media exposing
     , MediaPointer(..)
     , MediaType(..)
     , withMedia, withMediaQuery
+    , minWidth, maxWidth, minHeight, maxHeight
     , atMinWidth, atMaxWidth
     , onPrint, prefersDark, prefersLight, prefersReducedMotion
     , portrait, landscape
@@ -19,6 +20,7 @@ module Css.Media exposing
 
 # Media Queries
 @docs withMedia, withMediaQuery
+@docs minWidth, maxWidth, minHeight, maxHeight
 @docs atMinWidth, atMaxWidth, onPrint
 @docs prefersDark, prefersLight, prefersReducedMotion
 @docs portrait, landscape
@@ -29,17 +31,19 @@ module Css.Media exposing
 
 import Basics exposing (..)
 import Css exposing (Style(..))
-import Css.Value as Value
+import Css.Value as Value exposing (Value)
 import List
 import String
 
 
-{-| A media feature for use in media queries. -}
+{-| A media feature for use in media queries. Stores pre-formatted
+CSS strings internally from phantom-typed length values.
+-}
 type MediaFeature
-    = MinWidth Value.Length
-    | MaxWidth Value.Length
-    | MinHeight Value.Length
-    | MaxHeight Value.Length
+    = MinWidth String
+    | MaxWidth String
+    | MinHeight String
+    | MaxHeight String
     | Orientation MediaOrientation
     | PrefersColorScheme ColorScheme
     | PrefersReducedMotion
@@ -85,33 +89,23 @@ type MediaType
 mediaFeatureToString : MediaFeature -> String
 mediaFeatureToString feature =
     case feature of
-        MinWidth l ->
-            "(min-width: " ++ Value.lengthToString l ++ ")"
+        MinWidth str ->
+            "(min-width: " ++ str ++ ")"
 
-        MaxWidth l ->
-            "(max-width: " ++ Value.lengthToString l ++ ")"
+        MaxWidth str ->
+            "(max-width: " ++ str ++ ")"
 
-        MinHeight l ->
-            "(min-height: " ++ Value.lengthToString l ++ ")"
+        MinHeight str ->
+            "(min-height: " ++ str ++ ")"
 
-        MaxHeight l ->
-            "(max-height: " ++ Value.lengthToString l ++ ")"
+        MaxHeight str ->
+            "(max-height: " ++ str ++ ")"
 
         Orientation orient ->
-            case orient of
-                Portrait ->
-                    "(orientation: portrait)"
-
-                Landscape ->
-                    "(orientation: landscape)"
+            orientationToString orient
 
         PrefersColorScheme scheme ->
-            case scheme of
-                LightScheme ->
-                    "(prefers-color-scheme: light)"
-
-                DarkScheme ->
-                    "(prefers-color-scheme: dark)"
+            colorSchemeToString scheme
 
         PrefersReducedMotion ->
             "(prefers-reduced-motion: reduce)"
@@ -123,23 +117,53 @@ mediaFeatureToString feature =
             "(max-resolution: " ++ String.fromFloat r ++ "dpi)"
 
         Hover h ->
-            case h of
-                HoverCapable ->
-                    "(hover: hover)"
-
-                HoverNone ->
-                    "(hover: none)"
+            hoverToString h
 
         Pointer p ->
-            case p of
-                FinePointer ->
-                    "(pointer: fine)"
+            pointerToString p
 
-                CoarsePointer ->
-                    "(pointer: coarse)"
 
-                NoPointer ->
-                    "(pointer: none)"
+orientationToString : MediaOrientation -> String
+orientationToString orient =
+    case orient of
+        Portrait ->
+            "(orientation: portrait)"
+
+        Landscape ->
+            "(orientation: landscape)"
+
+
+colorSchemeToString : ColorScheme -> String
+colorSchemeToString scheme =
+    case scheme of
+        LightScheme ->
+            "(prefers-color-scheme: light)"
+
+        DarkScheme ->
+            "(prefers-color-scheme: dark)"
+
+
+hoverToString : MediaHover -> String
+hoverToString h =
+    case h of
+        HoverCapable ->
+            "(hover: hover)"
+
+        HoverNone ->
+            "(hover: none)"
+
+
+pointerToString : MediaPointer -> String
+pointerToString p =
+    case p of
+        FinePointer ->
+            "(pointer: fine)"
+
+        CoarsePointer ->
+            "(pointer: coarse)"
+
+        NoPointer ->
+            "(pointer: none)"
 
 
 {-| Render a MediaType to its CSS string representation. -}
@@ -156,7 +180,9 @@ mediaTypeToString mt =
             "all"
 
 
-{-| Apply styles only when a media query matches. -}
+{-| Apply styles only when a media query matches. Media features are
+joined with "and".
+-}
 withMedia : List MediaFeature -> List Style -> Style
 withMedia features styles =
     MediaQuery (String.join " and " (List.map mediaFeatureToString features)) styles
@@ -168,16 +194,46 @@ withMediaQuery query styles =
     MediaQuery query styles
 
 
-{-| Apply styles only on screens at least this wide (min-width). -}
-atMinWidth : Value.Length -> List Style -> Style
-atMinWidth l styles =
-    MediaQuery ("(min-width: " ++ Value.lengthToString l ++ ")") styles
+{-| Create a min-width media feature from a phantom-typed length value.
+For use with `withMedia`: `withMedia [ minWidth (px 768) ] [ ... ]`.
+-}
+minWidth : Value (Value.LengthSupported {}) -> MediaFeature
+minWidth v =
+    MinWidth (Value.value v)
 
 
-{-| Apply styles only on screens at most this wide (max-width). -}
-atMaxWidth : Value.Length -> List Style -> Style
-atMaxWidth l styles =
-    MediaQuery ("(max-width: " ++ Value.lengthToString l ++ ")") styles
+{-| Create a max-width media feature from a phantom-typed length value. -}
+maxWidth : Value (Value.LengthSupported {}) -> MediaFeature
+maxWidth v =
+    MaxWidth (Value.value v)
+
+
+{-| Create a min-height media feature from a phantom-typed length value. -}
+minHeight : Value (Value.LengthSupported {}) -> MediaFeature
+minHeight v =
+    MinHeight (Value.value v)
+
+
+{-| Create a max-height media feature from a phantom-typed length value. -}
+maxHeight : Value (Value.LengthSupported {}) -> MediaFeature
+maxHeight v =
+    MaxHeight (Value.value v)
+
+
+{-| Apply styles only on screens at least this wide (min-width).
+Accepts phantom-typed length values.
+-}
+atMinWidth : Value (Value.LengthSupported {}) -> List Style -> Style
+atMinWidth v styles =
+    MediaQuery ("(min-width: " ++ Value.value v ++ ")") styles
+
+
+{-| Apply styles only on screens at most this wide (max-width).
+Accepts phantom-typed length values.
+-}
+atMaxWidth : Value (Value.LengthSupported {}) -> List Style -> Style
+atMaxWidth v styles =
+    MediaQuery ("(max-width: " ++ Value.value v ++ ")") styles
 
 
 {-| Apply styles only in print media. -}

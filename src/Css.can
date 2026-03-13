@@ -9,8 +9,10 @@ module Css exposing
     , overflow, overflowX, overflowY
     , visibility, opacity
     , width, height, minWidth, minHeight, maxWidth, maxHeight
-    , margin, margin4, marginTop, marginRight, marginBottom, marginLeft
-    , padding, padding4, paddingTop, paddingRight, paddingBottom, paddingLeft
+    , margin, margin2, margin3, margin4
+    , marginTop, marginRight, marginBottom, marginLeft
+    , padding, padding2, padding3, padding4
+    , paddingTop, paddingRight, paddingBottom, paddingLeft
     , boxSizing
     , border, borderTop, borderRight, borderBottom, borderLeft
     , borderRadius, borderRadius4
@@ -26,7 +28,7 @@ module Css exposing
     , gap, rowGap, columnGap
     , gridTemplateColumns, gridTemplateRows, gridColumn, gridRow
     , gridArea, gridTemplateAreas, gridAutoFlow, gridAutoColumns, gridAutoRows
-    , backgroundImage, backgroundGradient, backgroundSize
+    , backgroundImage, backgroundGradient, backgroundSize, backgroundSize2
     , backgroundPosition, backgroundRepeat, backgroundAttachment
     , transform, transformOrigin
     , transition, transitions
@@ -40,14 +42,22 @@ module Css exposing
     , pseudoClass
     , before, after, placeholder, selection, firstLine, firstLetter
     , pseudoElement
+    , containerQuery, containerType, containerName
+    , nested
+    , marginInline, marginBlock, paddingInline, paddingBlock
+    , insetInline, insetBlock, borderInline, borderBlock
+    , inlineSize, blockSize
     , batch, property, setVariable, variable
-    , css, styled
+    , css, inlineStyle, styled
     , compile, toStylesheet, toStyleNode
     , styleToString
+    , layer, layerOrder
     )
 
-{-| Type-safe CSS in Canopy. Define stylesheets using typed functions
-instead of raw CSS strings.
+{-| Type-safe CSS in Canopy. Define stylesheets using phantom-typed functions
+that prevent invalid CSS at compile time. For example, `width (rgb 255 0 0)`
+is a compile error because color values lack the length markers that `width`
+requires.
 
 # Style Type
 @docs Style, Rule, Stylesheet, KeyframeBlock
@@ -58,8 +68,10 @@ instead of raw CSS strings.
 
 # Box Model
 @docs width, height, minWidth, minHeight, maxWidth, maxHeight
-@docs margin, margin4, marginTop, marginRight, marginBottom, marginLeft
-@docs padding, padding4, paddingTop, paddingRight, paddingBottom, paddingLeft
+@docs margin, margin2, margin3, margin4
+@docs marginTop, marginRight, marginBottom, marginLeft
+@docs padding, padding2, padding3, padding4
+@docs paddingTop, paddingRight, paddingBottom, paddingLeft
 @docs boxSizing
 
 # Border
@@ -82,7 +94,7 @@ instead of raw CSS strings.
 @docs gridArea, gridTemplateAreas, gridAutoFlow, gridAutoColumns, gridAutoRows
 
 # Background
-@docs backgroundImage, backgroundGradient, backgroundSize
+@docs backgroundImage, backgroundGradient, backgroundSize, backgroundSize2
 @docs backgroundPosition, backgroundRepeat, backgroundAttachment
 
 # Transform
@@ -105,15 +117,28 @@ instead of raw CSS strings.
 # Pseudo-elements
 @docs before, after, placeholder, selection, firstLine, firstLetter, pseudoElement
 
+# Container Queries
+@docs containerQuery, containerType, containerName
+
+# CSS Nesting
+@docs nested
+
+# Logical Properties
+@docs marginInline, marginBlock, paddingInline, paddingBlock
+@docs insetInline, insetBlock, borderInline, borderBlock, inlineSize, blockSize
+
 # Composition
 @docs batch, property, setVariable, variable
 
 # Integration
-@docs css, styled, compile, toStylesheet, toStyleNode, styleToString
+@docs css, inlineStyle, styled, compile, toStylesheet, toStyleNode, styleToString
+
+# Cascade Layers
+@docs layer, layerOrder
 -}
 
 import Basics exposing (..)
-import Css.Value as Value
+import Css.Value as Value exposing (Value)
 import Html
 import Html.Attributes
 import List
@@ -129,6 +154,8 @@ type Style
     | PseudoClass String (List Style)
     | PseudoElement String (List Style)
     | MediaQuery String (List Style)
+    | ContainerQuery String (List Style)
+    | Nested String (List Style)
     | Batch (List Style)
 
 
@@ -150,94 +177,104 @@ type Rule
     | MediaRule String (List Rule)
     | KeyframesRule String (List KeyframeBlock)
     | GlobalRule (List Style)
+    | LayerRule String (List Rule)
+    | LayerOrder (List String)
 
 
 
 -- LAYOUT
 
 
-{-| Set the display property. -}
-display : Value.Display -> Style
-display d =
-    Property "display" (Value.displayToString d)
+{-| Set the display property. Accepts display keywords like `block`, `flex_`,
+`grid_`, `none`, `inline`, `inlineBlock`, `contents`, etc.
+-}
+display : Value.DisplayValue -> Style
+display v =
+    Property "display" (Value.value v)
 
 
-{-| Set the position property. -}
-position : Value.Position -> Style
-position p =
-    Property "position" (Value.positionToString p)
+{-| Set the position property. Accepts `static_`, `relative`, `absolute`,
+`fixed`, `sticky`.
+-}
+position : Value.PositionValue -> Style
+position v =
+    Property "position" (Value.value v)
 
 
 {-| Set the top offset. -}
-top : Value.Length -> Style
-top l =
-    Property "top" (Value.lengthToString l)
+top : Value.TopValue -> Style
+top v =
+    Property "top" (Value.value v)
 
 
 {-| Set the right offset. -}
-right : Value.Length -> Style
-right l =
-    Property "right" (Value.lengthToString l)
+right : Value.TopValue -> Style
+right v =
+    Property "right" (Value.value v)
 
 
 {-| Set the bottom offset. -}
-bottom : Value.Length -> Style
-bottom l =
-    Property "bottom" (Value.lengthToString l)
+bottom : Value.TopValue -> Style
+bottom v =
+    Property "bottom" (Value.value v)
 
 
 {-| Set the left offset. -}
-left : Value.Length -> Style
-left l =
-    Property "left" (Value.lengthToString l)
+left : Value.TopValue -> Style
+left v =
+    Property "left" (Value.value v)
 
 
-{-| Set the z-index. -}
-zIndex : Int -> Style
-zIndex n =
-    Property "z-index" (String.fromInt n)
+{-| Set the z-index. Accepts integer values and auto. -}
+zIndex : Value.ZIndexValue -> Style
+zIndex v =
+    Property "z-index" (Value.value v)
 
 
-{-| Set the float property. -}
-float : String -> Style
+{-| Set the float property. Accepts `left_`, `right_`, `none`,
+`inlineStart`, `inlineEnd`.
+-}
+float : Value.FloatValue -> Style
 float v =
-    Property "float" v
+    Property "float" (Value.value v)
 
 
-{-| Set the clear property. -}
-clear : String -> Style
+{-| Set the clear property. Accepts `left_`, `right_`, `both`, `none`,
+`inlineStart`, `inlineEnd`.
+-}
+clear : Value.ClearValue -> Style
 clear v =
-    Property "clear" v
+    Property "clear" (Value.value v)
 
 
 {-| Set the overflow property (both axes). -}
-overflow : Value.Overflow -> Style
-overflow o =
-    Property "overflow" (Value.overflowToString o)
+overflow : Value.OverflowValue -> Style
+overflow v =
+    Property "overflow" (Value.value v)
 
 
 {-| Set the overflow-x property. -}
-overflowX : Value.Overflow -> Style
-overflowX o =
-    Property "overflow-x" (Value.overflowToString o)
+overflowX : Value.OverflowValue -> Style
+overflowX v =
+    Property "overflow-x" (Value.value v)
 
 
 {-| Set the overflow-y property. -}
-overflowY : Value.Overflow -> Style
-overflowY o =
-    Property "overflow-y" (Value.overflowToString o)
+overflowY : Value.OverflowValue -> Style
+overflowY v =
+    Property "overflow-y" (Value.value v)
 
 
-{-| Set the visibility property. -}
-visibility : String -> Style
+{-| Set the visibility property. Accepts `visible`, `hidden`, `collapse`. -}
+visibility : Value.VisibilityValue -> Style
 visibility v =
-    Property "visibility" v
+    Property "visibility" (Value.value v)
 
 
-{-| Set the opacity. -}
-opacity : Float -> Style
-opacity n =
-    Property "opacity" (String.fromFloat n)
+{-| Set the opacity. Accepts number values (0.0 to 1.0). -}
+opacity : Value.OpacityValue -> Style
+opacity v =
+    Property "opacity" (Value.value v)
 
 
 
@@ -245,187 +282,220 @@ opacity n =
 
 
 {-| Set the width. -}
-width : Value.Length -> Style
-width l =
-    Property "width" (Value.lengthToString l)
+width : Value.WidthValue -> Style
+width v =
+    Property "width" (Value.value v)
 
 
 {-| Set the height. -}
-height : Value.Length -> Style
-height l =
-    Property "height" (Value.lengthToString l)
+height : Value.WidthValue -> Style
+height v =
+    Property "height" (Value.value v)
 
 
 {-| Set the min-width. -}
-minWidth : Value.Length -> Style
-minWidth l =
-    Property "min-width" (Value.lengthToString l)
+minWidth : Value.WidthValue -> Style
+minWidth v =
+    Property "min-width" (Value.value v)
 
 
 {-| Set the min-height. -}
-minHeight : Value.Length -> Style
-minHeight l =
-    Property "min-height" (Value.lengthToString l)
+minHeight : Value.WidthValue -> Style
+minHeight v =
+    Property "min-height" (Value.value v)
 
 
 {-| Set the max-width. -}
-maxWidth : Value.Length -> Style
-maxWidth l =
-    Property "max-width" (Value.lengthToString l)
+maxWidth : Value.MaxWidthValue -> Style
+maxWidth v =
+    Property "max-width" (Value.value v)
 
 
 {-| Set the max-height. -}
-maxHeight : Value.Length -> Style
-maxHeight l =
-    Property "max-height" (Value.lengthToString l)
+maxHeight : Value.MaxWidthValue -> Style
+maxHeight v =
+    Property "max-height" (Value.value v)
 
 
-{-| Set all four margins (top, right, bottom, left). -}
-margin : Value.Length -> Style
-margin l =
-    Property "margin" (Value.lengthToString l)
+{-| Set all four margins to the same value. -}
+margin : Value.MarginValue -> Style
+margin v =
+    Property "margin" (Value.value v)
 
 
-{-| Set all four margins individually. -}
-margin4 : Value.Length -> Value.Length -> Value.Length -> Value.Length -> Style
+{-| Set vertical and horizontal margins. First value is top/bottom,
+second is left/right.
+-}
+margin2 : Value (Value.LengthSupported { auto_ : Value.Supported }) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Style
+margin2 tb lr =
+    Property "margin" (Value.value tb ++ " " ++ Value.value lr)
+
+
+{-| Set top, horizontal, and bottom margins separately. -}
+margin3 : Value (Value.LengthSupported { auto_ : Value.Supported }) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Style
+margin3 t lr b =
+    Property "margin" (Value.value t ++ " " ++ Value.value lr ++ " " ++ Value.value b)
+
+
+{-| Set all four margins individually (top, right, bottom, left).
+Does not accept CSS-wide keywords (inherit, initial, unset) per-value
+to prevent nonsensical `margin: 5px inherit 10px auto`.
+-}
+margin4 : Value (Value.LengthSupported { auto_ : Value.Supported }) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Style
 margin4 t r b l =
-    Property "margin" (Value.lengthToString t ++ " " ++ Value.lengthToString r ++ " " ++ Value.lengthToString b ++ " " ++ Value.lengthToString l)
+    Property "margin" (Value.value t ++ " " ++ Value.value r ++ " " ++ Value.value b ++ " " ++ Value.value l)
 
 
 {-| Set the top margin. -}
-marginTop : Value.Length -> Style
-marginTop l =
-    Property "margin-top" (Value.lengthToString l)
+marginTop : Value.MarginValue -> Style
+marginTop v =
+    Property "margin-top" (Value.value v)
 
 
 {-| Set the right margin. -}
-marginRight : Value.Length -> Style
-marginRight l =
-    Property "margin-right" (Value.lengthToString l)
+marginRight : Value.MarginValue -> Style
+marginRight v =
+    Property "margin-right" (Value.value v)
 
 
 {-| Set the bottom margin. -}
-marginBottom : Value.Length -> Style
-marginBottom l =
-    Property "margin-bottom" (Value.lengthToString l)
+marginBottom : Value.MarginValue -> Style
+marginBottom v =
+    Property "margin-bottom" (Value.value v)
 
 
 {-| Set the left margin. -}
-marginLeft : Value.Length -> Style
-marginLeft l =
-    Property "margin-left" (Value.lengthToString l)
+marginLeft : Value.MarginValue -> Style
+marginLeft v =
+    Property "margin-left" (Value.value v)
 
 
-{-| Set all four paddings. -}
-padding : Value.Length -> Style
-padding l =
-    Property "padding" (Value.lengthToString l)
+{-| Set all four paddings to the same value. -}
+padding : Value.PaddingValue -> Style
+padding v =
+    Property "padding" (Value.value v)
 
 
-{-| Set all four paddings individually. -}
-padding4 : Value.Length -> Value.Length -> Value.Length -> Value.Length -> Style
+{-| Set vertical and horizontal paddings. -}
+padding2 : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Style
+padding2 tb lr =
+    Property "padding" (Value.value tb ++ " " ++ Value.value lr)
+
+
+{-| Set top, horizontal, and bottom paddings separately. -}
+padding3 : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Style
+padding3 t lr b =
+    Property "padding" (Value.value t ++ " " ++ Value.value lr ++ " " ++ Value.value b)
+
+
+{-| Set all four paddings individually (top, right, bottom, left).
+Does not accept CSS-wide keywords per-value.
+-}
+padding4 : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Style
 padding4 t r b l =
-    Property "padding" (Value.lengthToString t ++ " " ++ Value.lengthToString r ++ " " ++ Value.lengthToString b ++ " " ++ Value.lengthToString l)
+    Property "padding" (Value.value t ++ " " ++ Value.value r ++ " " ++ Value.value b ++ " " ++ Value.value l)
 
 
 {-| Set the top padding. -}
-paddingTop : Value.Length -> Style
-paddingTop l =
-    Property "padding-top" (Value.lengthToString l)
+paddingTop : Value.PaddingValue -> Style
+paddingTop v =
+    Property "padding-top" (Value.value v)
 
 
 {-| Set the right padding. -}
-paddingRight : Value.Length -> Style
-paddingRight l =
-    Property "padding-right" (Value.lengthToString l)
+paddingRight : Value.PaddingValue -> Style
+paddingRight v =
+    Property "padding-right" (Value.value v)
 
 
 {-| Set the bottom padding. -}
-paddingBottom : Value.Length -> Style
-paddingBottom l =
-    Property "padding-bottom" (Value.lengthToString l)
+paddingBottom : Value.PaddingValue -> Style
+paddingBottom v =
+    Property "padding-bottom" (Value.value v)
 
 
 {-| Set the left padding. -}
-paddingLeft : Value.Length -> Style
-paddingLeft l =
-    Property "padding-left" (Value.lengthToString l)
+paddingLeft : Value.PaddingValue -> Style
+paddingLeft v =
+    Property "padding-left" (Value.value v)
 
 
-{-| Set the box-sizing property. -}
-boxSizing : String -> Style
+{-| Set the box-sizing property. Accepts `contentBox`, `borderBox`. -}
+boxSizing : Value.BoxSizingValue -> Style
 boxSizing v =
-    Property "box-sizing" v
+    Property "box-sizing" (Value.value v)
 
 
 
 -- BORDER
 
 
-{-| Set the border shorthand (width, style, color). -}
-border : Value.Length -> Value.BorderStyle -> Value.Color -> Style
+{-| Set the border shorthand (width, style, color). Each component uses
+plain `Value` (not `BaseValue`) to prevent `border: 1px inherit red`.
+-}
+border : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
 border w s c =
-    Property "border" (Value.lengthToString w ++ " " ++ Value.borderStyleToString s ++ " " ++ Value.colorToString c)
+    Property "border" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
 
 
 {-| Set the border-top. -}
-borderTop : Value.Length -> Value.BorderStyle -> Value.Color -> Style
+borderTop : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
 borderTop w s c =
-    Property "border-top" (Value.lengthToString w ++ " " ++ Value.borderStyleToString s ++ " " ++ Value.colorToString c)
+    Property "border-top" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
 
 
 {-| Set the border-right. -}
-borderRight : Value.Length -> Value.BorderStyle -> Value.Color -> Style
+borderRight : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
 borderRight w s c =
-    Property "border-right" (Value.lengthToString w ++ " " ++ Value.borderStyleToString s ++ " " ++ Value.colorToString c)
+    Property "border-right" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
 
 
 {-| Set the border-bottom. -}
-borderBottom : Value.Length -> Value.BorderStyle -> Value.Color -> Style
+borderBottom : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
 borderBottom w s c =
-    Property "border-bottom" (Value.lengthToString w ++ " " ++ Value.borderStyleToString s ++ " " ++ Value.colorToString c)
+    Property "border-bottom" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
 
 
 {-| Set the border-left. -}
-borderLeft : Value.Length -> Value.BorderStyle -> Value.Color -> Style
+borderLeft : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
 borderLeft w s c =
-    Property "border-left" (Value.lengthToString w ++ " " ++ Value.borderStyleToString s ++ " " ++ Value.colorToString c)
+    Property "border-left" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
 
 
 {-| Set the border-radius (all corners). -}
-borderRadius : Value.Length -> Style
-borderRadius l =
-    Property "border-radius" (Value.lengthToString l)
+borderRadius : Value.PaddingValue -> Style
+borderRadius v =
+    Property "border-radius" (Value.value v)
 
 
 {-| Set each border-radius individually (top-left, top-right, bottom-right, bottom-left). -}
-borderRadius4 : Value.Length -> Value.Length -> Value.Length -> Value.Length -> Style
+borderRadius4 : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Style
 borderRadius4 tl tr br bl =
-    Property "border-radius" (Value.lengthToString tl ++ " " ++ Value.lengthToString tr ++ " " ++ Value.lengthToString br ++ " " ++ Value.lengthToString bl)
+    Property "border-radius" (Value.value tl ++ " " ++ Value.value tr ++ " " ++ Value.value br ++ " " ++ Value.value bl)
 
 
 {-| Set the border-color. -}
-borderColor : Value.Color -> Style
-borderColor c =
-    Property "border-color" (Value.colorToString c)
+borderColor : Value.ColorValue -> Style
+borderColor v =
+    Property "border-color" (Value.value v)
 
 
-{-| Set the border-width. -}
-borderWidth : Value.Length -> Style
-borderWidth l =
-    Property "border-width" (Value.lengthToString l)
+{-| Set the border-width. Accepts lengths and keywords (thin, thick). -}
+borderWidth : Value.BorderWidthValue -> Style
+borderWidth v =
+    Property "border-width" (Value.value v)
 
 
 {-| Set the border-style. -}
-borderStyle : Value.BorderStyle -> Style
-borderStyle s =
-    Property "border-style" (Value.borderStyleToString s)
+borderStyle : Value.BorderStyleValue -> Style
+borderStyle v =
+    Property "border-style" (Value.value v)
 
 
 {-| Set the outline shorthand (width, style, color). -}
-outline : Value.Length -> Value.BorderStyle -> Value.Color -> Style
+outline : Value (Value.LengthSupported {}) -> Value { a | borderStyle_ : Value.Supported, none_ : Value.Supported, hidden_ : Value.Supported } -> Value (Value.ColorSupported {}) -> Style
 outline w s c =
-    Property "outline" (Value.lengthToString w ++ " " ++ Value.borderStyleToString s ++ " " ++ Value.colorToString c)
+    Property "outline" (Value.value w ++ " " ++ Value.value s ++ " " ++ Value.value c)
 
 
 {-| Remove outline. -}
@@ -435,9 +505,9 @@ outlineNone =
 
 
 {-| Set the outline-offset. -}
-outlineOffset : Value.Length -> Style
-outlineOffset l =
-    Property "outline-offset" (Value.lengthToString l)
+outlineOffset : Value.PaddingValue -> Style
+outlineOffset v =
+    Property "outline-offset" (Value.value v)
 
 
 
@@ -445,18 +515,21 @@ outlineOffset l =
 
 
 {-| Set the color (text color). -}
-color : Value.Color -> Style
-color c =
-    Property "color" (Value.colorToString c)
+color : Value.ColorValue -> Style
+color v =
+    Property "color" (Value.value v)
 
 
 {-| Set the background-color. -}
-backgroundColor : Value.Color -> Style
-backgroundColor c =
-    Property "background-color" (Value.colorToString c)
+backgroundColor : Value.ColorValue -> Style
+backgroundColor v =
+    Property "background-color" (Value.value v)
 
 
-{-| Set the font-family. Takes a list of font names. -}
+{-| Set the font-family. Takes a list of font names. Generic families
+(serif, sans-serif, monospace, etc.) are passed unquoted; others are
+quoted if they contain spaces.
+-}
 fontFamily : List String -> Style
 fontFamily fonts =
     Property "font-family" (String.join ", " (List.map quoteFont fonts))
@@ -492,94 +565,102 @@ isGenericFamily name =
         || name == "ui-rounded"
 
 
-{-| Set the font-size. -}
-fontSize : Value.Length -> Style
-fontSize l =
-    Property "font-size" (Value.lengthToString l)
+{-| Set the font-size. Accepts lengths and keyword sizes (xxSmall through xxLarge). -}
+fontSize : Value.FontSizeValue -> Style
+fontSize v =
+    Property "font-size" (Value.value v)
 
 
-{-| Set the font-weight. -}
-fontWeight : Value.FontWeight -> Style
-fontWeight fw =
-    Property "font-weight" (Value.fontWeightToString fw)
+{-| Set the font-weight. Accepts `bold`, `bolder`, `lighter`, `normal_`,
+or numeric values via `int_`.
+-}
+fontWeight : Value.FontWeightValue -> Style
+fontWeight v =
+    Property "font-weight" (Value.value v)
 
 
-{-| Set the font-style. -}
-fontStyle : Value.FontStyle -> Style
-fontStyle fs =
-    Property "font-style" (Value.fontStyleToString fs)
+{-| Set the font-style. Accepts `italic`, `oblique`, `normal_`. -}
+fontStyle : Value.FontStyleValue -> Style
+fontStyle v =
+    Property "font-style" (Value.value v)
 
 
-{-| Set the line-height. -}
-lineHeight : Value.Length -> Style
-lineHeight l =
-    Property "line-height" (Value.lengthToString l)
+{-| Set the line-height. Accepts lengths, `normal_`, or unitless numbers via `num`. -}
+lineHeight : Value.LineHeightValue -> Style
+lineHeight v =
+    Property "line-height" (Value.value v)
 
 
-{-| Set the letter-spacing. -}
-letterSpacing : Value.Length -> Style
-letterSpacing l =
-    Property "letter-spacing" (Value.lengthToString l)
+{-| Set the letter-spacing. Accepts lengths and `normal_`. -}
+letterSpacing : Value.LetterSpacingValue -> Style
+letterSpacing v =
+    Property "letter-spacing" (Value.value v)
 
 
-{-| Set the word-spacing. -}
-wordSpacing : Value.Length -> Style
-wordSpacing l =
-    Property "word-spacing" (Value.lengthToString l)
+{-| Set the word-spacing. Accepts lengths and `normal_`. -}
+wordSpacing : Value.LetterSpacingValue -> Style
+wordSpacing v =
+    Property "word-spacing" (Value.value v)
 
 
-{-| Set the text-align. -}
-textAlign : Value.TextAlign -> Style
-textAlign ta =
-    Property "text-align" (Value.textAlignToString ta)
+{-| Set the text-align. Accepts `left_`, `right_`, `center`, `justify`,
+`start`, `end_`.
+-}
+textAlign : Value.TextAlignValue -> Style
+textAlign v =
+    Property "text-align" (Value.value v)
 
 
-{-| Set the text-decoration. -}
-textDecoration : Value.TextDecoration -> Style
-textDecoration td =
-    Property "text-decoration" (Value.textDecorationToString td)
+{-| Set the text-decoration. Accepts `underline`, `overline`, `lineThrough`, `none`. -}
+textDecoration : Value.TextDecorationValue -> Style
+textDecoration v =
+    Property "text-decoration" (Value.value v)
 
 
-{-| Set the text-transform. -}
-textTransform : Value.TextTransform -> Style
-textTransform tt =
-    Property "text-transform" (Value.textTransformToString tt)
+{-| Set the text-transform. Accepts `uppercase`, `lowercase`, `capitalize`, `none`. -}
+textTransform : Value.TextTransformValue -> Style
+textTransform v =
+    Property "text-transform" (Value.value v)
 
 
 {-| Set the text-indent. -}
-textIndent : Value.Length -> Style
-textIndent l =
-    Property "text-indent" (Value.lengthToString l)
+textIndent : Value.PaddingValue -> Style
+textIndent v =
+    Property "text-indent" (Value.value v)
 
 
-{-| Set the text-overflow property. -}
-textOverflow : String -> Style
+{-| Set the text-overflow property. Accepts `ellipsis`, `clip`. -}
+textOverflow : Value.TextOverflowValue -> Style
 textOverflow v =
-    Property "text-overflow" v
+    Property "text-overflow" (Value.value v)
 
 
-{-| Set the white-space property. -}
-whiteSpace : String -> Style
+{-| Set the white-space property. Accepts `normal_`, `pre`, `preWrap`,
+`preLine`, `breakSpaces`.
+-}
+whiteSpace : Value.WhiteSpaceValue -> Style
 whiteSpace v =
-    Property "white-space" v
+    Property "white-space" (Value.value v)
 
 
-{-| Set the word-break property. -}
-wordBreak : String -> Style
+{-| Set the word-break property. Accepts `normal_`, `breakAll`, `keepAll`,
+`breakWord_`.
+-}
+wordBreak : Value.WordBreakValue -> Style
 wordBreak v =
-    Property "word-break" v
+    Property "word-break" (Value.value v)
 
 
-{-| Set the overflow-wrap property. -}
-overflowWrap : String -> Style
+{-| Set the overflow-wrap property. Accepts `normal_`, `anywhere`. -}
+overflowWrap : Value.OverflowWrapValue -> Style
 overflowWrap v =
-    Property "overflow-wrap" v
+    Property "overflow-wrap" (Value.value v)
 
 
-{-| Set the vertical-align property. -}
-verticalAlign : String -> Style
+{-| Set the vertical-align property. Accepts keyword and length values. -}
+verticalAlign : Value.VerticalAlignValue -> Style
 verticalAlign v =
-    Property "vertical-align" v
+    Property "vertical-align" (Value.value v)
 
 
 
@@ -587,100 +668,104 @@ verticalAlign v =
 
 
 {-| Set the flex-direction. -}
-flexDirection : Value.FlexDirection -> Style
-flexDirection fd =
-    Property "flex-direction" (Value.flexDirectionToString fd)
+flexDirection : Value.FlexDirectionValue -> Style
+flexDirection v =
+    Property "flex-direction" (Value.value v)
 
 
 {-| Set the flex-wrap. -}
-flexWrap : Value.FlexWrap -> Style
-flexWrap fw =
-    Property "flex-wrap" (Value.flexWrapToString fw)
+flexWrap : Value.FlexWrapValue -> Style
+flexWrap v =
+    Property "flex-wrap" (Value.value v)
 
 
 {-| Set the justify-content. -}
-justifyContent : Value.Alignment -> Style
-justifyContent a =
-    Property "justify-content" (Value.alignmentToString a)
+justifyContent : Value.AlignmentValue -> Style
+justifyContent v =
+    Property "justify-content" (Value.value v)
 
 
 {-| Set the align-items. -}
-alignItems : Value.Alignment -> Style
-alignItems a =
-    Property "align-items" (Value.alignmentToString a)
+alignItems : Value.AlignmentValue -> Style
+alignItems v =
+    Property "align-items" (Value.value v)
 
 
-{-| Set the align-self. -}
-alignSelf : Value.Alignment -> Style
-alignSelf a =
-    Property "align-self" (Value.alignmentToString a)
+{-| Set the align-self. Includes `auto` in addition to alignment values. -}
+alignSelf : Value.AlignSelfValue -> Style
+alignSelf v =
+    Property "align-self" (Value.value v)
 
 
 {-| Set the align-content. -}
-alignContent : Value.Alignment -> Style
-alignContent a =
-    Property "align-content" (Value.alignmentToString a)
+alignContent : Value.AlignmentValue -> Style
+alignContent v =
+    Property "align-content" (Value.value v)
 
 
-{-| Set the flex shorthand (grow, shrink, basis). -}
-flex : Float -> Float -> Value.Length -> Style
+{-| Set the flex shorthand (grow, shrink, basis). Uses plain `Value` per
+argument to prevent CSS-wide keywords in individual positions.
+-}
+flex : Value (Value.NumberSupported {}) -> Value (Value.NumberSupported {}) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Style
 flex g s b =
-    Property "flex" (String.fromFloat g ++ " " ++ String.fromFloat s ++ " " ++ Value.lengthToString b)
+    Property "flex" (Value.value g ++ " " ++ Value.value s ++ " " ++ Value.value b)
 
 
 {-| Set the flex-grow. -}
-flexGrow : Float -> Style
-flexGrow n =
-    Property "flex-grow" (String.fromFloat n)
+flexGrow : Value.FlexGrowValue -> Style
+flexGrow v =
+    Property "flex-grow" (Value.value v)
 
 
 {-| Set the flex-shrink. -}
-flexShrink : Float -> Style
-flexShrink n =
-    Property "flex-shrink" (String.fromFloat n)
+flexShrink : Value.FlexGrowValue -> Style
+flexShrink v =
+    Property "flex-shrink" (Value.value v)
 
 
 {-| Set the flex-basis. -}
-flexBasis : Value.Length -> Style
-flexBasis l =
-    Property "flex-basis" (Value.lengthToString l)
+flexBasis : Value.FlexBasisValue -> Style
+flexBasis v =
+    Property "flex-basis" (Value.value v)
 
 
 {-| Set the order. -}
-order : Int -> Style
-order n =
-    Property "order" (String.fromInt n)
+order : Value.BaseValue (Value.IntSupported {}) -> Style
+order v =
+    Property "order" (Value.value v)
 
 
 {-| Set the gap (for flex and grid). -}
-gap : Value.Length -> Style
-gap l =
-    Property "gap" (Value.lengthToString l)
+gap : Value.GapValue -> Style
+gap v =
+    Property "gap" (Value.value v)
 
 
 {-| Set the row-gap. -}
-rowGap : Value.Length -> Style
-rowGap l =
-    Property "row-gap" (Value.lengthToString l)
+rowGap : Value.GapValue -> Style
+rowGap v =
+    Property "row-gap" (Value.value v)
 
 
 {-| Set the column-gap. -}
-columnGap : Value.Length -> Style
-columnGap l =
-    Property "column-gap" (Value.lengthToString l)
+columnGap : Value.GapValue -> Style
+columnGap v =
+    Property "column-gap" (Value.value v)
 
 
 
 -- GRID
 
 
-{-| Set the grid-template-columns. -}
+{-| Set the grid-template-columns from a list of track size strings.
+Use with `Css.Grid` constructors for typed track definitions.
+-}
 gridTemplateColumns : List String -> Style
 gridTemplateColumns cols =
     Property "grid-template-columns" (String.join " " cols)
 
 
-{-| Set the grid-template-rows. -}
+{-| Set the grid-template-rows from a list of track size strings. -}
 gridTemplateRows : List String -> Style
 gridTemplateRows rows =
     Property "grid-template-rows" (String.join " " rows)
@@ -704,16 +789,16 @@ gridArea v =
     Property "grid-area" v
 
 
-{-| Set the grid-template-areas. -}
+{-| Set the grid-template-areas. Each string is one row of area names. -}
 gridTemplateAreas : List String -> Style
 gridTemplateAreas areas =
     Property "grid-template-areas" (String.join " " (List.map (\a -> "\"" ++ a ++ "\"") areas))
 
 
-{-| Set the grid-auto-flow. -}
-gridAutoFlow : String -> Style
+{-| Set the grid-auto-flow. Accepts `row`, `column`, and grid-specific keywords. -}
+gridAutoFlow : Value.GridAutoFlowValue -> Style
 gridAutoFlow v =
-    Property "grid-auto-flow" v
+    Property "grid-auto-flow" (Value.value v)
 
 
 {-| Set the grid-auto-columns. -}
@@ -744,44 +829,50 @@ backgroundGradient g =
     Property "background-image" (Value.gradientToString g)
 
 
-{-| Set the background-size. -}
-backgroundSize : Value.BackgroundSize -> Style
-backgroundSize bs =
-    Property "background-size" (Value.backgroundSizeToString bs)
+{-| Set the background-size with a single value. -}
+backgroundSize : Value.BackgroundSizeValue -> Style
+backgroundSize v =
+    Property "background-size" (Value.value v)
+
+
+{-| Set the background-size with separate width and height values. -}
+backgroundSize2 : Value (Value.LengthSupported { auto_ : Value.Supported }) -> Value (Value.LengthSupported { auto_ : Value.Supported }) -> Style
+backgroundSize2 w h =
+    Property "background-size" (Value.value w ++ " " ++ Value.value h)
 
 
 {-| Set the background-position. -}
-backgroundPosition : String -> Style
+backgroundPosition : Value.BackgroundPositionValue -> Style
 backgroundPosition v =
-    Property "background-position" v
+    Property "background-position" (Value.value v)
 
 
 {-| Set the background-repeat. -}
-backgroundRepeat : Value.BackgroundRepeat -> Style
-backgroundRepeat br =
-    Property "background-repeat" (Value.backgroundRepeatToString br)
+backgroundRepeat : Value.BackgroundRepeatValue -> Style
+backgroundRepeat v =
+    Property "background-repeat" (Value.value v)
 
 
-{-| Set the background-attachment. -}
-backgroundAttachment : String -> Style
+{-| Set the background-attachment. Accepts `scroll_`, `fixed`, `local`. -}
+backgroundAttachment : Value.BackgroundAttachmentValue -> Style
 backgroundAttachment v =
-    Property "background-attachment" v
+    Property "background-attachment" (Value.value v)
 
 
 
 -- TRANSFORM
 
 
-{-| Set the transform property from a list of transforms. -}
-transform : List Value.Transform -> Style
+{-| Set the transform property from a list of transform functions. -}
+transform : List Value.TransformValue -> Style
 transform ts =
     Property "transform" (String.join " " (List.map Value.transformToString ts))
 
 
 {-| Set the transform-origin. -}
-transformOrigin : String -> Style
+transformOrigin : Value.TransformOriginValue -> Style
 transformOrigin v =
-    Property "transform-origin" v
+    Property "transform-origin" (Value.value v)
 
 
 
@@ -789,20 +880,20 @@ transformOrigin v =
 
 
 {-| Set a transition for a single property. -}
-transition : String -> Value.Time -> Value.TimingFunction -> Value.Time -> Style
+transition : String -> Value (Value.TimeSupported {}) -> Value (Value.TimingFunctionSupported {}) -> Value (Value.TimeSupported {}) -> Style
 transition prop dur timing del =
-    Property "transition" (prop ++ " " ++ Value.timeToString dur ++ " " ++ Value.timingFunctionToString timing ++ " " ++ Value.timeToString del)
+    Property "transition" (prop ++ " " ++ Value.value dur ++ " " ++ Value.value timing ++ " " ++ Value.value del)
 
 
 {-| Set transitions for multiple properties. -}
-transitions : List { property : String, duration : Value.Time, timing : Value.TimingFunction, delay : Value.Time } -> Style
+transitions : List { property : String, duration : Value (Value.TimeSupported {}), timing : Value (Value.TimingFunctionSupported {}), delay : Value (Value.TimeSupported {}) } -> Style
 transitions ts =
     Property "transition" (String.join ", " (List.map transitionEntryToString ts))
 
 
-transitionEntryToString : { property : String, duration : Value.Time, timing : Value.TimingFunction, delay : Value.Time } -> String
+transitionEntryToString : { property : String, duration : Value (Value.TimeSupported {}), timing : Value (Value.TimingFunctionSupported {}), delay : Value (Value.TimeSupported {}) } -> String
 transitionEntryToString t =
-    t.property ++ " " ++ Value.timeToString t.duration ++ " " ++ Value.timingFunctionToString t.timing ++ " " ++ Value.timeToString t.delay
+    t.property ++ " " ++ Value.value t.duration ++ " " ++ Value.value t.timing ++ " " ++ Value.value t.delay
 
 
 
@@ -822,9 +913,9 @@ boxShadowNone =
 
 
 {-| Set the text-shadow. -}
-textShadow : Value.Length -> Value.Length -> Value.Length -> Value.Color -> Style
+textShadow : Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.LengthSupported {}) -> Value (Value.ColorSupported {}) -> Style
 textShadow ox oy bl clr =
-    Property "text-shadow" (Value.lengthToString ox ++ " " ++ Value.lengthToString oy ++ " " ++ Value.lengthToString bl ++ " " ++ Value.colorToString clr)
+    Property "text-shadow" (Value.value ox ++ " " ++ Value.value oy ++ " " ++ Value.value bl ++ " " ++ Value.value clr)
 
 
 
@@ -832,21 +923,25 @@ textShadow ox oy bl clr =
 
 
 {-| Set the cursor. -}
-cursor : Value.Cursor -> Style
-cursor c =
-    Property "cursor" (Value.cursorToString c)
+cursor : Value.CursorValue -> Style
+cursor v =
+    Property "cursor" (Value.value v)
 
 
-{-| Set the pointer-events property. -}
-pointerEvents : String -> Style
+{-| Set the pointer-events property. Accepts `auto`, `none`, and
+pointer-events-specific keywords.
+-}
+pointerEvents : Value.PointerEventsValue -> Style
 pointerEvents v =
-    Property "pointer-events" v
+    Property "pointer-events" (Value.value v)
 
 
-{-| Set the user-select property. -}
-userSelect : String -> Style
+{-| Set the user-select property. Accepts `auto`, `none`, and
+user-select-specific keywords.
+-}
+userSelect : Value.UserSelectValue -> Style
 userSelect v =
-    Property "user-select" v
+    Property "user-select" (Value.value v)
 
 
 
@@ -996,6 +1091,116 @@ pseudoElement =
 
 
 
+-- CONTAINER QUERIES
+
+
+{-| Apply styles within a container query. The first argument is the container
+condition (e.g., "sidebar (min-width: 400px)"). Container queries allow
+component-level responsive design based on the size of a containing element
+rather than the viewport.
+-}
+containerQuery : String -> List Style -> Style
+containerQuery =
+    ContainerQuery
+
+
+{-| Set the container-type property. Accepts `normal_` and container-type
+keywords.
+-}
+containerType : Value.ContainerTypeValue -> Style
+containerType v =
+    Property "container-type" (Value.value v)
+
+
+{-| Set the container-name property. Names the container for targeted
+container queries.
+-}
+containerName : String -> Style
+containerName v =
+    Property "container-name" v
+
+
+
+-- CSS NESTING
+
+
+{-| Nest a selector block within the current rule using native CSS nesting.
+The selector string should include the `&` placeholder for the parent
+selector, e.g., `nested "& .child" [ color (Value.rgb 255 0 0) ]`.
+Supported in all evergreen browsers since Dec 2023.
+-}
+nested : String -> List Style -> Style
+nested =
+    Nested
+
+
+
+-- LOGICAL PROPERTIES
+
+
+{-| Set margin-inline (inline-axis margins). -}
+marginInline : Value.MarginValue -> Style
+marginInline v =
+    Property "margin-inline" (Value.value v)
+
+
+{-| Set margin-block (block-axis margins). -}
+marginBlock : Value.MarginValue -> Style
+marginBlock v =
+    Property "margin-block" (Value.value v)
+
+
+{-| Set padding-inline (inline-axis padding). -}
+paddingInline : Value.PaddingValue -> Style
+paddingInline v =
+    Property "padding-inline" (Value.value v)
+
+
+{-| Set padding-block (block-axis padding). -}
+paddingBlock : Value.PaddingValue -> Style
+paddingBlock v =
+    Property "padding-block" (Value.value v)
+
+
+{-| Set inset-inline (inline-axis inset — logical equivalent of left/right). -}
+insetInline : Value.TopValue -> Style
+insetInline v =
+    Property "inset-inline" (Value.value v)
+
+
+{-| Set inset-block (block-axis inset — logical equivalent of top/bottom). -}
+insetBlock : Value.TopValue -> Style
+insetBlock v =
+    Property "inset-block" (Value.value v)
+
+
+{-| Set border-inline (inline-axis border). Uses raw string for the compound
+shorthand value.
+-}
+borderInline : String -> Style
+borderInline v =
+    Property "border-inline" v
+
+
+{-| Set border-block (block-axis border). -}
+borderBlock : String -> Style
+borderBlock v =
+    Property "border-block" v
+
+
+{-| Set inline-size (logical equivalent of width in horizontal writing). -}
+inlineSize : Value.WidthValue -> Style
+inlineSize v =
+    Property "inline-size" (Value.value v)
+
+
+{-| Set block-size (logical equivalent of height in horizontal writing). -}
+blockSize : Value.WidthValue -> Style
+blockSize v =
+    Property "block-size" (Value.value v)
+
+
+
 -- COMPOSITION
 
 
@@ -1029,17 +1234,27 @@ variable prop name =
 -- INTEGRATION
 
 
-{-| Attach styles to an HTML element as an inline style attribute.
-Flattens the style declarations and sets them as a style attribute value.
+{-| Apply typed CSS styles to an element. Generates a scoped class name
+from the style content and injects compiled CSS rules into a shared
+`<style>` sheet. Unlike inline styles, this supports pseudo-classes
+(`:hover`, `:focus`), pseudo-elements (`::before`), media queries,
+container queries, and CSS nesting.
 -}
 css : List Style -> Html.Attribute msg
 css styles =
-    let
-        declarations =
-            flattenStyles styles
+    VirtualDom.cssAttribute (compileStyleTree "" styles)
 
+
+{-| Apply styles as an inline style attribute (no scoped class).
+Use this when you need direct inline styles, e.g. for dynamic values
+that change on every frame (animations). Only plain properties are
+supported; pseudo-classes and media queries are silently dropped.
+-}
+inlineStyle : List Style -> Html.Attribute msg
+inlineStyle styles =
+    let
         styleStr =
-            String.join "; " (List.map declarationToString declarations)
+            String.join "; " (List.map declarationToString (flattenStyles styles))
     in
     VirtualDom.attribute "style" styleStr
 
@@ -1049,10 +1264,82 @@ declarationToString pair =
     Tuple.first pair ++ ": " ++ Tuple.second pair
 
 
-{-| Create a styled element with a tag name, styles, attributes, and children. -}
+{-| Create a styled element with a tag name, styles, attributes, and children.
+Styles are applied via scoped CSS classes, supporting all CSS features.
+-}
 styled : String -> List Style -> List (Html.Attribute msg) -> List (Html.Html msg) -> Html.Html msg
 styled tag styles attrs children =
     Html.node tag (css styles :: attrs) children
+
+
+{-| Compile a style tree into a list of { selector, declarations } records
+suitable for virtual-dom's CSS scoping infrastructure.
+-}
+compileStyleTree : String -> List Style -> List { selector : String, declarations : String }
+compileStyleTree parentSuffix styles =
+    let
+        collected =
+            List.concatMap (compileStyleNode parentSuffix) styles
+
+        grouped =
+            groupBySuffix collected
+    in
+    List.map (\( suffix, decls ) -> { selector = suffix, declarations = String.join "; " (List.map (\( k, v ) -> k ++ ": " ++ v) decls) }) grouped
+
+
+compileStyleNode : String -> Style -> List ( String, List ( String, String ) )
+compileStyleNode parentSuffix s =
+    case s of
+        Property key val ->
+            [ ( parentSuffix, [ ( key, val ) ] ) ]
+
+        PseudoClass name inner ->
+            compileStyleTreeRaw (parentSuffix ++ ":" ++ name) inner
+
+        PseudoElement name inner ->
+            compileStyleTreeRaw (parentSuffix ++ "::" ++ name) inner
+
+        MediaQuery query inner ->
+            List.map (\( suffix, decls ) -> ( "@media " ++ query ++ suffix, decls ))
+                (compileStyleTreeRaw "" inner)
+
+        ContainerQuery condition inner ->
+            List.map (\( suffix, decls ) -> ( "@container " ++ condition ++ suffix, decls ))
+                (compileStyleTreeRaw "" inner)
+
+        Nested selector inner ->
+            compileStyleTreeRaw (parentSuffix ++ " " ++ selector) inner
+
+        Batch inner ->
+            compileStyleTreeRaw parentSuffix inner
+
+
+compileStyleTreeRaw : String -> List Style -> List ( String, List ( String, String ) )
+compileStyleTreeRaw parentSuffix styles =
+    List.concatMap (compileStyleNode parentSuffix) styles
+
+
+groupBySuffix : List ( String, List ( String, String ) ) -> List ( String, List ( String, String ) )
+groupBySuffix entries =
+    List.foldl
+        (\( suffix, decls ) acc ->
+            insertOrAppend suffix decls acc
+        )
+        []
+        entries
+
+
+insertOrAppend : String -> List ( String, String ) -> List ( String, List ( String, String ) ) -> List ( String, List ( String, String ) )
+insertOrAppend suffix decls acc =
+    case acc of
+        [] ->
+            [ ( suffix, decls ) ]
+
+        ( existingSuffix, existingDecls ) :: rest ->
+            if existingSuffix == suffix then
+                ( existingSuffix, existingDecls ++ decls ) :: rest
+            else
+                ( existingSuffix, existingDecls ) :: insertOrAppend suffix decls rest
 
 
 flattenStyles : List Style -> List ( String, String )
@@ -1075,8 +1362,14 @@ flattenStyle s =
         MediaQuery _ _ ->
             []
 
-        Batch nested ->
-            flattenStyles nested
+        ContainerQuery _ _ ->
+            []
+
+        Nested _ _ ->
+            []
+
+        Batch inner ->
+            flattenStyles inner
 
 
 
@@ -1112,6 +1405,12 @@ ruleToString rule =
         GlobalRule styles ->
             "* {\n" ++ stylesToDeclarations "  " "" styles ++ "}"
 
+        LayerRule name rules ->
+            "@layer " ++ name ++ " {\n" ++ String.join "\n" (List.map (\r -> indentRule "  " r) rules) ++ "\n}"
+
+        LayerOrder names ->
+            "@layer " ++ String.join ", " names ++ ";"
+
 
 indentRule : String -> Rule -> String
 indentRule indent rule =
@@ -1127,6 +1426,12 @@ indentRule indent rule =
 
         GlobalRule styles ->
             indent ++ "* {\n" ++ stylesToDeclarations (indent ++ "  ") "" styles ++ indent ++ "}"
+
+        LayerRule name rules ->
+            indent ++ "@layer " ++ name ++ " {\n" ++ String.join "\n" (List.map (\r -> indentRule (indent ++ "  ") r) rules) ++ "\n" ++ indent ++ "}"
+
+        LayerOrder names ->
+            indent ++ "@layer " ++ String.join ", " names ++ ";"
 
 
 stylesToDeclarations : String -> String -> List Style -> String
@@ -1146,30 +1451,57 @@ stylesToDeclarations indent selector styles =
                 MediaQuery query inner ->
                     acc ++ "@media " ++ query ++ " {\n" ++ stylesToDeclarations (indent ++ "  ") selector inner ++ "}\n"
 
-                Batch nested ->
-                    List.foldl (\st a -> processStyle st a) acc nested
+                ContainerQuery condition inner ->
+                    acc ++ "@container " ++ condition ++ " {\n" ++ stylesToDeclarations (indent ++ "  ") selector inner ++ "}\n"
+
+                Nested nestedSelector inner ->
+                    acc ++ indent ++ nestedSelector ++ " {\n" ++ stylesToDeclarations (indent ++ "  ") "" inner ++ indent ++ "}\n"
+
+                Batch nestedStyles ->
+                    List.foldl (\st a -> processStyle st a) acc nestedStyles
     in
     List.foldl (\st a -> processStyle st a) "" styles
 
 
 keyframeBlockToString : KeyframeBlock -> String
-keyframeBlockToString block =
+keyframeBlockToString kfBlock =
     let
         pctStr =
-            if block.percentage == 0 then
+            if kfBlock.percentage == 0 then
                 "from"
-            else if block.percentage == 100 then
+            else if kfBlock.percentage == 100 then
                 "to"
             else
-                String.fromFloat block.percentage ++ "%"
+                String.fromFloat kfBlock.percentage ++ "%"
     in
-    "  " ++ pctStr ++ " {\n" ++ stylesToDeclarations "    " "" block.styles ++ "  }"
+    "  " ++ pctStr ++ " {\n" ++ stylesToDeclarations "    " "" kfBlock.styles ++ "  }"
 
 
 {-| Create a style node containing the compiled CSS. -}
 toStyleNode : Stylesheet -> Html.Html msg
 toStyleNode stylesheet =
     Html.node "style" [] [ Html.text (toStylesheet stylesheet) ]
+
+
+
+-- CASCADE LAYERS
+
+
+{-| Create a cascade layer containing the given rules. Cascade layers
+(`@layer`) provide explicit control over specificity ordering, which is
+critical for design systems and third-party CSS integration.
+-}
+layer : String -> List Rule -> Rule
+layer =
+    LayerRule
+
+
+{-| Declare the ordering of cascade layers without providing rules.
+Emits `@layer name1, name2, ...;` which establishes priority order.
+-}
+layerOrder : List String -> Rule
+layerOrder =
+    LayerOrder
 
 
 {-| Render a single style to its CSS string representation for testing. -}
@@ -1188,5 +1520,11 @@ styleToString s =
         MediaQuery query inner ->
             "@media " ++ query ++ " { " ++ String.join "; " (List.map styleToString inner) ++ " }"
 
-        Batch nested ->
-            String.join "; " (List.map styleToString nested)
+        ContainerQuery condition inner ->
+            "@container " ++ condition ++ " { " ++ String.join "; " (List.map styleToString inner) ++ " }"
+
+        Nested selector inner ->
+            selector ++ " { " ++ String.join "; " (List.map styleToString inner) ++ " }"
+
+        Batch nestedStyles ->
+            String.join "; " (List.map styleToString nestedStyles)
