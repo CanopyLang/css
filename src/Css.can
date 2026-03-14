@@ -57,7 +57,7 @@ module Css exposing
     , touchAction, resize, appearance, scrollBehavior
     , accentColor, caretColor, willChange
     , textDecorationColor, textDecorationStyle, textDecorationThickness
-    , textUnderlineOffset, hyphens, content_, backfaceVisibility
+    , textUnderlineOffset, hyphens, content, content_, backfaceVisibility
     , transformStyle, perspectiveProperty, perspectiveOrigin
     , lineClamp
     , scrollSnapType, scrollSnapAlign
@@ -68,6 +68,12 @@ module Css exposing
     , tableLayout, borderCollapse, borderSpacing
     , listStyleType, listStylePosition, listStyle
     , colorScheme
+    , fontVariantCaps, fontVariantNumeric, fontVariantLigatures, fontVariant
+    , fontFeatureSettings, fontKerning
+    , textEmphasisStyle, textEmphasisColor, textEmphasisPosition, textEmphasis
+    , counterReset, counterIncrement, counterSet
+    , breakBefore, breakAfter, breakInside, orphans, widows
+    , imageRendering, tabSize
     , empty, target, required_, optional_, valid_, invalid_
     , placeholderShown, indeterminate, autofill, readOnly, readWrite
     , anyLink, onlyChild, onlyOfType
@@ -177,7 +183,7 @@ requires.
 @docs touchAction, resize, appearance, scrollBehavior
 @docs accentColor, caretColor, willChange
 @docs textDecorationColor, textDecorationStyle, textDecorationThickness
-@docs textUnderlineOffset, hyphens, content_, backfaceVisibility
+@docs textUnderlineOffset, hyphens, content, content_, backfaceVisibility
 @docs transformStyle, perspectiveProperty, perspectiveOrigin, lineClamp
 
 # Scroll
@@ -197,6 +203,24 @@ requires.
 
 # Color
 @docs colorScheme
+
+# Font Variant
+@docs fontVariantCaps, fontVariantNumeric, fontVariantLigatures, fontVariant
+
+# Font Features
+@docs fontFeatureSettings, fontKerning
+
+# Text Emphasis
+@docs textEmphasisStyle, textEmphasisColor, textEmphasisPosition, textEmphasis
+
+# Counter Properties
+@docs counterReset, counterIncrement, counterSet
+
+# Fragmentation
+@docs breakBefore, breakAfter, breakInside, orphans, widows
+
+# Image
+@docs imageRendering, tabSize
 
 # Additional Pseudo-classes
 @docs empty, target, required_, optional_, valid_, invalid_
@@ -1534,12 +1558,12 @@ caretColor v =
 
 
 {-| Set the will-change property. Hints to the browser which properties will
-change, allowing optimizations. Escape hatch — accepts a raw string like
-"transform" or "opacity".
+change, allowing optimizations. Accepts `auto`, `scrollPosition`,
+`willChangeContents`, or `willChangeProperty "transform"`.
 -}
-willChange : String -> Style
+willChange : Value.WillChangeValue -> Style
 willChange v =
-    Property "will-change" v
+    Property "will-change" (Value.value v)
 
 
 {-| Set the text-decoration-color. -}
@@ -1576,6 +1600,15 @@ wraps. Accepts `none`, `manual`, `auto`.
 hyphens : Value.HyphensValue -> Style
 hyphens v =
     Property "hyphens" (Value.value v)
+
+
+{-| Set the content property using a typed value. Accepts `none`, `normal_`,
+`contentOpenQuote`, `contentCloseQuote`, `contentAttr`, `contentCounter`,
+`contentCounters`, `contentUrl`, `contentString`, etc.
+-}
+content : Value.ContentValue -> Style
+content v =
+    Property "content" (Value.value v)
 
 
 {-| Set the content property with auto-quoting. The string argument is
@@ -1797,10 +1830,13 @@ listStylePosition v =
     Property "list-style-position" (Value.value v)
 
 
-{-| Set the list-style shorthand. Escape hatch — accepts a raw string. -}
-listStyle : String -> Style
+{-| Set the list-style shorthand. Accepts list-style-type keywords (`disc`,
+`circle_`, `square`, `decimal`, `none`), list-style-position keywords
+(`insidePosition`, `outsidePosition`), and CSS-wide keywords.
+-}
+listStyle : Value.ListStyleValue -> Style
 listStyle v =
-    Property "list-style" v
+    Property "list-style" (Value.value v)
 
 
 
@@ -1808,11 +1844,11 @@ listStyle v =
 
 
 {-| Set the color-scheme property. Indicates which color schemes the element
-supports. Escape hatch — accepts a raw string like "light dark" or "normal".
+supports. Accepts `light`, `dark`, `lightDark`, `normal_`.
 -}
-colorScheme : String -> Style
+colorScheme : Value.ColorSchemeValue -> Style
 colorScheme v =
-    Property "color-scheme" v
+    Property "color-scheme" (Value.value v)
 
 
 
@@ -2005,9 +2041,9 @@ variable prop name =
 -- INTEGRATION
 
 
-{-| Apply typed CSS styles to an element. Generates a scoped class name
-from the style content and injects compiled CSS rules into a shared
-`<style>` sheet. Unlike inline styles, this supports pseudo-classes
+{-| Apply typed CSS styles to an element. Generates a deterministic hashed
+class name from the style content and injects compiled CSS rules into a
+shared `<style>` sheet. Unlike inline styles, this supports pseudo-classes
 (`:hover`, `:focus`), pseudo-elements (`::before`), media queries,
 container queries, and CSS nesting.
 -}
@@ -2594,6 +2630,160 @@ shapeMargin v =
 shapeImageThreshold : Value.OpacityValue -> Style
 shapeImageThreshold v =
     Property "shape-image-threshold" (Value.value v)
+
+
+
+-- FONT VARIANT
+
+
+{-| Set the font-variant-caps property. Controls capitalization alternates. -}
+fontVariantCaps : Value.FontVariantCapsValue -> Style
+fontVariantCaps v =
+    Property "font-variant-caps" (Value.value v)
+
+
+{-| Set the font-variant-numeric property. Controls numeric glyph alternates. -}
+fontVariantNumeric : Value.FontVariantNumericValue -> Style
+fontVariantNumeric v =
+    Property "font-variant-numeric" (Value.value v)
+
+
+{-| Set the font-variant-ligatures property. Controls ligature usage. -}
+fontVariantLigatures : Value.FontVariantLigaturesValue -> Style
+fontVariantLigatures v =
+    Property "font-variant-ligatures" (Value.value v)
+
+
+{-| Set the font-variant shorthand. Accepts caps, numeric, and ligatures keywords. -}
+fontVariant : Value.FontVariantValue -> Style
+fontVariant v =
+    Property "font-variant" (Value.value v)
+
+
+
+-- FONT FEATURES
+
+
+{-| Set the font-feature-settings property. Controls OpenType feature tags. -}
+fontFeatureSettings : Value.FontFeatureSettingsValue -> Style
+fontFeatureSettings v =
+    Property "font-feature-settings" (Value.value v)
+
+
+{-| Set the font-kerning property. Controls kerning pair usage.
+Accepts `auto`, `normal_`, `none`.
+-}
+fontKerning : Value.FontKerningValue -> Style
+fontKerning v =
+    Property "font-kerning" (Value.value v)
+
+
+
+-- TEXT EMPHASIS
+
+
+{-| Set the text-emphasis-style property. Controls emphasis mark shape. -}
+textEmphasisStyle : Value.TextEmphasisStyleValue -> Style
+textEmphasisStyle v =
+    Property "text-emphasis-style" (Value.value v)
+
+
+{-| Set the text-emphasis-color property. Controls emphasis mark color. -}
+textEmphasisColor : Value.ColorValue -> Style
+textEmphasisColor v =
+    Property "text-emphasis-color" (Value.value v)
+
+
+{-| Set the text-emphasis-position property. Controls emphasis mark placement. -}
+textEmphasisPosition : Value.TextEmphasisPositionValue -> Style
+textEmphasisPosition v =
+    Property "text-emphasis-position" (Value.value v)
+
+
+{-| Set the text-emphasis shorthand combining style and color. -}
+textEmphasis : Value.TextEmphasisStyleValue -> Value.ColorValue -> Style
+textEmphasis s c =
+    Property "text-emphasis" (Value.value s ++ " " ++ Value.value c)
+
+
+
+-- COUNTER PROPERTIES
+
+
+{-| Set the counter-reset property. Resets one or more CSS counters. -}
+counterReset : Value.CounterValue -> Style
+counterReset v =
+    Property "counter-reset" (Value.value v)
+
+
+{-| Set the counter-increment property. Increments one or more CSS counters. -}
+counterIncrement : Value.CounterValue -> Style
+counterIncrement v =
+    Property "counter-increment" (Value.value v)
+
+
+{-| Set the counter-set property. Sets one or more CSS counters to a given value. -}
+counterSet : Value.CounterValue -> Style
+counterSet v =
+    Property "counter-set" (Value.value v)
+
+
+
+-- FRAGMENTATION
+
+
+{-| Set the break-before property. Controls page/column/region breaks before an element. -}
+breakBefore : Value.BreakBeforeAfterValue -> Style
+breakBefore v =
+    Property "break-before" (Value.value v)
+
+
+{-| Set the break-after property. Controls page/column/region breaks after an element. -}
+breakAfter : Value.BreakBeforeAfterValue -> Style
+breakAfter v =
+    Property "break-after" (Value.value v)
+
+
+{-| Set the break-inside property. Controls page/column/region breaks inside an element. -}
+breakInside : Value.BreakInsideValue -> Style
+breakInside v =
+    Property "break-inside" (Value.value v)
+
+
+{-| Set the orphans property. Minimum number of lines in a block container
+that must be shown at the bottom of a page/column/region.
+-}
+orphans : Value.OrphansWidowsValue -> Style
+orphans v =
+    Property "orphans" (Value.value v)
+
+
+{-| Set the widows property. Minimum number of lines in a block container
+that must be shown at the top of a page/column/region.
+-}
+widows : Value.OrphansWidowsValue -> Style
+widows v =
+    Property "widows" (Value.value v)
+
+
+
+-- IMAGE RENDERING
+
+
+{-| Set the image-rendering property. Controls image scaling algorithm.
+Accepts `auto`, `crispEdges`, `pixelated`.
+-}
+imageRendering : Value.ImageRenderingValue -> Style
+imageRendering v =
+    Property "image-rendering" (Value.value v)
+
+
+{-| Set the tab-size property. Controls the width of tab characters.
+Accepts lengths and integers.
+-}
+tabSize : Value.TabSizeValue -> Style
+tabSize v =
+    Property "tab-size" (Value.value v)
 
 
 boolToString : Bool -> String

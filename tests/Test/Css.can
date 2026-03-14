@@ -61,6 +61,14 @@ main =
         , textWrapTests
         , shapeMarginTests
         , clipPathVariantTests
+        , contentTypedTests
+        , fontVariantTests
+        , fontFeatureTests
+        , textEmphasisTests
+        , counterPropertyTests
+        , fragmentationTests
+        , imageRenderingTests
+        , tabSizeTests
         ]
 
 
@@ -601,8 +609,12 @@ interactionTests =
             Expect.equal (styleToString (accentColor (rgb 0 128 255))) "accent-color: rgb(0, 128, 255)"
         , test "caretColor" <| \_ ->
             Expect.equal (styleToString (caretColor (rgb 255 0 0))) "caret-color: rgb(255, 0, 0)"
-        , test "willChange" <| \_ ->
-            Expect.equal (styleToString (willChange "transform")) "will-change: transform"
+        , test "willChange auto" <| \_ ->
+            Expect.equal (styleToString (willChange auto)) "will-change: auto"
+        , test "willChange scrollPosition" <| \_ ->
+            Expect.equal (styleToString (willChange scrollPosition)) "will-change: scroll-position"
+        , test "willChange property" <| \_ ->
+            Expect.equal (styleToString (willChange (willChangeProperty "transform"))) "will-change: transform"
         , test "backfaceVisibility visible" <| \_ ->
             Expect.equal (styleToString (backfaceVisibility visible)) "backface-visibility: visible"
         , test "backfaceVisibility hidden" <| \_ ->
@@ -735,8 +747,10 @@ listTests =
             Expect.equal (styleToString (listStylePosition insidePosition)) "list-style-position: inside"
         , test "listStylePosition outside" <| \_ ->
             Expect.equal (styleToString (listStylePosition outsidePosition)) "list-style-position: outside"
-        , test "listStyle shorthand" <| \_ ->
-            Expect.equal (styleToString (listStyle "disc inside")) "list-style: disc inside"
+        , test "listStyle none" <| \_ ->
+            Expect.equal (styleToString (listStyle none)) "list-style: none"
+        , test "listStyle disc" <| \_ ->
+            Expect.equal (styleToString (listStyle disc)) "list-style: disc"
         ]
 
 
@@ -753,8 +767,14 @@ displayExtraTests =
 colorExtraTests : Test
 colorExtraTests =
     describe "Color extras"
-        [ test "colorScheme" <| \_ ->
-            Expect.equal (styleToString (colorScheme "light dark")) "color-scheme: light dark"
+        [ test "colorScheme light" <| \_ ->
+            Expect.equal (styleToString (colorScheme light)) "color-scheme: light"
+        , test "colorScheme dark" <| \_ ->
+            Expect.equal (styleToString (colorScheme dark)) "color-scheme: dark"
+        , test "colorScheme lightDark" <| \_ ->
+            Expect.equal (styleToString (colorScheme lightDark)) "color-scheme: light dark"
+        , test "colorScheme normal_" <| \_ ->
+            Expect.equal (styleToString (colorScheme normal_)) "color-scheme: normal"
         ]
 
 
@@ -1569,4 +1589,158 @@ clipPathVariantTests =
             Expect.equal (styleToString (clipPathUrl "#myClip")) "clip-path: url(#myClip)"
         , test "clipPathWithBox" <| \_ ->
             Expect.equal (styleToString (clipPathWithBox (Shape.circle (pct 50)) "margin-box")) "clip-path: circle(50%) margin-box"
+        ]
+
+
+contentTypedTests : Test
+contentTypedTests =
+    describe "Content typed"
+        [ test "content none" <| \_ ->
+            Expect.equal (styleToString (content none)) "content: none"
+        , test "content normal_" <| \_ ->
+            Expect.equal (styleToString (content normal_)) "content: normal"
+        , test "content openQuote" <| \_ ->
+            Expect.equal (styleToString (content contentOpenQuote)) "content: open-quote"
+        , test "content closeQuote" <| \_ ->
+            Expect.equal (styleToString (content contentCloseQuote)) "content: close-quote"
+        , test "content attr" <| \_ ->
+            Expect.equal (styleToString (content (contentAttr "href"))) "content: attr(href)"
+        , test "content counter" <| \_ ->
+            Expect.equal (styleToString (content (contentCounter "section"))) "content: counter(section)"
+        , test "content counters" <| \_ ->
+            Expect.equal (styleToString (content (contentCounters "section" "."))) "content: counters(section, \".\")"
+        , test "content url" <| \_ ->
+            Expect.equal (styleToString (content (contentUrl "icon.png"))) "content: url(icon.png)"
+        , test "content string" <| \_ ->
+            Expect.equal (styleToString (content (contentString "hello"))) "content: \"hello\""
+        ]
+
+
+fontVariantTests : Test
+fontVariantTests =
+    describe "Font variant properties"
+        [ test "fontVariantCaps smallCaps" <| \_ ->
+            Expect.equal (styleToString (fontVariantCaps smallCaps)) "font-variant-caps: small-caps"
+        , test "fontVariantCaps allSmallCaps" <| \_ ->
+            Expect.equal (styleToString (fontVariantCaps allSmallCaps)) "font-variant-caps: all-small-caps"
+        , test "fontVariantCaps titlingCaps" <| \_ ->
+            Expect.equal (styleToString (fontVariantCaps titlingCaps)) "font-variant-caps: titling-caps"
+        , test "fontVariantCaps normal_" <| \_ ->
+            Expect.equal (styleToString (fontVariantCaps normal_)) "font-variant-caps: normal"
+        , test "fontVariantNumeric tabularNums" <| \_ ->
+            Expect.equal (styleToString (fontVariantNumeric tabularNums)) "font-variant-numeric: tabular-nums"
+        , test "fontVariantNumeric oldstyleNums" <| \_ ->
+            Expect.equal (styleToString (fontVariantNumeric oldstyleNums)) "font-variant-numeric: oldstyle-nums"
+        , test "fontVariantNumeric slashedZero" <| \_ ->
+            Expect.equal (styleToString (fontVariantNumeric slashedZero)) "font-variant-numeric: slashed-zero"
+        , test "fontVariantNumeric ordinal" <| \_ ->
+            Expect.equal (styleToString (fontVariantNumeric ordinal)) "font-variant-numeric: ordinal"
+        , test "fontVariantLigatures commonLigatures" <| \_ ->
+            Expect.equal (styleToString (fontVariantLigatures commonLigatures)) "font-variant-ligatures: common-ligatures"
+        , test "fontVariantLigatures noCommonLigatures" <| \_ ->
+            Expect.equal (styleToString (fontVariantLigatures noCommonLigatures)) "font-variant-ligatures: no-common-ligatures"
+        , test "fontVariantLigatures none" <| \_ ->
+            Expect.equal (styleToString (fontVariantLigatures none)) "font-variant-ligatures: none"
+        , test "fontVariant none" <| \_ ->
+            Expect.equal (styleToString (fontVariant none)) "font-variant: none"
+        , test "fontVariant smallCaps" <| \_ ->
+            Expect.equal (styleToString (fontVariant smallCaps)) "font-variant: small-caps"
+        , test "fontVariant normal_" <| \_ ->
+            Expect.equal (styleToString (fontVariant normal_)) "font-variant: normal"
+        ]
+
+
+fontFeatureTests : Test
+fontFeatureTests =
+    describe "Font feature properties"
+        [ test "fontFeatureSettings normal_" <| \_ ->
+            Expect.equal (styleToString (fontFeatureSettings normal_)) "font-feature-settings: normal"
+        , test "fontFeatureSettings featureTagOn" <| \_ ->
+            Expect.equal (styleToString (fontFeatureSettings (featureTagOn "liga"))) "font-feature-settings: \"liga\" 1"
+        , test "fontFeatureSettings featureTagOff" <| \_ ->
+            Expect.equal (styleToString (fontFeatureSettings (featureTagOff "kern"))) "font-feature-settings: \"kern\" 0"
+        , test "fontKerning auto" <| \_ ->
+            Expect.equal (styleToString (fontKerning auto)) "font-kerning: auto"
+        , test "fontKerning normal_" <| \_ ->
+            Expect.equal (styleToString (fontKerning normal_)) "font-kerning: normal"
+        , test "fontKerning none" <| \_ ->
+            Expect.equal (styleToString (fontKerning none)) "font-kerning: none"
+        ]
+
+
+textEmphasisTests : Test
+textEmphasisTests =
+    describe "Text emphasis properties"
+        [ test "textEmphasisStyle filled" <| \_ ->
+            Expect.equal (styleToString (textEmphasisStyle filled)) "text-emphasis-style: filled"
+        , test "textEmphasisStyle sesame" <| \_ ->
+            Expect.equal (styleToString (textEmphasisStyle sesame)) "text-emphasis-style: sesame"
+        , test "textEmphasisStyle emphasisDot" <| \_ ->
+            Expect.equal (styleToString (textEmphasisStyle emphasisDot)) "text-emphasis-style: dot"
+        , test "textEmphasisColor" <| \_ ->
+            Expect.equal (styleToString (textEmphasisColor (rgb 255 0 0))) "text-emphasis-color: rgb(255, 0, 0)"
+        , test "textEmphasisPosition overRight" <| \_ ->
+            Expect.equal (styleToString (textEmphasisPosition overRight)) "text-emphasis-position: over right"
+        , test "textEmphasis shorthand" <| \_ ->
+            Expect.equal (styleToString (textEmphasis filled (rgb 255 0 0))) "text-emphasis: filled rgb(255, 0, 0)"
+        ]
+
+
+counterPropertyTests : Test
+counterPropertyTests =
+    describe "Counter properties"
+        [ test "counterReset name" <| \_ ->
+            Expect.equal (styleToString (counterReset (counterName "section"))) "counter-reset: section"
+        , test "counterReset nameInt" <| \_ ->
+            Expect.equal (styleToString (counterReset (counterNameInt "section" 2))) "counter-reset: section 2"
+        , test "counterReset none" <| \_ ->
+            Expect.equal (styleToString (counterReset none)) "counter-reset: none"
+        , test "counterIncrement name" <| \_ ->
+            Expect.equal (styleToString (counterIncrement (counterName "section"))) "counter-increment: section"
+        , test "counterSet nameInt" <| \_ ->
+            Expect.equal (styleToString (counterSet (counterNameInt "page" 5))) "counter-set: page 5"
+        , test "counterIncrement none" <| \_ ->
+            Expect.equal (styleToString (counterIncrement none)) "counter-increment: none"
+        ]
+
+
+fragmentationTests : Test
+fragmentationTests =
+    describe "Fragmentation properties"
+        [ test "breakBefore page" <| \_ ->
+            Expect.equal (styleToString (breakBefore page)) "break-before: page"
+        , test "breakAfter avoidBreak" <| \_ ->
+            Expect.equal (styleToString (breakAfter avoidBreak)) "break-after: avoid"
+        , test "breakInside avoidColumn" <| \_ ->
+            Expect.equal (styleToString (breakInside avoidColumn)) "break-inside: avoid-column"
+        , test "breakInside auto" <| \_ ->
+            Expect.equal (styleToString (breakInside auto)) "break-inside: auto"
+        , test "orphans 3" <| \_ ->
+            Expect.equal (styleToString (orphans (int_ 3))) "orphans: 3"
+        , test "widows 2" <| \_ ->
+            Expect.equal (styleToString (widows (int_ 2))) "widows: 2"
+        , test "breakBefore auto" <| \_ ->
+            Expect.equal (styleToString (breakBefore auto)) "break-before: auto"
+        ]
+
+
+imageRenderingTests : Test
+imageRenderingTests =
+    describe "Image rendering"
+        [ test "imageRendering auto" <| \_ ->
+            Expect.equal (styleToString (imageRendering auto)) "image-rendering: auto"
+        , test "imageRendering crispEdges" <| \_ ->
+            Expect.equal (styleToString (imageRendering crispEdges)) "image-rendering: crisp-edges"
+        , test "imageRendering pixelated" <| \_ ->
+            Expect.equal (styleToString (imageRendering pixelated)) "image-rendering: pixelated"
+        ]
+
+
+tabSizeTests : Test
+tabSizeTests =
+    describe "Tab size"
+        [ test "tabSize int_" <| \_ ->
+            Expect.equal (styleToString (tabSize (int_ 4))) "tab-size: 4"
+        , test "tabSize px" <| \_ ->
+            Expect.equal (styleToString (tabSize (px 32))) "tab-size: 32px"
         ]

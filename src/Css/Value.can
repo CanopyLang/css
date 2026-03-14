@@ -35,6 +35,25 @@ module Css.Value exposing
     , ContainValue, ContentVisibilityValue, IsolationValue
     , MaskCompositeValue, MaskModeValue
     , TextWrapValue
+    , WillChangeValue, scrollPosition, willChangeContents, willChangeProperty
+    , ColorSchemeValue, light, dark, lightDark
+    , ListStyleValue
+    , contentOpenQuote, contentCloseQuote, contentNoOpenQuote, contentNoCloseQuote
+    , contentAttr, contentCounter, contentCounters, contentUrl, contentString
+    , FontVariantCapsValue, smallCaps, allSmallCaps, petiteCaps, allPetiteCaps, unicase, titlingCaps
+    , FontVariantNumericValue, ordinal, slashedZero, liningNums, oldstyleNums, proportionalNums, tabularNums, diagonalFractions, stackedFractions
+    , FontVariantLigaturesValue, commonLigatures, noCommonLigatures, discretionaryLigatures, noDiscretionaryLigatures, historicalLigatures, noHistoricalLigatures, contextual_, noContextual
+    , FontVariantValue
+    , FontFeatureSettingsValue, featureTag, featureTagOn, featureTagOff
+    , FontKerningValue
+    , TextEmphasisStyleValue, filled, open_, emphasisDot, emphasisCircle, doubleCircle, emphasisTriangle, sesame, emphasisString
+    , TextEmphasisPositionValue, overRight, overLeft, underRight, underLeft
+    , CounterValue, counterName, counterNameInt
+    , BreakBeforeAfterValue, avoidBreak, always, allBreak, avoidPage, page, leftBreak, rightBreak, recto, verso, avoidColumn, columnBreak, avoidRegion, region
+    , BreakInsideValue
+    , OrphansWidowsValue
+    , ImageRenderingValue, crispEdges, pixelated
+    , TabSizeValue
     , manipulation, panX, panY, pinchZoom
     , horizontal, vertical
     , wavy, manual, smooth
@@ -252,6 +271,60 @@ overhead. All formatting happens eagerly in the constructor.
 # Text Wrap Type Aliases & Keywords
 @docs TextWrapValue
 @docs balanceWrap, prettyWrap, stableWrap, wrapText
+
+# Will Change Type Aliases & Keywords
+@docs WillChangeValue
+@docs scrollPosition, willChangeContents, willChangeProperty
+
+# Color Scheme Type Aliases & Keywords
+@docs ColorSchemeValue
+@docs light, dark, lightDark
+
+# List Style Type Alias
+@docs ListStyleValue
+
+# Content Keywords & Functions
+@docs contentOpenQuote, contentCloseQuote, contentNoOpenQuote, contentNoCloseQuote
+@docs contentAttr, contentCounter, contentCounters, contentUrl, contentString
+
+# Font Variant Type Aliases & Keywords
+@docs FontVariantCapsValue
+@docs smallCaps, allSmallCaps, petiteCaps, allPetiteCaps, unicase, titlingCaps
+@docs FontVariantNumericValue
+@docs ordinal, slashedZero, liningNums, oldstyleNums, proportionalNums, tabularNums, diagonalFractions, stackedFractions
+@docs FontVariantLigaturesValue
+@docs commonLigatures, noCommonLigatures, discretionaryLigatures, noDiscretionaryLigatures, historicalLigatures, noHistoricalLigatures, contextual_, noContextual
+@docs FontVariantValue
+
+# Font Feature Settings Type Aliases & Keywords
+@docs FontFeatureSettingsValue
+@docs featureTag, featureTagOn, featureTagOff
+
+# Font Kerning Type Alias
+@docs FontKerningValue
+
+# Text Emphasis Type Aliases & Keywords
+@docs TextEmphasisStyleValue
+@docs filled, open_, emphasisDot, emphasisCircle, doubleCircle, emphasisTriangle, sesame, emphasisString
+@docs TextEmphasisPositionValue
+@docs overRight, overLeft, underRight, underLeft
+
+# Counter Type Aliases & Keywords
+@docs CounterValue
+@docs counterName, counterNameInt
+
+# Fragmentation Type Aliases & Keywords
+@docs BreakBeforeAfterValue
+@docs avoidBreak, always, allBreak, avoidPage, page, leftBreak, rightBreak, recto, verso, avoidColumn, columnBreak, avoidRegion, region
+@docs BreakInsideValue
+@docs OrphansWidowsValue
+
+# Image Rendering Type Aliases & Keywords
+@docs ImageRenderingValue
+@docs crispEdges, pixelated
+
+# Tab Size Type Alias
+@docs TabSizeValue
 
 # Image Functions
 @docs imageSet, crossFade
@@ -917,6 +990,130 @@ type alias MaskModeValue =
 {-| Value type for text-wrap property. Accepts balance, pretty, stable, wrap, and nowrap. -}
 type alias TextWrapValue =
     BaseValue { textWrap_ : Supported, nowrap_ : Supported }
+
+
+-- WILL CHANGE
+
+
+{-| Value type for will-change property. Accepts auto, scroll-position, contents, or property names. -}
+type alias WillChangeValue =
+    BaseValue { willChange_ : Supported, auto_ : Supported }
+
+
+-- COLOR SCHEME
+
+
+{-| Value type for color-scheme property. Accepts normal, light, dark, or light dark. -}
+type alias ColorSchemeValue =
+    BaseValue { colorScheme_ : Supported, normal_ : Supported }
+
+
+-- LIST STYLE SHORTHAND
+
+
+{-| Value type for list-style shorthand. Accepts list-style-type and list-style-position keywords, plus none. -}
+type alias ListStyleValue =
+    BaseValue { listStyleType_ : Supported, none_ : Supported, listStylePosition_ : Supported }
+
+
+-- FONT VARIANT
+
+
+{-| Value type for font-variant-caps property. -}
+type alias FontVariantCapsValue =
+    BaseValue { fontVariantCaps_ : Supported, normal_ : Supported }
+
+
+{-| Value type for font-variant-numeric property. -}
+type alias FontVariantNumericValue =
+    BaseValue { fontVariantNumeric_ : Supported, normal_ : Supported }
+
+
+{-| Value type for font-variant-ligatures property. -}
+type alias FontVariantLigaturesValue =
+    BaseValue { fontVariantLigatures_ : Supported, normal_ : Supported, none_ : Supported }
+
+
+{-| Value type for font-variant shorthand. Accepts caps, numeric, and ligatures keywords. -}
+type alias FontVariantValue =
+    BaseValue { fontVariantCaps_ : Supported, fontVariantNumeric_ : Supported, fontVariantLigatures_ : Supported, normal_ : Supported, none_ : Supported }
+
+
+-- FONT FEATURE SETTINGS
+
+
+{-| Value type for font-feature-settings property. -}
+type alias FontFeatureSettingsValue =
+    BaseValue { fontFeatureSettings_ : Supported, normal_ : Supported }
+
+
+-- FONT KERNING
+
+
+{-| Value type for font-kerning property. Accepts auto, normal, and none. -}
+type alias FontKerningValue =
+    BaseValue { fontKerning_ : Supported, auto_ : Supported, normal_ : Supported, none_ : Supported }
+
+
+-- TEXT EMPHASIS
+
+
+{-| Value type for text-emphasis-style property. -}
+type alias TextEmphasisStyleValue =
+    BaseValue { textEmphasisStyle_ : Supported, none_ : Supported }
+
+
+{-| Value type for text-emphasis-position property. -}
+type alias TextEmphasisPositionValue =
+    BaseValue { textEmphasisPosition_ : Supported }
+
+
+-- COUNTER PROPERTIES
+
+
+{-| Value type for counter-reset, counter-increment, counter-set properties. -}
+type alias CounterValue =
+    BaseValue { counter_ : Supported, none_ : Supported }
+
+
+-- FRAGMENTATION
+
+
+{-| Value type for break-before and break-after properties. Includes
+`breakInside_` so that shared keywords like `avoidBreak` and `avoidColumn`
+can be used with both `breakBefore`/`breakAfter` and `breakInside`.
+-}
+type alias BreakBeforeAfterValue =
+    BaseValue { breakBeforeAfter_ : Supported, breakInside_ : Supported, auto_ : Supported }
+
+
+{-| Value type for break-inside property. Accepts auto and avoid keywords.
+Includes `breakBeforeAfter_` so that shared keywords like `avoidBreak`
+and `avoidColumn` can be used with both break-inside and break-before/after.
+-}
+type alias BreakInsideValue =
+    BaseValue { breakInside_ : Supported, breakBeforeAfter_ : Supported, auto_ : Supported }
+
+
+{-| Value type for orphans and widows properties. Accepts integers. -}
+type alias OrphansWidowsValue =
+    BaseValue (IntSupported {})
+
+
+-- IMAGE RENDERING
+
+
+{-| Value type for image-rendering property. Accepts auto, crisp-edges, pixelated. -}
+type alias ImageRenderingValue =
+    BaseValue { imageRendering_ : Supported, auto_ : Supported }
+
+
+-- TAB SIZE
+
+
+{-| Value type for tab-size property. Accepts lengths and integers. -}
+type alias TabSizeValue =
+    BaseValue (LengthSupported { int_ : Supported })
 
 
 
@@ -3291,3 +3488,475 @@ stableWrap =
 wrapText : Value { a | textWrap_ : Supported }
 wrapText =
     Value "wrap"
+
+
+
+-- WILL CHANGE KEYWORDS
+
+
+{-| CSS will-change: scroll-position. Hints that scroll position will change. -}
+scrollPosition : Value { a | willChange_ : Supported }
+scrollPosition =
+    Value "scroll-position"
+
+
+{-| CSS will-change: contents. Hints that element contents will change. -}
+willChangeContents : Value { a | willChange_ : Supported }
+willChangeContents =
+    Value "contents"
+
+
+{-| Create a will-change value from a raw CSS property name.
+Renders as the property name directly: `willChangeProperty "transform"` → `transform`.
+-}
+willChangeProperty : String -> Value { a | willChange_ : Supported }
+willChangeProperty name =
+    Value name
+
+
+
+-- COLOR SCHEME KEYWORDS
+
+
+{-| CSS color-scheme: light. Element supports light color scheme. -}
+light : Value { a | colorScheme_ : Supported }
+light =
+    Value "light"
+
+
+{-| CSS color-scheme: dark. Element supports dark color scheme. -}
+dark : Value { a | colorScheme_ : Supported }
+dark =
+    Value "dark"
+
+
+{-| CSS color-scheme: light dark. Element supports both light and dark schemes. -}
+lightDark : Value { a | colorScheme_ : Supported }
+lightDark =
+    Value "light dark"
+
+
+
+-- CONTENT KEYWORDS
+
+
+{-| CSS content: open-quote. Inserts an opening quotation mark. -}
+contentOpenQuote : Value { a | content_ : Supported }
+contentOpenQuote =
+    Value "open-quote"
+
+
+{-| CSS content: close-quote. Inserts a closing quotation mark. -}
+contentCloseQuote : Value { a | content_ : Supported }
+contentCloseQuote =
+    Value "close-quote"
+
+
+{-| CSS content: no-open-quote. Removes an opening quote but increments nesting. -}
+contentNoOpenQuote : Value { a | content_ : Supported }
+contentNoOpenQuote =
+    Value "no-open-quote"
+
+
+{-| CSS content: no-close-quote. Removes a closing quote but decrements nesting. -}
+contentNoCloseQuote : Value { a | content_ : Supported }
+contentNoCloseQuote =
+    Value "no-close-quote"
+
+
+{-| CSS content: attr(name). Displays the value of an HTML attribute. -}
+contentAttr : String -> Value { a | content_ : Supported }
+contentAttr name =
+    Value ("attr(" ++ name ++ ")")
+
+
+{-| CSS content: counter(name). Displays a CSS counter value. -}
+contentCounter : String -> Value { a | content_ : Supported }
+contentCounter name =
+    Value ("counter(" ++ name ++ ")")
+
+
+{-| CSS content: counters(name, separator). Displays nested CSS counter values. -}
+contentCounters : String -> String -> Value { a | content_ : Supported }
+contentCounters name sep =
+    Value ("counters(" ++ name ++ ", \"" ++ sep ++ "\")")
+
+
+{-| CSS content: url(path). Inserts an image or other external resource. -}
+contentUrl : String -> Value { a | content_ : Supported }
+contentUrl path =
+    Value ("url(" ++ path ++ ")")
+
+
+{-| CSS content: "string". Wraps the given string in quotes for the content property. -}
+contentString : String -> Value { a | content_ : Supported }
+contentString s =
+    Value ("\"" ++ s ++ "\"")
+
+
+
+-- FONT VARIANT CAPS KEYWORDS
+
+
+{-| CSS font-variant-caps: small-caps. Enables small capitals. -}
+smallCaps : Value { a | fontVariantCaps_ : Supported }
+smallCaps =
+    Value "small-caps"
+
+
+{-| CSS font-variant-caps: all-small-caps. Uses small capitals for all letters. -}
+allSmallCaps : Value { a | fontVariantCaps_ : Supported }
+allSmallCaps =
+    Value "all-small-caps"
+
+
+{-| CSS font-variant-caps: petite-caps. Enables petite capitals. -}
+petiteCaps : Value { a | fontVariantCaps_ : Supported }
+petiteCaps =
+    Value "petite-caps"
+
+
+{-| CSS font-variant-caps: all-petite-caps. Uses petite capitals for all letters. -}
+allPetiteCaps : Value { a | fontVariantCaps_ : Supported }
+allPetiteCaps =
+    Value "all-petite-caps"
+
+
+{-| CSS font-variant-caps: unicase. Mixes small capitals for uppercase with normal lowercase. -}
+unicase : Value { a | fontVariantCaps_ : Supported }
+unicase =
+    Value "unicase"
+
+
+{-| CSS font-variant-caps: titling-caps. Enables titling capitals. -}
+titlingCaps : Value { a | fontVariantCaps_ : Supported }
+titlingCaps =
+    Value "titling-caps"
+
+
+
+-- FONT VARIANT NUMERIC KEYWORDS
+
+
+{-| CSS font-variant-numeric: ordinal. Enables ordinal forms (1st, 2nd). -}
+ordinal : Value { a | fontVariantNumeric_ : Supported }
+ordinal =
+    Value "ordinal"
+
+
+{-| CSS font-variant-numeric: slashed-zero. Uses a zero with a slash. -}
+slashedZero : Value { a | fontVariantNumeric_ : Supported }
+slashedZero =
+    Value "slashed-zero"
+
+
+{-| CSS font-variant-numeric: lining-nums. Uses lining (tabular-height) numerals. -}
+liningNums : Value { a | fontVariantNumeric_ : Supported }
+liningNums =
+    Value "lining-nums"
+
+
+{-| CSS font-variant-numeric: oldstyle-nums. Uses oldstyle (text) numerals. -}
+oldstyleNums : Value { a | fontVariantNumeric_ : Supported }
+oldstyleNums =
+    Value "oldstyle-nums"
+
+
+{-| CSS font-variant-numeric: proportional-nums. Uses proportional-width numerals. -}
+proportionalNums : Value { a | fontVariantNumeric_ : Supported }
+proportionalNums =
+    Value "proportional-nums"
+
+
+{-| CSS font-variant-numeric: tabular-nums. Uses fixed-width (tabular) numerals. -}
+tabularNums : Value { a | fontVariantNumeric_ : Supported }
+tabularNums =
+    Value "tabular-nums"
+
+
+{-| CSS font-variant-numeric: diagonal-fractions. Uses diagonal fraction forms. -}
+diagonalFractions : Value { a | fontVariantNumeric_ : Supported }
+diagonalFractions =
+    Value "diagonal-fractions"
+
+
+{-| CSS font-variant-numeric: stacked-fractions. Uses stacked fraction forms. -}
+stackedFractions : Value { a | fontVariantNumeric_ : Supported }
+stackedFractions =
+    Value "stacked-fractions"
+
+
+
+-- FONT VARIANT LIGATURES KEYWORDS
+
+
+{-| CSS font-variant-ligatures: common-ligatures. Enables common ligatures. -}
+commonLigatures : Value { a | fontVariantLigatures_ : Supported }
+commonLigatures =
+    Value "common-ligatures"
+
+
+{-| CSS font-variant-ligatures: no-common-ligatures. Disables common ligatures. -}
+noCommonLigatures : Value { a | fontVariantLigatures_ : Supported }
+noCommonLigatures =
+    Value "no-common-ligatures"
+
+
+{-| CSS font-variant-ligatures: discretionary-ligatures. Enables discretionary ligatures. -}
+discretionaryLigatures : Value { a | fontVariantLigatures_ : Supported }
+discretionaryLigatures =
+    Value "discretionary-ligatures"
+
+
+{-| CSS font-variant-ligatures: no-discretionary-ligatures. Disables discretionary ligatures. -}
+noDiscretionaryLigatures : Value { a | fontVariantLigatures_ : Supported }
+noDiscretionaryLigatures =
+    Value "no-discretionary-ligatures"
+
+
+{-| CSS font-variant-ligatures: historical-ligatures. Enables historical ligatures. -}
+historicalLigatures : Value { a | fontVariantLigatures_ : Supported }
+historicalLigatures =
+    Value "historical-ligatures"
+
+
+{-| CSS font-variant-ligatures: no-historical-ligatures. Disables historical ligatures. -}
+noHistoricalLigatures : Value { a | fontVariantLigatures_ : Supported }
+noHistoricalLigatures =
+    Value "no-historical-ligatures"
+
+
+{-| CSS font-variant-ligatures: contextual. Enables contextual alternates. -}
+contextual_ : Value { a | fontVariantLigatures_ : Supported }
+contextual_ =
+    Value "contextual"
+
+
+{-| CSS font-variant-ligatures: no-contextual. Disables contextual alternates. -}
+noContextual : Value { a | fontVariantLigatures_ : Supported }
+noContextual =
+    Value "no-contextual"
+
+
+
+-- FONT FEATURE SETTINGS KEYWORDS
+
+
+{-| Create a font-feature-settings value with a tag and numeric value.
+Renders as `"tag" value`: `featureTag "liga" 1` → `"liga" 1`.
+-}
+featureTag : String -> Int -> Value { a | fontFeatureSettings_ : Supported }
+featureTag tag n =
+    Value ("\"" ++ tag ++ "\" " ++ String.fromInt n)
+
+
+{-| Create a font-feature-settings value enabling a feature.
+Renders as `"tag" 1`: `featureTagOn "liga"` → `"liga" 1`.
+-}
+featureTagOn : String -> Value { a | fontFeatureSettings_ : Supported }
+featureTagOn tag =
+    Value ("\"" ++ tag ++ "\" 1")
+
+
+{-| Create a font-feature-settings value disabling a feature.
+Renders as `"tag" 0`: `featureTagOff "kern"` → `"kern" 0`.
+-}
+featureTagOff : String -> Value { a | fontFeatureSettings_ : Supported }
+featureTagOff tag =
+    Value ("\"" ++ tag ++ "\" 0")
+
+
+
+-- TEXT EMPHASIS KEYWORDS
+
+
+{-| CSS text-emphasis-style: filled. Uses filled emphasis marks. -}
+filled : Value { a | textEmphasisStyle_ : Supported }
+filled =
+    Value "filled"
+
+
+{-| CSS text-emphasis-style: open. Uses open (hollow) emphasis marks. -}
+open_ : Value { a | textEmphasisStyle_ : Supported }
+open_ =
+    Value "open"
+
+
+{-| CSS text-emphasis-style: dot. Uses dot-shaped emphasis marks. -}
+emphasisDot : Value { a | textEmphasisStyle_ : Supported }
+emphasisDot =
+    Value "dot"
+
+
+{-| CSS text-emphasis-style: circle. Uses circle-shaped emphasis marks. -}
+emphasisCircle : Value { a | textEmphasisStyle_ : Supported }
+emphasisCircle =
+    Value "circle"
+
+
+{-| CSS text-emphasis-style: double-circle. Uses double-circle emphasis marks. -}
+doubleCircle : Value { a | textEmphasisStyle_ : Supported }
+doubleCircle =
+    Value "double-circle"
+
+
+{-| CSS text-emphasis-style: triangle. Uses triangle-shaped emphasis marks. -}
+emphasisTriangle : Value { a | textEmphasisStyle_ : Supported }
+emphasisTriangle =
+    Value "triangle"
+
+
+{-| CSS text-emphasis-style: sesame. Uses sesame-dot emphasis marks. -}
+sesame : Value { a | textEmphasisStyle_ : Supported }
+sesame =
+    Value "sesame"
+
+
+{-| Create a custom text-emphasis-style string.
+Renders as the given string: `emphasisString "x"` → `"x"`.
+-}
+emphasisString : String -> Value { a | textEmphasisStyle_ : Supported }
+emphasisString s =
+    Value ("\"" ++ s ++ "\"")
+
+
+{-| CSS text-emphasis-position: over right. -}
+overRight : Value { a | textEmphasisPosition_ : Supported }
+overRight =
+    Value "over right"
+
+
+{-| CSS text-emphasis-position: over left. -}
+overLeft : Value { a | textEmphasisPosition_ : Supported }
+overLeft =
+    Value "over left"
+
+
+{-| CSS text-emphasis-position: under right. -}
+underRight : Value { a | textEmphasisPosition_ : Supported }
+underRight =
+    Value "under right"
+
+
+{-| CSS text-emphasis-position: under left. -}
+underLeft : Value { a | textEmphasisPosition_ : Supported }
+underLeft =
+    Value "under left"
+
+
+
+-- COUNTER KEYWORDS
+
+
+{-| Create a counter value from a name.
+Renders as the name string: `counterName "section"` → `section`.
+-}
+counterName : String -> Value { a | counter_ : Supported }
+counterName name =
+    Value name
+
+
+{-| Create a counter value from a name and integer increment.
+Renders as `name int`: `counterNameInt "section" 2` → `section 2`.
+-}
+counterNameInt : String -> Int -> Value { a | counter_ : Supported }
+counterNameInt name n =
+    Value (name ++ " " ++ String.fromInt n)
+
+
+
+-- FRAGMENTATION KEYWORDS
+
+
+{-| CSS break-before/break-after/break-inside: avoid. Avoids breaking. -}
+avoidBreak : Value { a | breakBeforeAfter_ : Supported, breakInside_ : Supported }
+avoidBreak =
+    Value "avoid"
+
+
+{-| CSS break-before/break-after: always. Forces a break. -}
+always : Value { a | breakBeforeAfter_ : Supported }
+always =
+    Value "always"
+
+
+{-| CSS break-before/break-after: all. Breaks in all fragmentation contexts. -}
+allBreak : Value { a | breakBeforeAfter_ : Supported }
+allBreak =
+    Value "all"
+
+
+{-| CSS break-before/break-after/break-inside: avoid-page. Avoids page breaks. -}
+avoidPage : Value { a | breakBeforeAfter_ : Supported, breakInside_ : Supported }
+avoidPage =
+    Value "avoid-page"
+
+
+{-| CSS break-before/break-after: page. Forces a page break. -}
+page : Value { a | breakBeforeAfter_ : Supported }
+page =
+    Value "page"
+
+
+{-| CSS break-before/break-after: left. Forces a break to the next left page. -}
+leftBreak : Value { a | breakBeforeAfter_ : Supported }
+leftBreak =
+    Value "left"
+
+
+{-| CSS break-before/break-after: right. Forces a break to the next right page. -}
+rightBreak : Value { a | breakBeforeAfter_ : Supported }
+rightBreak =
+    Value "right"
+
+
+{-| CSS break-before/break-after: recto. Forces a break to the next recto page. -}
+recto : Value { a | breakBeforeAfter_ : Supported }
+recto =
+    Value "recto"
+
+
+{-| CSS break-before/break-after: verso. Forces a break to the next verso page. -}
+verso : Value { a | breakBeforeAfter_ : Supported }
+verso =
+    Value "verso"
+
+
+{-| CSS break-before/break-after/break-inside: avoid-column. Avoids column breaks. -}
+avoidColumn : Value { a | breakBeforeAfter_ : Supported, breakInside_ : Supported }
+avoidColumn =
+    Value "avoid-column"
+
+
+{-| CSS break-before/break-after: column. Forces a column break. -}
+columnBreak : Value { a | breakBeforeAfter_ : Supported }
+columnBreak =
+    Value "column"
+
+
+{-| CSS break-before/break-after/break-inside: avoid-region. Avoids region breaks. -}
+avoidRegion : Value { a | breakBeforeAfter_ : Supported, breakInside_ : Supported }
+avoidRegion =
+    Value "avoid-region"
+
+
+{-| CSS break-before/break-after: region. Forces a region break. -}
+region : Value { a | breakBeforeAfter_ : Supported }
+region =
+    Value "region"
+
+
+
+-- IMAGE RENDERING KEYWORDS
+
+
+{-| CSS image-rendering: crisp-edges. Uses nearest-neighbor or similar algorithm. -}
+crispEdges : Value { a | imageRendering_ : Supported }
+crispEdges =
+    Value "crisp-edges"
+
+
+{-| CSS image-rendering: pixelated. Scales using nearest-neighbor algorithm. -}
+pixelated : Value { a | imageRendering_ : Supported }
+pixelated =
+    Value "pixelated"

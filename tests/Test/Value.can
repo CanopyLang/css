@@ -60,6 +60,17 @@ main =
         , containmentKeywordTests
         , maskKeywordTests
         , textWrapKeywordTests
+        , willChangeKeywordTests
+        , colorSchemeKeywordTests
+        , contentKeywordTests
+        , fontVariantCapsKeywordTests
+        , fontVariantNumericKeywordTests
+        , fontVariantLigaturesKeywordTests
+        , fontFeatureSettingsKeywordTests
+        , textEmphasisKeywordTests
+        , counterKeywordTests
+        , fragmentationKeywordTests
+        , imageRenderingKeywordTests
         ]
 
 
@@ -1119,4 +1130,212 @@ textWrapKeywordTests =
             Expect.equal (value stableWrap) "stable"
         , test "wrapText" <| \_ ->
             Expect.equal (value wrapText) "wrap"
+        ]
+
+
+willChangeKeywordTests : Test
+willChangeKeywordTests =
+    describe "Will change keywords"
+        [ test "scrollPosition" <| \_ ->
+            Expect.equal (value scrollPosition) "scroll-position"
+        , test "willChangeContents" <| \_ ->
+            Expect.equal (value willChangeContents) "contents"
+        , test "willChangeProperty" <| \_ ->
+            Expect.equal (value (willChangeProperty "opacity")) "opacity"
+        ]
+
+
+colorSchemeKeywordTests : Test
+colorSchemeKeywordTests =
+    describe "Color scheme keywords"
+        [ test "light" <| \_ ->
+            Expect.equal (value light) "light"
+        , test "dark" <| \_ ->
+            Expect.equal (value dark) "dark"
+        , test "lightDark" <| \_ ->
+            Expect.equal (value lightDark) "light dark"
+        ]
+
+
+contentKeywordTests : Test
+contentKeywordTests =
+    describe "Content keywords"
+        [ test "contentOpenQuote" <| \_ ->
+            Expect.equal (value contentOpenQuote) "open-quote"
+        , test "contentCloseQuote" <| \_ ->
+            Expect.equal (value contentCloseQuote) "close-quote"
+        , test "contentNoOpenQuote" <| \_ ->
+            Expect.equal (value contentNoOpenQuote) "no-open-quote"
+        , test "contentNoCloseQuote" <| \_ ->
+            Expect.equal (value contentNoCloseQuote) "no-close-quote"
+        , test "contentAttr" <| \_ ->
+            Expect.equal (value (contentAttr "href")) "attr(href)"
+        , test "contentCounter" <| \_ ->
+            Expect.equal (value (contentCounter "section")) "counter(section)"
+        , test "contentCounters" <| \_ ->
+            Expect.equal (value (contentCounters "section" ".")) "counters(section, \".\")"
+        , test "contentUrl" <| \_ ->
+            Expect.equal (value (contentUrl "icon.png")) "url(icon.png)"
+        , test "contentString" <| \_ ->
+            Expect.equal (value (contentString "hello")) "\"hello\""
+        ]
+
+
+fontVariantCapsKeywordTests : Test
+fontVariantCapsKeywordTests =
+    describe "Font variant caps keywords"
+        [ test "smallCaps" <| \_ ->
+            Expect.equal (value smallCaps) "small-caps"
+        , test "allSmallCaps" <| \_ ->
+            Expect.equal (value allSmallCaps) "all-small-caps"
+        , test "petiteCaps" <| \_ ->
+            Expect.equal (value petiteCaps) "petite-caps"
+        , test "allPetiteCaps" <| \_ ->
+            Expect.equal (value allPetiteCaps) "all-petite-caps"
+        , test "unicase" <| \_ ->
+            Expect.equal (value unicase) "unicase"
+        , test "titlingCaps" <| \_ ->
+            Expect.equal (value titlingCaps) "titling-caps"
+        ]
+
+
+fontVariantNumericKeywordTests : Test
+fontVariantNumericKeywordTests =
+    describe "Font variant numeric keywords"
+        [ test "ordinal" <| \_ ->
+            Expect.equal (value ordinal) "ordinal"
+        , test "slashedZero" <| \_ ->
+            Expect.equal (value slashedZero) "slashed-zero"
+        , test "liningNums" <| \_ ->
+            Expect.equal (value liningNums) "lining-nums"
+        , test "oldstyleNums" <| \_ ->
+            Expect.equal (value oldstyleNums) "oldstyle-nums"
+        , test "proportionalNums" <| \_ ->
+            Expect.equal (value proportionalNums) "proportional-nums"
+        , test "tabularNums" <| \_ ->
+            Expect.equal (value tabularNums) "tabular-nums"
+        , test "diagonalFractions" <| \_ ->
+            Expect.equal (value diagonalFractions) "diagonal-fractions"
+        , test "stackedFractions" <| \_ ->
+            Expect.equal (value stackedFractions) "stacked-fractions"
+        ]
+
+
+fontVariantLigaturesKeywordTests : Test
+fontVariantLigaturesKeywordTests =
+    describe "Font variant ligatures keywords"
+        [ test "commonLigatures" <| \_ ->
+            Expect.equal (value commonLigatures) "common-ligatures"
+        , test "noCommonLigatures" <| \_ ->
+            Expect.equal (value noCommonLigatures) "no-common-ligatures"
+        , test "discretionaryLigatures" <| \_ ->
+            Expect.equal (value discretionaryLigatures) "discretionary-ligatures"
+        , test "noDiscretionaryLigatures" <| \_ ->
+            Expect.equal (value noDiscretionaryLigatures) "no-discretionary-ligatures"
+        , test "historicalLigatures" <| \_ ->
+            Expect.equal (value historicalLigatures) "historical-ligatures"
+        , test "noHistoricalLigatures" <| \_ ->
+            Expect.equal (value noHistoricalLigatures) "no-historical-ligatures"
+        , test "contextual_" <| \_ ->
+            Expect.equal (value contextual_) "contextual"
+        , test "noContextual" <| \_ ->
+            Expect.equal (value noContextual) "no-contextual"
+        ]
+
+
+fontFeatureSettingsKeywordTests : Test
+fontFeatureSettingsKeywordTests =
+    describe "Font feature settings keywords"
+        [ test "featureTag" <| \_ ->
+            Expect.equal (value (featureTag "liga" 1)) "\"liga\" 1"
+        , test "featureTagOn" <| \_ ->
+            Expect.equal (value (featureTagOn "liga")) "\"liga\" 1"
+        , test "featureTagOff" <| \_ ->
+            Expect.equal (value (featureTagOff "kern")) "\"kern\" 0"
+        ]
+
+
+textEmphasisKeywordTests : Test
+textEmphasisKeywordTests =
+    describe "Text emphasis keywords"
+        [ test "filled" <| \_ ->
+            Expect.equal (value filled) "filled"
+        , test "open_" <| \_ ->
+            Expect.equal (value open_) "open"
+        , test "emphasisDot" <| \_ ->
+            Expect.equal (value emphasisDot) "dot"
+        , test "emphasisCircle" <| \_ ->
+            Expect.equal (value emphasisCircle) "circle"
+        , test "doubleCircle" <| \_ ->
+            Expect.equal (value doubleCircle) "double-circle"
+        , test "emphasisTriangle" <| \_ ->
+            Expect.equal (value emphasisTriangle) "triangle"
+        , test "sesame" <| \_ ->
+            Expect.equal (value sesame) "sesame"
+        , test "emphasisString" <| \_ ->
+            Expect.equal (value (emphasisString "x")) "\"x\""
+        , test "overRight" <| \_ ->
+            Expect.equal (value overRight) "over right"
+        , test "overLeft" <| \_ ->
+            Expect.equal (value overLeft) "over left"
+        , test "underRight" <| \_ ->
+            Expect.equal (value underRight) "under right"
+        , test "underLeft" <| \_ ->
+            Expect.equal (value underLeft) "under left"
+        ]
+
+
+counterKeywordTests : Test
+counterKeywordTests =
+    describe "Counter keywords"
+        [ test "counterName" <| \_ ->
+            Expect.equal (value (counterName "section")) "section"
+        , test "counterNameInt" <| \_ ->
+            Expect.equal (value (counterNameInt "section" 2)) "section 2"
+        ]
+
+
+fragmentationKeywordTests : Test
+fragmentationKeywordTests =
+    describe "Fragmentation keywords"
+        [ test "avoidBreak" <| \_ ->
+            Expect.equal (value avoidBreak) "avoid"
+        , test "always" <| \_ ->
+            Expect.equal (value Value.always) "always"
+        , test "allBreak" <| \_ ->
+            Expect.equal (value allBreak) "all"
+        , test "avoidPage" <| \_ ->
+            Expect.equal (value avoidPage) "avoid-page"
+        , test "page" <| \_ ->
+            Expect.equal (value page) "page"
+        , test "leftBreak" <| \_ ->
+            Expect.equal (value leftBreak) "left"
+        , test "rightBreak" <| \_ ->
+            Expect.equal (value rightBreak) "right"
+        , test "recto" <| \_ ->
+            Expect.equal (value recto) "recto"
+        , test "verso" <| \_ ->
+            Expect.equal (value verso) "verso"
+        , test "avoidColumn" <| \_ ->
+            Expect.equal (value avoidColumn) "avoid-column"
+        , test "columnBreak" <| \_ ->
+            Expect.equal (value columnBreak) "column"
+        , test "avoidRegion" <| \_ ->
+            Expect.equal (value avoidRegion) "avoid-region"
+        , test "region" <| \_ ->
+            Expect.equal (value region) "region"
+        , test "crispEdges" <| \_ ->
+            Expect.equal (value crispEdges) "crisp-edges"
+        , test "pixelated" <| \_ ->
+            Expect.equal (value pixelated) "pixelated"
+        ]
+
+
+imageRenderingKeywordTests : Test
+imageRenderingKeywordTests =
+    describe "Image rendering keywords"
+        [ test "crispEdges" <| \_ ->
+            Expect.equal (value crispEdges) "crisp-edges"
+        , test "pixelated" <| \_ ->
+            Expect.equal (value pixelated) "pixelated"
         ]
