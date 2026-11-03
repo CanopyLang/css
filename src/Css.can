@@ -1269,6 +1269,10 @@ containerName v =
 The selector string should include the `&` placeholder for the parent
 selector, e.g., `nested "& .child" [ color (Value.rgb 255 0 0) ]`.
 Supported in all evergreen browsers since Dec 2023.
+
+Inside `css` (scoped class styles) the `&` must lead the selector
+(`"& .child"`, `"&:focus-within td"`); a selector without `&` matches
+descendants.
 -}
 nested : String -> List Style -> Style
 nested =
@@ -2115,10 +2119,23 @@ compileStyleNode parentSuffix s =
                 (compileStyleTreeRaw parentSuffix inner)
 
         Nested selector inner ->
-            compileStyleTreeRaw (parentSuffix ++ " " ++ selector) inner
+            compileStyleTreeRaw (nestedSuffix parentSuffix selector) inner
 
         Batch inner ->
             compileStyleTreeRaw parentSuffix inner
+
+
+{-| Selector suffix for a `nested` block inside `css`. A leading `&` stands
+for the element itself (`"&:hover > b"`, `"& > li"`); without one the
+selector matches descendants, as before.
+-}
+nestedSuffix : String -> String -> String
+nestedSuffix parentSuffix selector =
+    if String.startsWith "&" selector then
+        parentSuffix ++ String.dropLeft 1 selector
+
+    else
+        parentSuffix ++ " " ++ selector
 
 
 compileStyleTreeRaw : String -> List Style -> List ( String, List ( String, String ) )
