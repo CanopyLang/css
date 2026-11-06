@@ -1,2 +1,4 @@
 canopy-stuff/
 artifacts.dat
+output/
+*.elco
